@@ -9,13 +9,17 @@
 
 ```
 pnpm monorepo（Node 24 + TS，原生 type-stripping 跑测试）
-├─ apps/server        Hono + SQLite：REST API + 成稿流水线 + 渠道定稿流水线 + 发布中心 + 热点聚合 + 绑定层
+├─ apps/server        Hono + SQLite：REST API + 成稿流水线（两遍式）+ 渠道定稿 + 二创流水线
+│                      + 采集引擎（赛道/作者源适配器）+ 音视频转写编排 + 发布中心 + 绑定层
 ├─ apps/web           React 18 + Vite + Tailwind：SPA（PRD §4 全部页面）
+│                      + ffmpeg.wasm（前端抽流）+ contenteditable 所见即所得
 ├─ packages/core      ✅ 已建成：ops DSL + Timeline（纯 TS 无 IO 无依赖）
 ├─ packages/mcp       MCP server（Streamable HTTP，复用 server 的 service 层）
-├─ packages/templates 模板 schema（JSON）+ 渲染器（HTML→screenshot/canvas）
+├─ packages/templates 模板系统：29 风格 token × 8 配色 token + 版式槽位 schema + 渲染器
+│                      （HTML 渲染→html-to-image 导出 2x/4x，分页卡片）
 ├─ packages/channels  渠道特性卡（内置数据+校验器）：data/channels/*.json + check()
-└─ packages/adapters  LLM/harness 六路适配器（见 §5）
+├─ packages/adapters  LLM/harness 适配器：API 型四路 + harness 型三路 + 端侧 1.5B 润色路由
+└─ packages/collector 采集源适配器（赛道爆文/头条作者）：限速、风控刹车、去重、配图下载
 ```
 
 **运行形态**：单进程 Node 服务（默认 `127.0.0.1:7380`，端口可配），静态托管 web 构建产物；SQLite 单文件（WAL）；资产文件目录 `data/files/`。所有写操作必须经 `packages/core` 的 `Timeline.apply()`（唯一写入口），持久化=timeline log 逐条落库。
@@ -59,7 +63,17 @@ metrics(id PK, item_id, platform, at, views, likes, comments, shares, saves,
 skills(id PK, name, rule, source, status, created_at)
 styles(id PK, name, category, card JSON, reference, source, created_at)
 templates(id PK, name, category, platform, schema JSON, thumb, builtin)
-hotspots(id PK, source, title, heat, url, fetched_at, keyword)
+hotspots(id PK, source, track, title, heat, url, cover_path, body, author,
+      metrics JSON, metrics_tier, fetched_at, dedup_key, keyword,
+      risk_paused)                 -- 采集结果统一表（赛道爆文+作者文章）；dedup_key=标题归一哈希
+collect_jobs(id PK, kind(track|author), params JSON, status, done/total, per_source JSON, created_at)
+fact_cards(id PK, source_item_id, facts JSON, structure JSON, created_at)  -- 二创事实卡
+media_jobs(id PK, item_id, kind(video|audio), asset_path, transcript, segments JSON,
+      style, status, stage, error, created_at)                            -- 音视频转写
+templates(id PK, style_key, palette_key, category, slots JSON, builtin, version)
+      -- 29 风格 × 8 配色；style_key∈{杂志,便签,极简线,手账,撞色块,暗夜,报纸,胶片,标签,
+      --  奶油,复古,森系,ins,日系,韩系,极简,波普,文艺,轻奢,商务,科技,教育,医疗,财经,法律,美食,旅游,时尚,母婴}
+      -- palette_key∈{珊瑚,抹茶,水墨,琥珀,梅子,青石,铁锈,松针}
 keywords(id PK, word, enabled)
 
 -- 发布与系统
@@ -91,6 +105,16 @@ update_channel_draft {id, title?, body?, cta?}   # 人工改渠道版（落时�
 regen_channel_draft {id} / delete_channel_draft {id}
 check_channel_draft {id}                  # 跑校验闸（格式+合规+红线）
 ```
+
+采集与二创域（M2）：
+```
+run_collect {kind: track|author, params}  # 启动采集任务（后台）
+to_idea {hotspotIds[]}                    # 选中条目转灵感卡（带来源）
+to_recreate {hotspotId, channel?}         # 送去二创：拆事实卡→生成新稿
+export_selection {hotspotIds[], format: csv|json|markdown}
+polish_local {draftId}                    # 端侧 1.5B 润色（可回退，落时间线）
+transcribe_media {itemId, style, prompt?} # 音视频转文档任务
+```
 发布动作本身是 op（actor=publish）：**审核通过、备料开始、就绪、转人工、回写成功**各一条——时间线可完整审计一次发布。发布任务（publish_jobs）挂 channel_draft 而非母稿。
 
 ## 5. LLM / Harness 绑定层（六路）⭐
@@ -105,6 +129,8 @@ check_channel_draft {id}                  # 跑校验闸（格式+合规+红线�
 | doubao | **Anthropic 兼容** | 火山方舟（Doubao-Seed-Code 系列） | x-ar headers 照 Anthropic 规范 |
 | deepseek | OpenAI 兼容 | 官方 API，用户自填 key | |
 | image | OpenAI Images 兼容 | `/v1/images/generations` | 429 退避重试（6s/14s×2）；相对 URL 候选拼接 |
+| image-edit | OpenAI Images 兼容 | `/v1/images/edits`（图生图） | 参考图风格化：给参考图→同风格新设计 |
+| agnes | Agnes 免费生图预设 | 官方端点 | 免费通道；限额/降级到 image |
 
 适配器实现：`packages/adapters/openai-compat.ts` / `anthropic-compat.ts`（SSE 流式解析→统一 text-delta 事件）。
 
@@ -151,7 +177,26 @@ interface HarnessRunner {
 - **dbskill（dontbesilent，All Rights Reserved）内容一律不内置**：其知识包/skill 文本不进产品代码与提示词。产品能力与它的交集（风险检查、说人话、公众号排版）自研实现；dbskill 已装在用户改稿岗环境，后续可作为**外部 skill 可选对接**（运行时调用，不打包不依赖不训练）
 - 特性卡可编辑（风格页），编辑走 ops 落时间线
 
-### 5.4 降级链
+### 5.4 爆款二创流水线（M2）
+
+```
+爆文(采集入库) → 事实卡拆解（LLM：facts/structure 结构化，原文表达不进 fact_cards）
+  → 新稿生成：提示词只含 事实卡 + 风格卡 + 渠道特性卡 —— 原文全文不进提示词（机制性防句式残留）
+  → 残留检测：新稿 vs 原文 4-gram 重叠率（本地计算，零成本）；>5% 标红提示（不拦截）
+  → 端侧润色（可选，见 5.5）→ 两遍式后续流程照常（渠道定稿/发布）
+```
+- 事实卡是独立资产（fact_cards 表）：同一条爆文可多次二创、可人工增删事实
+- 降级链挂「改稿」用途；拆解失败→如实报错，不降级成复制原文（**绝不 fallback 到抄原文**）
+
+### 5.5 端侧 1.5B 润色路由（M2）
+
+- 形态：**本机推理服务**（优先 Ollama，兼容 llama.cpp server；模型如 Qwen 系列 1.5B 级）
+- 适配器：`packages/adapters/local-llm.ts`（OpenAI 兼容 localhost 端点，标记 route=local）
+- 用途限定：**只绑定「润色」用途**（降机械化表达），不进写稿链（质量不够）
+- 设置页：端点地址 + 模型名 + 健康检查（未跑起→开关置灰+启动指引）；润色前后对照展示，可回退（落时间线）
+- 成本语义：零云端额度；执行照常带 engine=local-xxx 标签（诚实呈现）
+
+### 5.6 降级链
 
 默认链（设置页可改）：
 ```
@@ -162,6 +207,24 @@ interface HarnessRunner {
 生图   : image → 纯文字封面(本地)
 ```
 每次调用结果带 route 与 degraded 标记落库（productions.engine / receipts）。
+
+### 5.7 模板系统与音视频管线（M3）
+
+**模板系统（packages/templates）**
+- 数据：`styles/29 种风格 token`（版式/字体/装饰/留白特征）+ `palettes/8 套配色 token`（前景/背景/强调/分隔），组合 232 种；分页卡片槽位（封面卡/内容卡/结尾卡）
+- 渲染：React 组件树（槽位 schema 驱动）→ DOM；导出 html-to-image（2x/4x）；段落与卡片拖拽排序（dnd）
+- 编辑：渲染结果 contenteditable，改动映射回条目字段（走 ops 落时间线）
+- 许可边界：**moka 无 LICENSE（ARR），仅作功能规格参照**，模板 CSS/视觉全部自研
+
+**音视频转文档（apps/web + server）**
+```
+上传(≤250MB) → 前端 ffmpeg.wasm 抽音频(降采样 16k) → ASR（云端 ASR API 或本地 whisper.cpp，设置可选）
+  → 字幕段落(segments) → LLM 整理成目标风格(自定义 prompt) → 文档条目落成稿工作区
+  → 智能截图：按字幕时间戳前端 ffmpeg.wasm 截帧，插到正文对应位置（无需视觉模型）
+  → 字幕导出(SRT)；转写文本挂条目，对话可二次问答
+```
+- 参考实现：AI-Media2Doc（MIT，github.com/hanshuaikang/AI-Media2Doc）管线思路可合法借鉴（ffmpeg.wasm 前端化、字幕驱动截图），代码自写
+- ASR 降级：云端 ASR 不可用→提示切本地 whisper（未装则置灰）
 
 ## 6. REST API（apps/server）
 
@@ -176,10 +239,15 @@ GET  /api/produce/:id           任务进度（含每图状态）
 POST /api/produce/:id/cancel | /regen
 POST /api/produce/:id/save      出包（sha256 清单；返回路径）
 GET/POST /api/bindings | /api/providers/:route/test
-GET  /api/hotspots | POST /api/hotspots/to-idea
-GET  /api/accounts/:id/metrics  读数（含 tier 口径标注）
+GET  /api/hotspots?track=&author=&sort=&page=   采集结果分页/排序（含 metrics_tier 口径标注）
+POST /api/collect/run | /api/collect/export     启动采集（后台）| 批量导出 csv/json/markdown
+POST /api/hotspots/to-idea | /to-recreate       送创作 | 送二创（事实卡→新稿，SSE 进度）
+POST /api/media/transcribe                      音视频转文档（前端 ffmpeg.wasm 抽流→ASR→LLM 风格化）
+GET  /api/media/:id | /api/media/:id/subtitle   转写状态 | 字幕导出
+POST /api/polish/:draftId                       端侧润色（前后对照+回退）
+GET  /api/accounts/:id/metrics                  读数（含 tier 口径标注）
 POST /api/publish/:jobId/review | /retry | /fallback
-GET  /api/publish/:jobId        ego 备料进度
+GET  /api/publish/:jobId                        ego 备料进度
 POST /api/upload                图片/视频（MIME 白名单，≤250MB）
 ```
 安全基线（继承已验证模式自研实现）：每请求校验本机令牌；写操作拒跨站（`sec-fetch-site`）；JSON ≤4MB；外链抓取 DNS 解析拒内网（SSRF）；文件名白名单正则。
@@ -242,10 +310,10 @@ review_publish(op) → approved
 | 阶段 | 内容 | 时长 |
 |---|---|---|
 | M0 ✅ | 仓库+core 内核 | 已完成 |
-| M1 | server+web 骨架、成稿文字闭环、时间线三方合并+diff UI、发布中心骨架（状态机+人工出包） | 3 周 |
-| M2 | ego-lite 半自动通道、Easel 通道、生图、模板 30 款 | 2-3 周 |
-| M3 | 排期/复盘/账号/Skill 导出、MCP server、**harness 三执行器（codex/hermes/grok）** | 2-3 周 |
-| M4 | 热点雷达、打磨、FSL 开源发布 | 2 周 |
+| M1 | server+web 骨架、**两遍式**成稿文字闭环（写作参数/SSE 进度/contenteditable）、时间线三方合并+diff UI、发布中心骨架（状态机+人工出包） | 3 周 |
+| M2 | **采集引擎**（18 赛道+头条作者，风控刹车/去重/配图下载）、**二创流水线**（事实卡+残留检测）、**端侧润色**、生图（含图生图+Agnes） | 3 周 |
+| M3 | **渠道定稿**（十平台特性卡+校验闸）、**模板系统**（29 风格×8 配色+分页卡片+2x/4x 导出）、ego-lite 半自动+Easel 发布通道、**音视频转文档**（ffmpeg.wasm+ASR+智能截图） | 3 周 |
+| M4 | 排期/复盘/账号/Skill 导出、MCP server、harness 三执行器（codex/hermes/grok）、打磨、FSL 开源发布 | 3 周 |
 
 harness 执行器（codex/hermes/grok）排 M3：先以 API 型四路跑通产品闭环，harness 型做「成稿引擎升级」。若 UI 设计先行完成，M1 可与 UI 产出并行。
 
@@ -258,3 +326,7 @@ harness 执行器（codex/hermes/grok）排 M3：先以 API 型四路跑通产�
 | ego-lite 风控（300012 前科） | 半自动灰度；即停转人工；两周数据决策 |
 | codex/grok 需要 OpenAI Responses/自有登录态 | 健康检查置灰+指引；不作为默认链头 |
 | MCP Apps UI 碎片化 | 不依赖：UI 只面向浏览器，agent 得纯文本结果 |
+| **moka 无 LICENSE（默认保留所有权利）** | 29 风格/8 配色只作功能规格参照；模板 CSS/视觉**全部自研**，不复制其任何代码与设计文件 |
+| 采集合规与风控 | 只采公开页；风控即刹车（源级）；配图下载 SSRF 防护；遵守 robots；不碰登录态内容 |
+| 采集接口脆弱（页面改版/反爬） | collector 适配器层隔离+源级状态独立标注；失败不阻塞其他源 |
+| 端侧 1.5B 资源占用 | 润色为短任务按需调用；Ollama 缺失时置灰跳过不阻塞 |
