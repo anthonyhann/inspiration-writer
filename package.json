@@ -1,0 +1,17 @@
+{
+  "name": "inspiration-writer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "灵感写手（Inspiration Writer）——独立的多 harness 自媒体创作工作站：从一句话灵感到成稿、出图、排期、发布。网页版单机服务，任意 MCP-capable agent 可嵌入操作。",
+  "type": "module",
+  "license": "FSL-1.1-MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test packages/core/test/core.test.ts",
+    "build": "pnpm -r build",
+    "dev": "pnpm --filter @iw/server dev"
+  },
+  "packageManager": "pnpm@11.28.5"
+}
