@@ -10,7 +10,7 @@ export type Status = (typeof STATUSES)[number]
 export const ITEM_KINDS = ['note', 'quote', 'link', 'image', 'video'] as const
 export type ItemKind = (typeof ITEM_KINDS)[number]
 
-export const PLATFORMS = ['公众号', '小红书', '抖音', 'B站', '视频号', 'TikTok', 'Instagram', 'X', 'YouTube'] as const
+export const PLATFORMS = ['公众号', '小红书', '抖音', 'B站', '视频号', '微博', '知乎', '掘金', 'X', '今日头条'] as const
 export type Platform = (typeof PLATFORMS)[number]
 
 export const DRAFT_FORMATS = ['script', 'article'] as const
