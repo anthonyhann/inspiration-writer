@@ -1,105 +1,113 @@
-# 灵感写手 · 一期方案 v1.1（定稿）
+# 灵感写手 · 一期方案 v1.2（总纲，同步至最新定案）
 
-> 2026-11-17 拍板：项目名**灵感写手（Inspiration Writer）**；许可 **FSL-1.1-MIT**；
-> M1 主力 LLM **WorkBuddy / 豆包（火山方舟）/ DeepSeek / Codex** 四路；
-> 仓库 `~/www/github/inspiration-writer/`（独立新仓，全部自有代码，clean-room，不复制 dsh-media-desk 任何代码/提示词/资产）。
-> 一期只出网页版；桌面版工程化、手机版看后期数据与效果。
+> **定案**：项目名**灵感写手（Inspiration Writer）**；许可 **FSL-1.1-MIT**；仓库 `~/www/github/inspiration-writer/`（独立新仓，全部自有代码）；一期只出网页版，桌面版工程化、手机版看后期数据与效果。
+> 配套文档：[PRD.md](./PRD.md)（产品需求/UI 设计依据）、[ARCH.md](./ARCH.md)（技术实现依据）。本文档是总纲。
+> 2026-11-17 四轮拍板全部并入：发布中心一期化（ego-lite 半自动）、六路 LLM/harness 绑定（+Hermes/Grok Build）、十平台渠道定稿、选题采集/二创/两遍式写作/端侧润色/模板 29×8/音视频转文档。
 
-## 0. clean-room 纪律
+## 0. clean-room 纪律与参考项目许可边界
 
-- 只借鉴 dsh-media-desk 的架构思想（单写入口、白名单校验、降级链、安全默认），实现全部自写
-- 使用 MIT/Apache npm 库不影响自有与商业化；fork 其仓库才会背上永久署名义务——已放弃
-- 内部参考报告不入仓库
+自建路线：**不 fork 不复制任何参考项目的代码**，只借鉴架构思想与功能规格。
 
-## 1. 一期范围
+| 参考对象 | 许可 | 边界裁定 |
+|---|---|---|
+| dsh-media-desk（woniuniuniu） | MIT | 仅借鉴架构思想（单写入口/白名单/降级链/安全默认）；代码、提示词原文、资产一律不搬（fork 才需永久署名，已放弃） |
+| dbskill（dontbesilent） | **All Rights Reserved** | 内容不内置（不进代码/提示词/训练）；交集能力（风险检查/说人话/公众号排版）自研；仅作用户改稿岗环境的外部 skill 运行时可选对接 |
+| moka（vima-tech） | **无 LICENSE = 默认 ARR** | 29 风格/8 配色仅作功能规格参照；模板 CSS/视觉全部自研 |
+| AI-Media2Doc（hanshuaikang） | MIT | ffmpeg.wasm 前端化、字幕驱动截图等管线思路可合法借鉴；代码自写 |
+| 《总管平台分发速查表》（用户自有） | 自有资产 | 结构化提炼为产品内置十渠道特性卡，可商用 |
 
-**核心链路**：五步创作流程（说清想法→整理内容→助理动手→一起修改→确认交付），左对话右产出，时间线每步可见可回退。
+使用 MIT/Apache npm 库不影响自有与商业化（LICENSE 随包自带）。
+
+## 1. 一期范围（11 页面 + 4 核心子流程）
+
+**导航四组**：创作（灵感/内容/模板/风格）· 运营（排期/发布中心/复盘/选题采集）· 资产（账号/Skill）· 系统（设置）。
 
 | 模块 | 一期做法 |
 |---|---|
-| 灵感墙 | 卡片流（文字/链接/图片/金句）+ 收集箱；无限画布后移二期 |
-| 内容 | 成稿工作区：标题/正文/封面/配图/分镜，体裁脚本/文章双轨，diff 视图+逐步回退 |
+| 灵感墙 | 卡片流（文字/链接/图片/视频/金句）+ 收集箱；相关灵感浮出；无限画布后移二期 |
+| 内容（成稿工作区） | **五步流程**（说清想法→整理→助理动手→一起修改→确认交付）；**两遍式写作**（事实结构遍→文风遍）；写作参数（字数/构思深度/自定义提示词）；contenteditable 所见即所得；时间线 diff+逐步回退 |
+| 模板 | **29 风格 × 8 配色 = 232 组合**；分页卡片（封面+内容+结尾）；2x/4x 导出；拖拽排序 |
+| 风格 | 风格卡（预设+自提炼）；渠道特性卡查看/编辑 |
 | 排期 | 日历 + 待发队列 + 发布状态机 |
-| 复盘 | 手动录入 + CSV + 账号导入数据；趋势/最佳/建议→Skill 规则（读数口径五档内置） |
-| 风格 | 风格卡（预设 + 自提炼） |
-| 账号管理 | 各平台账号台账：登录态管理（浏览器独立 profile，参考 Easel `~/.easel-browser-profiles/<平台>Profile` 模式）、采数记录、读数口径 |
-| Skill 技能 | 写作规则库（proposed→active→exported）+ 导出为 DSH Skill / MCP prompt |
-| 模板库 | 30-50 款程序化模板（封面版式/图文排版/分镜骨架）；模板 = 结构化 schema + 渲染器，为二期上千款打地基 |
-| 热点雷达 | 公开热榜/RSS 聚合 + 关键词监控 → 一键转选题 |
-| **发布中心（一期核心，融入产品）** | 见 §2 |
-| LLM 绑定配置 | 多 provider 注册表 + 逐用途绑定 + 降级链（详见 §3） |
+| 发布中心 ⭐ | 三通道（Easel API 自动 / **ego-lite 半自动** / 人工出包兜底），见 §2 |
+| 复盘 | 手动+CSV+账号采数；读数口径五档；建议→Skill 规则 |
+| 选题采集 ⭐ | **18 垂直赛道实时爆文 + 头条作者批量采集**，配图自动下载；分页/排序/跨页全选/批量导出；一键送创作或二创，见 §5 |
+| 账号 | 平台台账：ego-lite 独立 profile 登录态、采数记录、读数口径 |
+| Skill | 规则库（提案→生效→导出 DSH Skill/MCP prompt） |
+| 设置 | LLM/harness 绑定（六路+端侧）、生图（Agnes/图生图）、发布通道、数据 |
 
-## 2. 发布中心（参考 Easel 升级，一期核心）
+**四个核心子流程**：成稿工作区五步、渠道定稿（§4）、爆款二创（§5）、音视频转文档（§6）。
 
-### 状态机
-`draft → ready(待审) → approved(人工审核通过) → publishing → published / failed → 回读数`
-- **人工审核闸**：每篇发布前必须用户点「通过」（发布节奏用户拍板，与现有产线纪律一致）
-- 发布结果回写排期；读数定时回采（五档口径，多节点先查后采防假增长）
+## 2. 发布中心（一期核心，参考 Easel 升级）
 
-### 三通道
-1. **API 自动通道**：Easel 支持的平台（服务常驻 :7860，launchd）——发布中心调 Easel API 编排；Easel 不支持的平台走各家开放接口
-2. **ego-lite computer use 通道**（合规敏感平台，如小红书，**2026-11-17 定案：半自动灰度**）：ego-browser 独立 profile 持登录态，computer use 操控真实浏览器把审核通过的物料备料到发布页（填好全部内容与图）；**发布按钮由用户本人点**（机器不碰发布按钮）；每篇先过人工审核闸；遇验证码/登录失效/风控提示即停转人工出包；灰度两周后视风控情况由用户再拍板是否升全自动
-3. **人工出包通道（兜底，永远保留）**：出包（稿件+图+指纹清单 sha256）+ 手发指引（包外）+ 确认回执
+状态机：`待审核 →(人工审核闸)→ 已批准 → 发布中 → 已发布 | 失败→转人工 |（ego）备料中→已就绪→等待人工确认`。
 
-### 升级点（相对 Easel）
-- 发布中心是产品内建模块（不是外部服务依赖）：状态机、审核闸、账号台账、读数回采一体
-- ego-lite 通道把「机器零接触」升级为「机器备料+人工点发布」，保留 90% 自动化效率同时守住发布按钮人工红线
-- 物料校验闸内建：不含「AI生成/AI辅助生成」字样；平台 AIGC 声明照常勾选
-- 全链路落时间线：发布动作本身也是 op，可审计可回溯
+1. **Easel API 自动**（Easel 支持的平台，:7860 常驻；每篇人工审核发布位）
+2. **ego-lite 半自动**（合规敏感平台，2026-11-17 B 定案）：审核通过→ego-browser 独立 profile 拟人备料到发布页（填好全部物料）→**发布按钮用户本人点**→检测成功回写；验证码/风控/登录失效即停转人工出包；灰度两周后视风控再议升全自动
+3. **人工出包兜底（永远保留）**：包+sha256 指纹清单+手发指引+回执确认
 
-### 风险登记（诚实）
-- 小红书 11-02 error_code=300012 风控前科在案；真实浏览器+拟人节奏降低检出概率但不等于零风险——灰度两周的数据是唯一可信依据
-- 失败兜底：任何通道异常 → 自动降级到人工出包通道，发布不中断
+升级点：发布动作本身落时间线可审计；物料校验闸（无「AI生成」字样、AIGC 声明照常勾选）；发布后 24h/72h/7d 读数回采（先查后采、读不到写 unavailable 绝不写 0）。
 
-## 3. LLM 绑定配置（一期四路）
+## 3. LLM / Harness 绑定（六路 + 端侧 + 生图）
 
-| 通道 | 形态 | 用途 |
+| 类别 | route | 形态 |
 |---|---|---|
-| WorkBuddy | OpenAI 兼容网关（本机登录态/账号池） | 写稿/改稿主力 |
-| 豆包 | 火山方舟 Doubao-Seed-Code（Anthropic 兼容端点） | 写稿/改稿 |
-| DeepSeek | OpenAI 兼容官方 API（或经 DSH 配置的 provider） | 写稿/改稿/摘要 |
-| Codex | harness 执行器（codex exec --json / app-server），作为「成稿执行引擎」而非纯 LLM | 长文成稿/工程式改稿 |
+| API 型 | workbuddy / deepseek / agnes / image / image-edit | OpenAI 兼容网关（含图生图 `/images/edits`） |
+| API 型 | doubao | 火山方舟 Anthropic 兼容（Doubao-Seed-Code） |
+| harness 型 | codex / hermes / grok | 子进程 headless JSON 流（`codex exec --json`、`hermes chat -q`/ACP、`grok -p --output-format streaming-json`）；用于长文成稿与工程式改稿 |
+| 端侧 | local-llm | 本机 Ollama/llama.cpp 1.5B，**只绑润色用途**（零云端额度） |
 
-设计：provider 注册表（协议 adapter：openai-compat / anthropic-compat）+ 逐用途绑定（写稿、改稿、标题、分镜、热点摘要、生图）+ 每路独立降级链（挂了换下一路，回执标明来源）。Codex 通道是「harness 绑定」的第一块，验证后 M3 扩展为通用 harness 执行器（opencode serve / kimi web / Claude Agent SDK）。
+逐用途绑定+独立降级链（挂了换下一路，回执标 engine 与 degraded 诚实呈现）。
 
-## 4. 架构
+## 4. 渠道定稿（十平台）
+
+一篇母稿 → 渠道版（不是一稿多发）：**小红书 / 抖音 / B站 / 视频号 / 微博 / 公众号 / 知乎 / 掘金 / X / 今日头条**；**特性卡缺失回落「通用中文社媒」默认卡**。每渠道独立特性卡（语气配比/语言/硬性钩子/CTA 规则，源自自有速查表提炼；视频号/微博/掘金/头条初建待校准）→ 独立可改、独立出包、独立进发布中心；**渠道校验闸**（✓/⚠/✗，✗ 阻塞出包：标题字数、禁外链、CTA 合规、「AI生成」字样）。发布任务挂渠道版而非母稿。
+
+## 5. 选题采集与爆款二创
+
+**采集**：18 赛道爆文 + 头条作者文章批量（配图自动下载、SSRF 防护、分页/排序/跨页全选/批量导出）。**采集纪律内置不可关**：风控即刹车（源级独立，风控≠登录失效）、先查后采防假增长、按标题去重+匹配来源标注、无爆款排序能力的平台只出选题信号不出写法样本。
+
+**二创**：爆文 → **事实卡**（结构化，原文表达物理分离）→ 新稿生成**只含事实卡+风格卡+渠道卡，原文全文不进提示词**（机制性防句式残留）→ 4-gram 残留检测>5% 标红不拦截 → 端侧 1.5B 润色（可选，前后对照可回退）→ 后续流程照常。二创失败绝不降级成抄原文。
+
+## 6. 模板 / 实时编辑 / 音视频转文档
+
+- **模板系统**：29 风格 token × 8 配色 token，React 渲染 + html-to-image 2x/4x 导出；分页卡片；拖拽排序；渲染结果点击即改（映射回条目走 ops）
+- **音视频转文档**：上传 → 前端 ffmpeg.wasm 抽音频 → ASR（云端/本地 whisper 可选）→ LLM 风格化（自定义 prompt）→ 文档落成稿工作区；**字幕时间戳智能截图**插文（无需视觉模型）；字幕导出；转写文本可二次问答
+
+## 7. 架构
 
 ```
-pnpm monorepo
-├─ apps/server        Node 24 + TS + Hono：REST API（会话 token）+ 成稿流水线（任务在服务端，
-│                      轮询/SSE 进度）+ 发布中心 + 热点聚合 + LLM provider 层
-├─ apps/web           React + Vite + Tailwind（PWA-ready 响应式）：五步工作区 + 时间线组件
-├─ packages/core      ops DSL + 时间线 + 回退（纯 TS 无 IO 无依赖，100% 单测）✅ M0 已起步
-├─ packages/mcp       MCP server（Streamable HTTP）：一份服务全部 agent（六家官方支持已核实）
-└─ packages/templates 模板 schema + 渲染器
+pnpm monorepo（Node 24 + TS）
+├─ apps/server    Hono + SQLite(WAL)：REST+SSE、两遍式成稿、渠道定稿、二创、采集引擎、
+│                  音视频编排、发布中心、绑定层
+├─ apps/web       React 18 + Vite + Tailwind + ffmpeg.wasm + contenteditable
+├─ packages/core  ✅ M0 已建成：ops DSL + Timeline（纯 TS，7/7 测试绿）
+├─ packages/mcp   MCP server（Streamable HTTP，八家 agent 官方支持已核实）
+├─ packages/templates | channels | adapters | collector
 ```
 
-数据：SQLite（WAL）+ files/ 资产目录。时间线 append-only ops log 落库（回放/审计天然支持）。
+数据：SQLite + files/ 资产目录；时间线 append-only 落库（回放/审计）。MCP 工具与 REST 共用 service 层（actor=mcp 落时间线）。核心纪律：模型输出白名单校验、单一写入口、全面降级链、每请求鉴权、SSRF 防护、密钥 600 隔离。
 
-MCP 端点 agent 侧配置落点（调研已核实）：DSH `cordis.patch.yml`、Claude Code `claude mcp add --transport http`、Codex `~/.codex/config.toml [mcp_servers.*]`、opencode `opencode mcp add --url`、Kimi `~/.kimi-code/mcp.json`、MiniMax `~/.minimax/mcp.json`。
+## 8. 里程碑（12 周，一人全职）
 
-## 5. 里程碑（一人全职）
+| 阶段 | 内容 | 时长 |
+|---|---|---|
+| M0 ✅ | 仓库+core 内核（commit 9d5eda3 起） | 已完成 |
+| M1 | server+web 骨架、两遍式成稿文字闭环（参数/SSE/contenteditable）、时间线三方合并+diff UI、发布中心骨架 | 3 周 |
+| M2 | 采集引擎、二创流水线+端侧润色、生图（图生图+Agnes） | 3 周 |
+| M3 | 渠道定稿、模板 29×8、ego-lite/Easel 发布通道、音视频转文档 | 3 周 |
+| M4 | 排期/复盘/账号/Skill 导出、MCP、harness 三执行器、打磨、FSL 开源 | 3 周 |
 
-| 阶段 | 内容 | 时长 | 状态 |
-|---|---|---|---|
-| M0 | 仓库 + ops DSL/时间线内核（纯 TS+单测） | 1-2 周 | ✅ 已起步（7/7 测试绿） |
-| M1 | server+web 骨架；灵感→成稿文字闭环（LLM 绑定四路、降级链、五步工作区、时间线回退）；发布中心骨架（状态机+人工出包通道） | 3 周 | |
-| M2 | ego-lite computer use 发布通道（含人工审核闸）+ Easel API 通道 + 生图 + 模板 30 款 | 2-3 周 | |
-| M3 | 排期/复盘/账号台账 + Skill 导出 + MCP server + Codex harness 执行器 | 2-3 周 | |
-| M4 | 热点雷达 + 打磨 + FSL 开源发布 | 2 周 | |
+UI 设计（open design）先行或并行：产出后按图施工。
 
-发布中心提前至 M1 骨架、M2 通道齐备（用户 2026-11-17 定调：发布中心是产品核心功能而非后置模块）。
+## 9. 风险与对策（要点）
 
-## 6. 风险与对策
+- ego-lite 风控（300012 前科）→ 半自动灰度+即停转人工，两周数据决策
+- WorkBuddy 非官方接口 / 采集源脆弱 → 降级链+适配器隔离+源级状态
+- moka/dbskill ARR → 不复制任何内容（§0 边界表）
+- 各 harness 接口漂移 → MCP 公共底座先行，专属 adapter 后置
+- 模板产能 → 232 组合程序化生成，二期众包
 
-1. ego-lite 自动化发布风控（§2 风险登记）——三通道兜底，任何异常降级人工出包
-2. 各 harness 接口漂移——MCP 公共底座先行，专属 adapter 后置
-3. 热点数据源合规——只用公开热榜/RSS
-4. 模板产能——程序化模板系统 + 二期众包
-5. WorkBuddy 非官方接口收紧风险——降级链有 DeepSeek/豆包兜底
+## 10. 二期/三期展望（仅记不做）
 
-## 7. 二期/三期展望（仅记不做）
-
-- 桌面版：Tauri 壳 + 工程化（时间线编辑器高级形态：diff/分支/对比）
-- 手机版：PWA 对话式创作（与桌面共用 server）
-- 无限画布灵感墙、众包模板市场、通用 harness 执行器矩阵
+桌面版 Tauri 工程化（时间线高级形态：diff/分支/对比）、手机版 PWA 对话式、无限画布灵感墙、众包模板市场、通用 harness 执行器矩阵（opencode serve/kimi web/Claude Agent SDK）、采集数据源扩展。
