@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>按钮与标记 · 灵感写手设计体系</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="preview.css">
+<style>
+  /* 内嵌评审基线：外部样式尚未加载时，正文、链接与代码仍然可读 */
+  :root { color-scheme: light; }
+  body { margin: 0; background: #ffffff; color: #1d1d1f; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif; }
+  img, svg { max-width: 100%; }
+  a { color: #0066cc; }
+  code, pre, kbd { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+</head>
+<body class="pv">
+<header class="pv-top">
+  <div class="pv-wrap pv-top-in">
+    <a class="pv-brand" href="index.html"><img src="../assets/brand/mark.svg" alt="">灵感写手 · 设计体系</a>
+    <div class="pv-crumb"><span class="pv-crumb-long">评审卡</span><span class="sep"></span><b>05 / 11</b><span>按钮</span></div>
+  </div>
+</header>
+
+<main class="pv-wrap pv-main">
+  <div class="pv-head">
+    <p class="pv-kicker">Buttons &amp; Marks · 墨黑行动，蓝色信号</p>
+    <h1>一个视口，<br>只有一个主按钮。</h1>
+    <p class="pv-lead">主按钮是墨黑胶囊，不是蓝色。蓝色只负责「当前在哪」「点了会去哪」。次级动作是纸白描边，第三级是透明 ghost。所有标记（chip / badge / tag / platform / engine）都在 21–27px 的高度带上，靠 1px 边与 9–11px 的字保持轻。</p>
+  </div>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>按钮</h2><span class="pv-count">5 VARIANTS × 3 SIZES</span></div>
+    <div class="pv-block">
+      <div class="pv-demo">
+        <span class="pv-demo-label">默认 34px</span>
+        <button class="iw-btn iw-btn-primary"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>记一条灵感</button>
+        <button class="iw-btn iw-btn-secondary">换个类型</button>
+        <button class="iw-btn iw-btn-ghost">跳过</button>
+        <button class="iw-btn iw-btn-danger">删除草稿</button>
+        <button class="iw-btn iw-btn-link">查看回执 →</button>
+        <button class="iw-btn iw-btn-primary" disabled>发布中</button>
+      </div>
+      <div class="pv-demo">
+        <span class="pv-demo-label">28 / 40</span>
+        <button class="iw-btn iw-btn-sm iw-btn-secondary">小 · 筛选</button>
+        <button class="iw-btn iw-btn-sm iw-btn-primary">小 · 保存</button>
+        <button class="iw-btn iw-btn-lg iw-btn-primary">大 · 确认交付</button>
+        <button class="iw-btn iw-btn-lg iw-btn-secondary">大 · 预览</button>
+        <button class="iw-btn iw-btn-primary iw-btn-block" style="max-width:220px">整宽 · 送去排期</button>
+      </div>
+      <div class="pv-demo">
+        <span class="pv-demo-label">图标按钮 32px</span>
+        <button class="iw-icon-btn" aria-label="搜索"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 13.7 13.7"/></svg></button>
+        <button class="iw-icon-btn" aria-label="主题"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><path d="M13.2 9.5A5.6 5.6 0 0 1 6.5 2.8 5.8 5.8 0 1 0 13.2 9.5Z"/></svg></button>
+        <button class="iw-icon-btn is-on" aria-label="网格" aria-pressed="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><rect x="2" y="2" width="4.6" height="4.6" rx="1"/><rect x="9.4" y="2" width="4.6" height="4.6" rx="1"/><rect x="2" y="9.4" width="4.6" height="4.6" rx="1"/><rect x="9.4" y="9.4" width="4.6" height="4.6" rx="1"/></svg></button>
+        <span class="iw-badge iw-badge--plain">32px 视觉 · 44px 热区</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>Chip</h2><span class="pv-count">SELECTABLE</span></div>
+    <div class="pv-block">
+      <div class="iw-chip-row">
+        <button class="iw-chip is-on">全部 <span class="iw-mono">26</span></button>
+        <button class="iw-chip">观点 <span class="iw-mono">9</span></button>
+        <button class="iw-chip">教程 <span class="iw-mono">6</span></button>
+        <button class="iw-chip">故事 <span class="iw-mono">4</span></button>
+        <button class="iw-chip">金句 <span class="iw-mono">7</span></button>
+        <button class="iw-chip">+ 新类型</button>
+      </div>
+      <p class="pv-note"><b>计数是 mono</b>：chip 内的数字用 <code>.iw-mono</code>，不抢选中态的墨黑。</p>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>Badge / Tag / Engine</h2><span class="pv-count">6 + 2 + 2</span></div>
+    <div class="pv-grid pv-grid--2">
+      <div class="pv-block">
+        <p class="pv-demo-label">Badge · 21px</p>
+        <div class="pv-demo" style="background:var(--iw-bg);border-style:solid">
+          <span class="iw-badge iw-badge--ok">已发布</span>
+          <span class="iw-badge iw-badge--warn">待审核</span>
+          <span class="iw-badge iw-badge--risk">失败转人工</span>
+          <span class="iw-badge iw-badge--accent">发布中</span>
+          <span class="iw-badge iw-badge--ink">本周</span>
+          <span class="iw-badge">灵感</span>
+          <span class="iw-badge iw-badge--mono iw-badge--line">V2.3.1</span>
+        </div>
+        <p class="pv-hint" style="margin:12px 0 0">圆点 + 文字。深色下淡彩井用 <code>color-mix</code> 与 panel 混合，不直接调透明度。</p>
+      </div>
+      <div class="pv-block">
+        <p class="pv-demo-label">Tag · 4px 圆角</p>
+        <div class="pv-demo" style="background:var(--iw-bg);border-style:solid">
+          <span class="iw-tag">MP4</span>
+          <span class="iw-tag">URL</span>
+          <span class="iw-tag">sha256:6f2a</span>
+          <span class="iw-tag iw-tag--accent">母稿</span>
+          <span class="iw-engine">ENGINE deepseek-v3</span>
+          <span class="iw-engine is-degraded">降级 · doubao</span>
+        </div>
+        <p class="pv-hint" style="margin:12px 0 0">机器事实才用 tag；不要拿它做分类筛选（那是 chip 的工作）。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>渠道与状态</h2><span class="pv-count">COLOR AS DATA</span></div>
+    <div class="pv-grid pv-grid--2">
+      <div class="pv-block">
+        <p class="pv-demo-label">Platform · 6px 点 + 11px 文本</p>
+        <div class="pv-grid pv-grid--2" style="gap:9px 14px">
+          <span class="iw-platform iw-platform--xhs">小红书</span>
+          <span class="iw-platform iw-platform--douyin">抖音</span>
+          <span class="iw-platform iw-platform--bili">B站</span>
+          <span class="iw-platform iw-platform--wechat">公众号</span>
+          <span class="iw-platform iw-platform--weibo">微博</span>
+          <span class="iw-platform iw-platform--zhihu">知乎</span>
+          <span class="iw-platform iw-platform--juejin">掘金</span>
+          <span class="iw-platform iw-platform--x">X</span>
+        </div>
+      </div>
+      <div class="pv-block">
+        <p class="pv-demo-label">State dot · 5–6px</p>
+        <div class="pv-grid pv-grid--2" style="gap:9px 14px">
+          <span class="iw-row"><span class="iw-state-dot" data-state="灵感"></span><span style="font-size:11.5px">灵感</span></span>
+          <span class="iw-row"><span class="iw-state-dot" data-state="大纲"></span><span style="font-size:11.5px">大纲</span></span>
+          <span class="iw-row"><span class="iw-state-dot" data-state="草稿"></span><span style="font-size:11.5px">草稿</span></span>
+          <span class="iw-row"><span class="iw-state-dot" data-state="待发"></span><span style="font-size:11.5px">待发</span></span>
+          <span class="iw-row"><span class="iw-state-dot" data-state="已发"></span><span style="font-size:11.5px">已发</span></span>
+        </div>
+        <p class="pv-hint" style="margin:12px 0 0">状态点旁边永远有文字；没有文字的色点视为装饰，禁止。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>规则</h2></div>
+    <div class="pv-dodont">
+      <div class="do"><b>DO</b><ul><li>主按钮墨黑填充，一屏一个。</li><li>图标按钮 32px 视觉，外扩到 44px 热区。</li><li>Disable 用 45% 透明，不换颜色。</li><li>徽章文字随底色成对，不硬编码。</li></ul></div>
+      <div class="dont"><b>DON'T</b><ul><li>不要蓝色主按钮或蓝色渐变按钮。</li><li>不要同一视口放两个 Primary。</li><li>不要用 emoji 代替图标。</li><li>不要把 platform 色铺成按钮底。</li></ul></div>
+    </div>
+  </section>
+
+  <footer class="pv-foot">
+    <a href="radius-shadows.html">← 圆角</a>
+    <a class="next" href="components-data.html">数据组件 →</a>
+  </footer>
+</main>
+</body>
+</html>

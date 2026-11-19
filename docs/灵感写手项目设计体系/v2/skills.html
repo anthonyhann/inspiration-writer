@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill · 灵感写手</title>
+<script>try{var t=localStorage.getItem("iw.theme");if(t==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .sk-stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-bottom: 12px; }
+  .sk-stats .card { padding: 10px 11px; }
+  .sk-stats .k { font-size: 10.5px; color: var(--ink-3); }
+  .sk-stats .v { font-size: 21px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .sk-stats .v small { font-size: 10px; font-weight: 400; color: var(--ink-4); margin-left: 4px; letter-spacing: 0; }
+  .sk-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel); margin-bottom: 10px; }
+  .sk-bar .grow { flex: 1; }
+  .sk-id { font-family: var(--font-mono); font-size: 9px; color: var(--ink-4); display: block; margin-top: 1px; }
+  .sk-name b { font-size: 11.5px; }
+  .sk-trig { display: flex; gap: 3px; flex-wrap: wrap; }
+  .sk-trig .tag { font-family: var(--font-mono); font-size: 8px; }
+  .sk-row { cursor: pointer; }
+  .sk-row:hover td { background: var(--well); }
+  .sk-out { font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-3); }
+  .sk-detail { display: grid; gap: 0; }
+  .sk-detail .kv { display: grid; grid-template-columns: 68px minmax(0,1fr); gap: 6px; padding: 7px 0; border-bottom: 1px solid var(--line-soft); font-size: 10.5px; }
+  .sk-detail .kv:last-child { border-bottom: 0; }
+  .sk-detail .kv dt { color: var(--ink-4); font-size: 9.5px; }
+  .sk-detail .kv dd { color: var(--ink-2); line-height: 1.6; }
+  .sk-md { background: var(--well); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); padding: 9px 10px; font-family: var(--font-mono); font-size: 9px; line-height: 1.75; color: var(--ink-2); white-space: pre-wrap; max-height: 220px; overflow: auto; }
+  .sk-run { display: grid; grid-template-columns: 42px minmax(0,1fr) auto; gap: 7px; font-size: 9.5px; padding: 5px 0; border-bottom: 1px solid var(--line-soft); }
+  .sk-run:last-child { border-bottom: 0; }
+  .sk-run .t { font-family: var(--font-mono); font-size: 8px; color: var(--ink-4); }
+  .sk-run .r { color: var(--ink-3); }
+  .rows-wrap { overflow: hidden; }
+  @media (max-width: 840px) { .sk-stats { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+</style>
+  <script src="assets/auth.js"></script>
+</head>
+<body data-page="skills" data-nav="skills" data-group="资产" data-title="Skill能力" data-demo="1">
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="page">
+      <div class="page-inner">
+        <div class="page-head" data-od-id="skills-head">
+          <div>
+            <div class="eyebrow">资产 · Skill</div>
+            <h1>Skill</h1>
+            <p class="lead">把一次成功的改法，固化成下次能直接用的操作。提案不等于生效；生效之后，每次调用都有记录。</p>
+          </div>
+          <div class="page-head-actions">
+            <button class="btn btn-ghost btn-sm" type="button" data-from-chat>从对话沉淀</button>
+            <button class="btn btn-primary btn-sm" type="button" data-new data-od-id="skills-new">新建 Skill</button>
+          </div>
+        </div>
+
+        <div class="sk-stats">
+          <div class="card"><div class="k">已生效</div><div class="v">4<small>个</small></div></div>
+          <div class="card"><div class="k">待确认提案</div><div class="v" style="color:var(--accent)">2<small>个</small></div></div>
+          <div class="card"><div class="k">已导出</div><div class="v">3<small>个 .md</small></div></div>
+          <div class="card"><div class="k">本月调用</div><div class="v">21<small>次</small></div></div>
+        </div>
+
+        <div class="sk-bar">
+          <div class="chip-row" data-filter role="group" aria-label="按状态筛选">
+            <button class="chip is-on" type="button" data-f="all">全部 <span class="mono" style="opacity:.5">7</span></button>
+            <button class="chip" type="button" data-f="active">已生效 <span class="mono" style="opacity:.5">4</span></button>
+            <button class="chip" type="button" data-f="proposal">提案 <span class="mono" style="opacity:.5">2</span></button>
+            <button class="chip" type="button" data-f="off">已停用 <span class="mono" style="opacity:.5">1</span></button>
+          </div>
+          <span class="grow"></span>
+          <span class="hint">来源：复盘建议、对话沉淀、手动</span>
+        </div>
+
+        <div class="card rows-wrap">
+          <table class="table">
+            <thead>
+              <tr><th style="width:34%">Skill</th><th style="width:96px">来源</th><th style="width:104px">状态</th><th>触发</th><th style="width:64px">版本</th><th style="width:104px">最近调用</th><th style="width:78px">操作</th></tr>
+            </thead>
+            <tbody>
+              <tr class="sk-row" data-sk="s1" data-status="active">
+                <td><div class="sk-name"><b>标题压到 20 字内</b><span class="sk-id">skill.title-compress</span></div></td>
+                <td><span class="badge badge--line">复盘建议</span></td>
+                <td><span class="badge badge--ok"><i class="bd"></i>已生效</span></td>
+                <td><div class="sk-trig"><span class="tag">标题超字</span><span class="tag">出包失败</span></div></td>
+                <td class="mono">v3</td><td class="num">今天 14:12</td>
+                <td><button class="btn-link" type="button" data-open="s1">查看</button></td>
+              </tr>
+              <tr class="sk-row" data-sk="s2" data-status="active">
+                <td><div class="sk-name"><b>先事实后文风</b><span class="sk-id">skill.fact-then-voice</span></div></td>
+                <td><span class="badge badge--line">对话沉淀</span></td>
+                <td><span class="badge badge--ok"><i class="bd"></i>已生效</span></td>
+                <td><div class="sk-trig"><span class="tag">长文</span><span class="tag">二创</span></div></td>
+                <td class="mono">v5</td><td class="num">今天 11:03</td>
+                <td><button class="btn-link" type="button" data-open="s2">查看</button></td>
+              </tr>
+              <tr class="sk-row" data-sk="s3" data-status="proposal">
+                <td><div class="sk-name"><b>封面大字不超过 9 字</b><span class="sk-id">skill.cover-bigtext</span></div></td>
+                <td><span class="badge badge--line">复盘建议</span></td>
+                <td><span class="badge badge--accent"><i class="bd"></i>待确认</span></td>
+                <td><div class="sk-trig"><span class="tag">封面</span><span class="tag">模板</span></div></td>
+                <td class="mono">v1</td><td class="num">未调用</td>
+                <td><button class="btn-link" type="button" data-open="s3">审阅</button></td>
+              </tr>
+              <tr class="sk-row" data-sk="s4" data-status="active">
+                <td><div class="sk-name"><b>小红书禁外链改写</b><span class="sk-id">skill.xhs-no-link</span></div></td>
+                <td><span class="badge badge--line">手动</span></td>
+                <td><span class="badge badge--ok"><i class="bd"></i>已生效</span></td>
+                <td><div class="sk-trig"><span class="tag">渠道校验</span><span class="tag">链接</span></div></td>
+                <td class="mono">v2</td><td class="num">昨天 20:41</td>
+                <td><button class="btn-link" type="button" data-open="s4">查看</button></td>
+              </tr>
+              <tr class="sk-row" data-sk="s5" data-status="proposal">
+                <td><div class="sk-name"><b>分镜不超过 4 格</b><span class="sk-id">skill.shot-4</span></div></td>
+                <td><span class="badge badge--line">复盘建议</span></td>
+                <td><span class="badge badge--accent"><i class="bd"></i>待确认</span></td>
+                <td><div class="sk-trig"><span class="tag">视频脚本</span></div></td>
+                <td class="mono">v1</td><td class="num">未调用</td>
+                <td><button class="btn-link" type="button" data-open="s5">审阅</button></td>
+              </tr>
+              <tr class="sk-row" data-sk="s6" data-status="active">
+                <td><div class="sk-name"><b>公众号摘要 54 字</b><span class="sk-id">skill.wx-digest</span></div></td>
+                <td><span class="badge badge--line">对话沉淀</span></td>
+                <td><span class="badge badge--ok"><i class="bd"></i>已生效</span></td>
+                <td><div class="sk-trig"><span class="tag">公众号</span><span class="tag">摘要</span></div></td>
+                <td class="mono">v1</td><td class="num">11-15</td>
+                <td><button class="btn-link" type="button" data-open="s6">查看</button></td>
+              </tr>
+              <tr class="sk-row" data-sk="s7" data-status="off">
+                <td><div class="sk-name"><b>每段都加 emoji</b><span class="sk-id">skill.emoji-every</span></div></td>
+                <td><span class="badge badge--line">手动</span></td>
+                <td><span class="badge badge--line"><i class="bd"></i>已停用</span></td>
+                <td><div class="sk-trig"><span class="tag">排版</span></div></td>
+                <td class="mono">v1</td><td class="num">11-02</td>
+                <td><button class="btn-link" type="button" data-open="s7">查看</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="hint mt-3">不是每段都加 emoji 那条是反例：停用后仍保留在库里，方便下次知道为什么不用它。</p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="scrim" data-scrim hidden></div>
+<aside class="drawer" data-drawer hidden role="dialog" aria-modal="true" aria-labelledby="sk-dt">
+  <div class="drawer-hd">
+    <div><h2 id="sk-dt" data-dt-name>Skill</h2><span class="sk-id" data-dt-id style="margin-top:2px"></span></div>
+    <button class="icon-btn" type="button" data-close aria-label="关闭"><span data-ico="x"></span></button>
+  </div>
+  <div class="drawer-bd">
+    <div class="row" style="gap:6px;margin-bottom:9px"><span data-dt-status></span><span data-dt-src></span><span class="mono" data-dt-ver style="font-size:8.5px;color:var(--ink-4)"></span></div>
+    <dl class="sk-detail">
+      <div class="kv"><dt>作用</dt><dd data-dt-what></dd></div>
+      <div class="kv"><dt>输入</dt><dd data-dt-in></dd></div>
+      <div class="kv"><dt>输出</dt><dd data-dt-out></dd></div>
+      <div class="kv"><dt>边界</dt><dd data-dt-limit></dd></div>
+    </dl>
+    <div class="section-head" style="margin:12px 0 6px"><h3 class="h3">内容</h3><span class="hint">生效后被注入对话</span></div>
+    <pre class="sk-md" data-dt-md></pre>
+    <div class="section-head" style="margin:12px 0 6px"><h3 class="h3">调用记录</h3><span class="hint">落时间线</span></div>
+    <div data-dt-runs></div>
+  </div>
+  <div class="drawer-ft">
+    <button class="btn btn-ghost btn-sm" type="button" data-dt-export>导出 .md</button>
+    <span class="grow"></span>
+    <button class="btn btn-secondary btn-sm" type="button" data-dt-toggle>停用</button>
+    <button class="btn btn-primary btn-sm" type="button" data-dt-approve>通过并生效</button>
+  </div>
+</aside>
+
+<div class="modal" data-modal hidden role="dialog" aria-modal="true" aria-labelledby="new-t">
+  <div class="modal-hd"><h2 id="new-t">新建 Skill</h2><button class="icon-btn" type="button" data-close aria-label="关闭"><span data-ico="x"></span></button></div>
+  <div class="modal-bd">
+    <div class="field"><label for="sk-name">名称</label><input class="input" id="sk-name" placeholder="例如 标题压到 20 字内"></div>
+    <div class="field"><label for="sk-what">作用</label><textarea class="textarea" id="sk-what" rows="2" placeholder="一句话说清它解决什么问题"></textarea></div>
+    <div class="field"><label for="sk-trig">触发词</label><input class="input" id="sk-trig" placeholder="用顿号分隔，例如 标题超字、出包失败"><div class="field-help">触发词写窄一点，避免每次都被叫起来。</div></div>
+    <div class="field"><label for="sk-src">来源</label>
+      <select class="select" id="sk-src"><option>手动</option><option>复盘建议</option><option>对话沉淀</option></select>
+    </div>
+  </div>
+  <div class="modal-ft">
+    <span class="hint">先建为提案，确认后才生效</span>
+    <button class="btn btn-ghost btn-sm" type="button" data-close>取消</button>
+    <button class="btn btn-primary btn-sm" type="button" data-new-ok>创建提案</button>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  const { $, $$, toast, confirm, log, icon, esc } = window.IW;
+
+  $$("[data-ico]").forEach((n) => { n.innerHTML = icon(n.dataset.ico, 14); });
+
+  const DATA = {
+    s1: { name: "标题压到 20 字内", id: "skill.title-compress", status: "active", src: "复盘建议", ver: "v3",
+      what: "把超过渠道上限的标题自动压到上限内，保留前半句的主语。",
+      in: "标题草稿 + 渠道卡（标题上限）", out: "压过的新标题 + 改动说明", limit: "只压字数，不改事实；压完仍超字就报错，不硬截。",
+      md: "# 标题压到 20 字内\n\n## 何时用\n标题超出渠道上限，或出包被字数闸拦下。\n\n## 怎么做\n1. 保留主语与数字，删修饰词。\n2. 优先删「真的」「其实」「一个」。\n3. 改写后重新跑渠道校验，不跳过。\n\n## 不要\n- 不要把句子截断成半句。\n- 不要为了字数删掉限定条件。",
+      runs: [["14:12", "《我把写作流程拆成了五个步骤》→ 20 字", "ok"], ["昨天", "小红书标题 27 字 → 19 字", "ok"], ["11-14", "压到 22 字仍超限，已报错", "warn"]] },
+    s2: { name: "先事实后文风", id: "skill.fact-then-voice", status: "active", src: "对话沉淀", ver: "v5",
+      what: "两遍式写作的固定顺序：先事实遍，再文风遍，不合并。",
+      in: "素材 + 风格卡", out: "事实稿 → 文风稿", limit: "文风遍不得新增事实；发现事实缺口回到第一遍。",
+      md: "# 先事实后文风\n\n## 第一遍 · 事实\n只写可核对的事实、数字、来源。\n\n## 第二遍 · 文风\n只改语气、句式、衔接，不引入新事实。\n\n## 检查\n两遍之间跑一次事实清单对照。",
+      runs: [["11:03", "长文《从 0 到 1 的第二周复盘》", "ok"], ["11-16", "二创：3 张事实卡", "ok"]] },
+    s3: { name: "封面大字不超过 9 字", id: "skill.cover-bigtext", status: "proposal", src: "复盘建议", ver: "v1",
+      what: "生成封面大字时限制在 9 字以内，避免模板里换行难看。",
+      in: "标题 + 模板", out: "封面大字（≤9 字）", limit: "只影响封面，不改正文标题。",
+      md: "# 封面大字不超过 9 字\n\n## 规则\n- 中文 9 字以内，英文 18 字符以内。\n- 数字保留，量词可删。\n\n## 来源\n复盘：大字 12 字的 3 张封面在两列模板里都换行了。",
+      runs: [] },
+    s4: { name: "小红书禁外链改写", id: "skill.xhs-no-link", status: "active", src: "手动", ver: "v2",
+      what: "检测到外链时改写成本地引导语，不删原意。",
+      in: "正文 + 渠道卡（禁外链）", out: "改写后的正文 + 校验结果", limit: "不隐藏链接意图；改写后仍提示用户手动处理。",
+      md: "# 小红书禁外链改写\n\n## 规则\n- 外链 → 「主页简介里有」。\n- 二维码 → 删除并提示。\n- 改写后必须重新校验。",
+      runs: [["昨天 20:41", "正文含 2 个外链 → 0", "ok"]] },
+    s5: { name: "分镜不超过 4 格", id: "skill.shot-4", status: "proposal", src: "复盘建议", ver: "v1",
+      what: "视频脚本默认 4 格分镜，超出时要求先删再生成。",
+      in: "脚本 + 配图数", out: "4 格分镜表", limit: "不删叙事必要镜头；需要 6 格时明确标注理由。",
+      md: "# 分镜不超过 4 格\n\n## 依据\n复盘：6 格分镜的完播率低于 4 格版本。\n\n## 规则\n- 默认 4 格。\n- 超出需说明为什么。",
+      runs: [] },
+    s6: { name: "公众号摘要 54 字", id: "skill.wx-digest", status: "active", src: "对话沉淀", ver: "v1",
+      what: "生成公众号摘要时控制在 54 字内，保留结论。",
+      in: "正文", out: "摘要（≤54 字）", limit: "不写「本文介绍了」这类空话。",
+      md: "# 公众号摘要 54 字\n\n- 第一句给结论。\n- 第二句给对象。\n- 不写导语套话。",
+      runs: [["11-15", "《三条分水岭》摘要 51 字", "ok"]] },
+    s7: { name: "每段都加 emoji", id: "skill.emoji-every", status: "off", src: "手动", ver: "v1",
+      what: "反例：给每段开头加 emoji。已停用。",
+      in: "正文", out: "带 emoji 的正文", limit: "停用原因：与渠道调性冲突，且导出后 emoji 会掉字。",
+      md: "# 每段都加 emoji（已停用）\n\n## 停用原因\n- 小红书之外渠道不适用。\n- 2x 导出时 emoji 会掉字。",
+      runs: [] }
+  };
+
+  const STATUS = {
+    active: ['<span class="badge badge--ok"><i class="bd"></i>已生效</span>', "停用"],
+    proposal: ['<span class="badge badge--accent"><i class="bd"></i>待确认</span>', "通过并生效"],
+    off: ['<span class="badge badge--line"><i class="bd"></i>已停用</span>', "重新启用"]
+  };
+
+  let cur = null;
+  const drawer = $("[data-drawer]"), scrim = $("[data-scrim]");
+  function open(id) {
+    const d = DATA[id]; if (!d) return;
+    cur = id;
+    $("[data-dt-name]").textContent = d.name;
+    $("[data-dt-id]").textContent = d.id;
+    $("[data-dt-status]").innerHTML = STATUS[d.status][0];
+    $("[data-dt-src]").innerHTML = '<span class="badge badge--line">' + d.src + "</span>";
+    $("[data-dt-ver]").textContent = d.ver;
+    $("[data-dt-what]").textContent = d.what;
+    $("[data-dt-in]").textContent = d.in;
+    $("[data-dt-out]").textContent = d.out;
+    $("[data-dt-limit]").textContent = d.limit;
+    $("[data-dt-md]").textContent = d.md;
+    $("[data-dt-runs]").innerHTML = d.runs.length
+      ? d.runs.map((r) => '<div class="sk-run"><span class="t">' + r[0] + '</span><span class="r">' + esc(r[1]) + '</span><span class="badge badge--' + (r[2] === "ok" ? "ok" : "warn") + '">' + (r[2] === "ok" ? "成功" : "报错") + "</span></div>").join("")
+      : '<p class="hint" style="padding:4px 0">还没有调用记录。</p>';
+    const toggle = $("[data-dt-toggle]");
+    toggle.textContent = STATUS[d.status][1];
+    toggle.disabled = d.status === "proposal";
+    $("[data-dt-approve]").hidden = d.status !== "proposal";
+    drawer.hidden = false; scrim.hidden = false;
+  }
+  function close() { drawer.hidden = true; scrim.hidden = true; }
+
+  $$("[data-open]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); open(b.dataset.open); }));
+  $$(".sk-row").forEach((r) => r.addEventListener("click", () => open(r.dataset.sk)));
+  $$("[data-close]").forEach((b) => b.addEventListener("click", close));
+  scrim.addEventListener("click", close);
+
+  $("[data-dt-toggle]").addEventListener("click", async () => {
+    const d = DATA[cur]; if (!d) return;
+    const toOff = d.status === "active";
+    if (!toOff) {
+      const ok = await confirm({ title: "重新启用这个 Skill？", body: "启用后会参与对话注入，每次调用都会记进时间线。", confirm: "启用" });
+      if (!ok) return;
+    }
+    d.status = toOff ? "off" : "active";
+    const row = $('[data-sk="' + cur + '"]');
+    row.dataset.status = d.status;
+    $("td:nth-child(3)", row).innerHTML = STATUS[d.status][0];
+    log({ actor: "system", label: toOff ? "停用 Skill" : "启用 Skill", diff: d.name });
+    toast(toOff ? "已停用，仍保留在库里" : "已启用");
+    open(cur);
+  });
+
+  $("[data-dt-approve]").addEventListener("click", () => {
+    const d = DATA[cur]; if (!d) return;
+    d.status = "active";
+    const row = $('[data-sk="' + cur + '"]');
+    row.dataset.status = "active";
+    $("td:nth-child(3)", row).innerHTML = STATUS.active[0];
+    log({ actor: "ui", label: "通过 Skill 提案", diff: d.name + " · 生效" });
+    toast("已生效：" + d.name);
+    open(cur);
+  });
+
+  $("[data-dt-export]").addEventListener("click", async () => {
+    const d = DATA[cur]; if (!d) return;
+    const ok = await confirm({ title: "导出为 .md？", body: "导出到技能目录，文件名取自 Skill ID。", confirm: "导出" });
+    if (!ok) return;
+    log({ actor: "system", label: "导出 Skill", diff: d.id + ".md" });
+    toast("已导出 " + d.id + ".md");
+  });
+
+  $$("[data-f]").forEach((b) => b.addEventListener("click", () => {
+    $$("[data-f]").forEach((x) => x.classList.toggle("is-on", x === b));
+    const f = b.dataset.f;
+    $$(".sk-row").forEach((r) => { r.hidden = f !== "all" && r.dataset.status !== f; });
+  }));
+
+  const modal = $("[data-modal]");
+  function openNew() { modal.hidden = false; scrim.hidden = false; $("#sk-name").focus(); }
+  function closeNew() { modal.hidden = true; scrim.hidden = true; }
+  $("[data-new]").addEventListener("click", openNew);
+  $$("[data-close]").forEach((b) => b.addEventListener("click", closeNew));
+  scrim.addEventListener("click", closeNew);
+
+  $("[data-new-ok]").addEventListener("click", () => {
+    const name = $("#sk-name").value.trim();
+    const what = $("#sk-what").value.trim();
+    if (!name || !what) { toast("名称和作用都要填", "warn"); return; }
+    const trg = $("#sk-trig").value.trim() || "未设置";
+    const src = $("#sk-src").value;
+    const id = "skill.new-" + Date.now().toString(36).slice(-4);
+    DATA[id] = { name, id, status: "proposal", src, ver: "v1", what, in: "待补", out: "待补", limit: "待补",
+      md: "# " + name + "\n\n## 何时用\n" + trg + "\n\n## 怎么做\n" + what, runs: [] };
+    const tr = document.createElement("tr");
+    tr.className = "sk-row"; tr.dataset.sk = id; tr.dataset.status = "proposal";
+    tr.innerHTML = '<td><div class="sk-name"><b>' + esc(name) + '</b><span class="sk-id">' + id + '</span></div></td>' +
+      '<td><span class="badge badge--line">' + src + '</span></td>' +
+      '<td><span class="badge badge--accent"><i class="bd"></i>待确认</span></td>' +
+      '<td><div class="sk-trig"><span class="tag">' + esc(trg.split("、")[0]) + '</span></div></td>' +
+      '<td class="mono">v1</td><td class="num">未调用</td><td><button class="btn-link" type="button" data-open="' + id + '">审阅</button></td>';
+    $(".table tbody").prepend(tr);
+    tr.addEventListener("click", () => open(id));
+    $("[data-open]", tr).addEventListener("click", (e) => { e.stopPropagation(); open(id); });
+    closeNew();
+    log({ actor: "chat", label: "创建 Skill 提案", diff: name });
+    toast("已创建提案，确认后才生效");
+    open(id);
+  });
+
+  $("[data-from-chat]").addEventListener("click", () => {
+    log({ actor: "chat", label: "从对话沉淀 Skill", diff: "读取最近 3 轮" });
+    toast("已扫描最近 3 轮，生成 1 条提案草稿", "ok");
+  });
+})();
+</script>
+</body>
+</html>

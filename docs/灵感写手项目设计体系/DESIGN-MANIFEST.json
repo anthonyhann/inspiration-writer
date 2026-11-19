@@ -1,0 +1,531 @@
+{
+  "schema": "open-design.design-manifest.v1",
+  "title": "1e80b200-1544-423f-893b-a315628a791f",
+  "entryFile": "index.html",
+  "sourceFiles": {
+    "all": [
+      "ARCH.md",
+      "assets/brand/app-icon.svg",
+      "assets/brand/mark.svg",
+      "assets/brand/README.md",
+      "assets/brand/wordmark.svg",
+      "assets/references/image-1.png",
+      "assets/references/image-10.png",
+      "assets/references/image-11.png",
+      "assets/references/image-12.png",
+      "assets/references/image-13.png",
+      "assets/references/image-14.png",
+      "assets/references/image-15.png",
+      "assets/references/image-16.png",
+      "assets/references/image-17.png",
+      "assets/references/image-18.png",
+      "assets/references/image-19.png",
+      "assets/references/image-2.png",
+      "assets/references/image-20.png",
+      "assets/references/image-21.png",
+      "assets/references/image-22.png",
+      "assets/references/image-23.png",
+      "assets/references/image-24.png",
+      "assets/references/image-25.png",
+      "assets/references/image-26.png",
+      "assets/references/image-27.png",
+      "assets/references/image-28.png",
+      "assets/references/image-29.png",
+      "assets/references/image-3.png",
+      "assets/references/image-4.png",
+      "assets/references/image-5.png",
+      "assets/references/image-6.png",
+      "assets/references/image-7.png",
+      "assets/references/image-8.png",
+      "assets/references/image-9.png",
+      "assets/references/image.png",
+      "brand.json",
+      "colors_and_type.css",
+      "components.css",
+      "COMPONENTS.md",
+      "context/source-context.md",
+      "DESIGN.md",
+      "drawing-2026-11-17T09-40-37-416Z.png",
+      "drawing-2026-11-17T19-17-26-098Z.png",
+      "drawing-2026-11-18T02-08-06-655Z.png",
+      "drawing-2026-11-18T02-30-27-190Z.png",
+      "drawing-2026-11-18T03-19-19-821Z.png",
+      "drawing-2026-11-18T04-23-38-849Z.png",
+      "drawing-2026-11-18T04-26-50-393Z.png",
+      "drawing-2026-11-18T07-18-24-770Z.png",
+      "drawing-2026-11-18T07-18-42-114Z.png",
+      "drawing-2026-11-18T07-48-38-030Z.png",
+      "drawing-2026-11-18T07-58-50-922Z.png",
+      "drawing-2026-11-18T08-25-22-609Z.png",
+      "drawing-2026-11-18T08-35-09-434Z.png",
+      "drawing-2026-11-18T08-53-29-093Z.png",
+      "drawing-2026-11-18T08-54-08-807Z.png",
+      "dsh-media-desk-逆向分析报告.md",
+      "fonts/README.md",
+      "IMPLEMENTATION.md",
+      "index.html",
+      "INTEGRATIONS.md",
+      "kit.dark.html",
+      "kit.html",
+      "PLAN.md",
+      "PRD.md",
+      "preview/brand-assets.html",
+      "preview/brand-voice.html",
+      "preview/colors-primary.html",
+      "preview/components-buttons.html",
+      "preview/components-data.html",
+      "preview/components-forms.html",
+      "preview/index.html",
+      "preview/preview.css",
+      "preview/radius-shadows.html",
+      "preview/spacing-tokens.html",
+      "preview/surfaces-applied.html",
+      "preview/theme-parity.html",
+      "preview/typography-specimens.html",
+      "PROVENANCE.md",
+      "README.md",
+      "SKILL.md",
+      "theme.json",
+      "ui_kits/app/components/cards.css",
+      "ui_kits/app/components/editor.css",
+      "ui_kits/app/components/shell.css",
+      "ui_kits/app/index.html",
+      "ui_kits/app/kit.css",
+      "ui_kits/app/kit.js",
+      "ui_kits/app/README.md",
+      "v2/accounts.html",
+      "v2/assets/app.css",
+      "v2/assets/app.js",
+      "v2/assets/auth.js",
+      "v2/collect.html",
+      "v2/content.html",
+      "v2/index.html",
+      "v2/login.html",
+      "v2/publish.html",
+      "v2/review.html",
+      "v2/schedule.html",
+      "v2/settings.html",
+      "v2/skills.html",
+      "v2/studio.html",
+      "v2/style.html",
+      "v2/templates.html",
+      "variables.css"
+    ],
+    "html": [
+      "index.html",
+      "kit.dark.html",
+      "kit.html",
+      "preview/brand-assets.html",
+      "preview/brand-voice.html",
+      "preview/colors-primary.html",
+      "preview/components-buttons.html",
+      "preview/components-data.html",
+      "preview/components-forms.html",
+      "preview/index.html",
+      "preview/radius-shadows.html",
+      "preview/spacing-tokens.html",
+      "preview/surfaces-applied.html",
+      "preview/theme-parity.html",
+      "preview/typography-specimens.html",
+      "ui_kits/app/index.html",
+      "v2/accounts.html",
+      "v2/collect.html",
+      "v2/content.html",
+      "v2/index.html",
+      "v2/login.html",
+      "v2/publish.html",
+      "v2/review.html",
+      "v2/schedule.html",
+      "v2/settings.html",
+      "v2/skills.html",
+      "v2/studio.html",
+      "v2/style.html",
+      "v2/templates.html"
+    ],
+    "css": [
+      "colors_and_type.css",
+      "components.css",
+      "preview/preview.css",
+      "ui_kits/app/components/cards.css",
+      "ui_kits/app/components/editor.css",
+      "ui_kits/app/components/shell.css",
+      "ui_kits/app/kit.css",
+      "v2/assets/app.css",
+      "variables.css"
+    ],
+    "scriptsAndComponents": [
+      "ui_kits/app/kit.js",
+      "v2/assets/app.js",
+      "v2/assets/auth.js"
+    ],
+    "assets": [
+      "ARCH.md",
+      "assets/brand/app-icon.svg",
+      "assets/brand/mark.svg",
+      "assets/brand/README.md",
+      "assets/brand/wordmark.svg",
+      "assets/references/image-1.png",
+      "assets/references/image-10.png",
+      "assets/references/image-11.png",
+      "assets/references/image-12.png",
+      "assets/references/image-13.png",
+      "assets/references/image-14.png",
+      "assets/references/image-15.png",
+      "assets/references/image-16.png",
+      "assets/references/image-17.png",
+      "assets/references/image-18.png",
+      "assets/references/image-19.png",
+      "assets/references/image-2.png",
+      "assets/references/image-20.png",
+      "assets/references/image-21.png",
+      "assets/references/image-22.png",
+      "assets/references/image-23.png",
+      "assets/references/image-24.png",
+      "assets/references/image-25.png",
+      "assets/references/image-26.png",
+      "assets/references/image-27.png",
+      "assets/references/image-28.png",
+      "assets/references/image-29.png",
+      "assets/references/image-3.png",
+      "assets/references/image-4.png",
+      "assets/references/image-5.png",
+      "assets/references/image-6.png",
+      "assets/references/image-7.png",
+      "assets/references/image-8.png",
+      "assets/references/image-9.png",
+      "assets/references/image.png",
+      "brand.json",
+      "COMPONENTS.md",
+      "context/source-context.md",
+      "DESIGN.md",
+      "drawing-2026-11-17T09-40-37-416Z.png",
+      "drawing-2026-11-17T19-17-26-098Z.png",
+      "drawing-2026-11-18T02-08-06-655Z.png",
+      "drawing-2026-11-18T02-30-27-190Z.png",
+      "drawing-2026-11-18T03-19-19-821Z.png",
+      "drawing-2026-11-18T04-23-38-849Z.png",
+      "drawing-2026-11-18T04-26-50-393Z.png",
+      "drawing-2026-11-18T07-18-24-770Z.png",
+      "drawing-2026-11-18T07-18-42-114Z.png",
+      "drawing-2026-11-18T07-48-38-030Z.png",
+      "drawing-2026-11-18T07-58-50-922Z.png",
+      "drawing-2026-11-18T08-25-22-609Z.png",
+      "drawing-2026-11-18T08-35-09-434Z.png",
+      "drawing-2026-11-18T08-53-29-093Z.png",
+      "drawing-2026-11-18T08-54-08-807Z.png",
+      "dsh-media-desk-逆向分析报告.md",
+      "fonts/README.md",
+      "IMPLEMENTATION.md",
+      "INTEGRATIONS.md",
+      "PLAN.md",
+      "PRD.md",
+      "PROVENANCE.md",
+      "README.md",
+      "SKILL.md",
+      "theme.json",
+      "ui_kits/app/README.md"
+    ]
+  },
+  "screens": [
+    {
+      "file": "index.html",
+      "role": "launcher-overview",
+      "implementationNote": "Use this as the navigation/overview entry only; implement each linked screen file as its own route/surface."
+    },
+    {
+      "file": "kit.dark.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "kit.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "preview/brand-assets.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "preview/brand-voice.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "preview/colors-primary.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "preview/components-buttons.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "preview/components-data.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "preview/components-forms.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "preview/index.html",
+      "role": "launcher-overview",
+      "implementationNote": "Use this as the navigation/overview entry only; implement each linked screen file as its own route/surface."
+    },
+    {
+      "file": "preview/radius-shadows.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "preview/spacing-tokens.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "preview/surfaces-applied.html",
+      "role": "product-screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "preview/theme-parity.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "preview/typography-specimens.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "ui_kits/app/index.html",
+      "role": "launcher-overview",
+      "implementationNote": "Use this as the navigation/overview entry only; implement each linked screen file as its own route/surface."
+    },
+    {
+      "file": "v2/accounts.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "v2/collect.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "v2/content.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "v2/index.html",
+      "role": "launcher-overview",
+      "implementationNote": "Use this as the navigation/overview entry only; implement each linked screen file as its own route/surface."
+    },
+    {
+      "file": "v2/login.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "v2/publish.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "v2/review.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "v2/schedule.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "v2/settings.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "v2/skills.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "v2/studio.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "v2/style.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "v2/templates.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    }
+  ],
+  "screenFilePolicy": {
+    "mode": "screen-file-first",
+    "entryFileRole": "launcher-overview",
+    "rules": [
+      "Each distinct user-facing screen or surface must be delivered and implemented as its own file/route.",
+      "If a landing page is present or requested, keep it in landing.html and do not merge it into the product app screen.",
+      "When multiple HTML screens exist, index.html is a launcher/overview only; it must not be treated as the combined final UI.",
+      "Keep product app screens, landing pages, platform screens, and OS widget surfaces separate in production code."
+    ]
+  },
+  "appModules": [
+    "Identify domain-specific in-app modules from the exported UI; do not reduce them to generic cards.",
+    "For each major module, implement purpose, default/loading/empty/error/success states, and responsive behavior.",
+    "Keep app modules separate from OS home-screen widgets in the production component model."
+  ],
+  "osWidgets": [
+    "If the export includes home-screen, lock-screen, Live Activity, tablet glance, or Android widget surfaces, implement them as platform quick-access surfaces outside the app UI.",
+    "If none are present, do not invent OS widgets unless the product requirements request them."
+  ],
+  "landingPage": {
+    "detection": "Inspect files and screen names for a marketing/landing page surface. If present, keep it separate from product app screens.",
+    "requiredSections": [
+      "hero",
+      "value props",
+      "product proof/screenshots",
+      "feature proof",
+      "CTA"
+    ]
+  },
+  "tokens": {
+    "source": [
+      "colors_and_type.css",
+      "components.css",
+      "preview/preview.css",
+      "ui_kits/app/components/cards.css",
+      "ui_kits/app/components/editor.css",
+      "ui_kits/app/components/shell.css",
+      "ui_kits/app/kit.css",
+      "v2/assets/app.css",
+      "variables.css"
+    ],
+    "required": [
+      "background",
+      "surface",
+      "foreground",
+      "muted text",
+      "border",
+      "accent",
+      "radius",
+      "shadow",
+      "spacing",
+      "type scale",
+      "motion"
+    ],
+    "note": "Extract/freeze tokens before framework implementation so coding tools do not substitute default theme colors or typography."
+  },
+  "interactions": {
+    "source": [
+      "ui_kits/app/kit.js",
+      "v2/assets/app.js",
+      "v2/assets/auth.js"
+    ],
+    "requiredStates": [
+      "default",
+      "hover",
+      "focus",
+      "active",
+      "disabled",
+      "loading",
+      "empty",
+      "error",
+      "success"
+    ],
+    "requiredBehaviors": [
+      "forms/validation where present",
+      "tabs/filters where present",
+      "dialogs/sheets/drawers where present",
+      "copy/generate/share actions where present",
+      "player or quick controls where present"
+    ],
+    "note": "If the prototype is static, derive missing behavior from visible controls and document it before coding."
+  },
+  "responsiveViewports": [
+    {
+      "name": "mobile-compact",
+      "width": 360,
+      "height": 800,
+      "category": "mobile",
+      "mustAvoidHorizontalScroll": true
+    },
+    {
+      "name": "mobile-standard",
+      "width": 390,
+      "height": 844,
+      "category": "mobile",
+      "mustAvoidHorizontalScroll": true
+    },
+    {
+      "name": "mobile-large",
+      "width": 430,
+      "height": 932,
+      "category": "mobile",
+      "mustAvoidHorizontalScroll": true
+    },
+    {
+      "name": "foldable-small-tablet",
+      "width": 600,
+      "height": 960,
+      "category": "foldable-tablet",
+      "mustAvoidHorizontalScroll": true
+    },
+    {
+      "name": "tablet-portrait",
+      "width": 820,
+      "height": 1180,
+      "category": "tablet",
+      "mustAvoidHorizontalScroll": true
+    },
+    {
+      "name": "tablet-landscape",
+      "width": 1024,
+      "height": 768,
+      "category": "tablet",
+      "mustAvoidHorizontalScroll": true
+    },
+    {
+      "name": "laptop",
+      "width": 1366,
+      "height": 768,
+      "category": "desktop",
+      "mustAvoidHorizontalScroll": true
+    },
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 900,
+      "category": "desktop",
+      "mustAvoidHorizontalScroll": true
+    },
+    {
+      "name": "wide",
+      "width": 1920,
+      "height": 1080,
+      "category": "wide",
+      "mustAvoidHorizontalScroll": true
+    }
+  ],
+  "implementationChecklist": [
+    "Open entryFile first and map screens, modules, tokens, and interactions.",
+    "Extract tokens before writing framework components.",
+    "Implement app-specific modules with real states instead of generic card grids.",
+    "Preserve or rebuild JS interactions for meaningful UX actions.",
+    "Validate screenshots at desktop/tablet/mobile viewports with no horizontal overflow.",
+    "Keep landing pages, in-app modules, and OS widgets as separate implementation surfaces."
+  ]
+}

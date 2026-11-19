@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模板库 · 灵感写手</title>
+<script>try{var t=localStorage.getItem("iw.theme");if(t==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .tpl-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; }
+  .swatches { display: flex; align-items: center; gap: 5px; }
+  .sw { width: 16px; height: 16px; border-radius: 50%; border: 1px solid color-mix(in oklab, var(--ink) 16%, transparent); position: relative; }
+  .sw[aria-pressed="true"]::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 1.5px solid var(--ink); }
+  .tpl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .tpl { border: 1px solid var(--line-soft); border-radius: var(--radius-md); overflow: hidden; background: var(--panel); display: flex; flex-direction: column; transition: border-color var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard); }
+  .tpl:hover { border-color: var(--line); transform: translateY(-1px); }
+  .tpl-art { height: 168px; position: relative; overflow: hidden; background: var(--tpl-bg, var(--panel-2)); color: var(--tpl-ink, var(--ink)); border-bottom: 1px solid var(--line-soft); }
+  .tpl-art .tagline { position: absolute; top: 9px; left: 10px; font-family: var(--font-mono); font-size: 7px; letter-spacing: .12em; opacity: .55; }
+  .v1 .big { position: absolute; left: 11px; right: 11px; bottom: 12px; font-size: 24px; font-weight: 600; line-height: 1.12; letter-spacing: -.03em; }
+  .v1 .rule { position: absolute; left: 11px; top: 40px; width: 34px; height: 2px; background: var(--tpl-accent, var(--accent)); }
+  .v1 .num { position: absolute; right: 12px; top: 26px; font-family: var(--font-mono); font-size: 34px; font-weight: 600; opacity: .12; }
+  .v2 { padding: 16px 13px; }
+  .v2 .date { font-family: var(--font-mono); font-size: 8px; opacity: .5; }
+  .v2 .h { font-size: 17px; font-weight: 600; line-height: 1.25; margin-top: 5px; }
+  .v2 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 12px; }
+  .v2 .cell { border-top: 1.5px solid currentColor; padding-top: 3px; font-size: 7px; opacity: .6; }
+  .v2 .cell b { display: block; font-size: 12px; font-weight: 600; opacity: 1; margin-bottom: 1px; }
+  .v3 { padding: 15px 13px; }
+  .v3 .k { font-family: var(--font-mono); font-size: 7px; letter-spacing: .1em; opacity: .5; }
+  .v3 ol { margin: 7px 0 0; padding: 0; list-style: none; counter-reset: li; }
+  .v3 li { counter-increment: li; font-size: 9.5px; line-height: 1.75; display: flex; gap: 7px; border-bottom: 1px solid color-mix(in oklab, currentColor 12%, transparent); padding: 2px 0; }
+  .v3 li::before { content: "0" counter(li); font-family: var(--font-mono); font-size: 7px; opacity: .5; padding-top: 3px; }
+  .v4 { padding: 16px 13px; }
+  .v4 .line { position: absolute; left: 13px; top: 34px; bottom: 14px; width: 1px; background: color-mix(in oklab, currentColor 22%, transparent); }
+  .v4 .step { position: relative; padding-left: 12px; margin-top: 9px; }
+  .v4 .step::before { content: ""; position: absolute; left: -1.5px; top: 4px; width: 4px; height: 4px; border-radius: 50%; background: var(--tpl-accent, var(--accent)); }
+  .v4 .step b { font-size: 8px; font-family: var(--font-mono); opacity: .55; display: block; }
+  .v4 .step span { font-size: 10px; line-height: 1.4; display: block; }
+  .v5 { padding: 14px 13px; }
+  .v5 .q { font-size: 10.5px; line-height: 1.6; padding-left: 8px; border-left: 1px solid color-mix(in oklab, currentColor 30%, transparent); opacity: .65; }
+  .v5 .a { font-size: 13px; font-weight: 600; line-height: 1.35; margin-top: 10px; }
+  .v6 { padding: 15px 13px; display: flex; flex-direction: column; gap: 6px; }
+  .v6 .s { display: flex; gap: 7px; align-items: baseline; }
+  .v6 .s i { font-family: var(--font-mono); font-size: 7px; opacity: .45; font-style: normal; }
+  .v6 .s b { font-size: 10px; font-weight: 600; }
+  .v6 .s span { font-size: 8px; opacity: .55; }
+  .v7 { padding: 14px 13px; }
+  .v7 .h { font-size: 15px; font-weight: 600; line-height: 1.2; }
+  .v7 .bars { display: flex; align-items: flex-end; gap: 4px; height: 62px; margin-top: 12px; }
+  .v7 .bars i { flex: 1; background: var(--tpl-accent, var(--accent)); opacity: .28; border-radius: 2px 2px 0 0; }
+  .v7 .bars i:nth-child(3) { opacity: .85; }
+  .v7 .legend { display: flex; gap: 6px; margin-top: 5px; font-family: var(--font-mono); font-size: 6.5px; opacity: .5; }
+  .v8 { padding: 15px 13px; }
+  .v8 .h { font-size: 16px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+  .v8 .sub { font-size: 8px; opacity: .55; margin-top: 3px; }
+  .v8 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 11px; }
+  .v8 .cols div { font-size: 7.5px; line-height: 1.65; opacity: .6; border-top: 1px solid color-mix(in oklab, currentColor 18%, transparent); padding-top: 4px; }
+  .tpl-meta { padding: 9px 11px 10px; display: flex; flex-direction: column; gap: 5px; }
+  .tpl-meta .r1 { display: flex; align-items: center; gap: 6px; }
+  .tpl-meta h3 { font-size: 11.5px; font-weight: 600; }
+  .tpl-meta .r1 .mono { margin-left: auto; font-size: 8px; color: var(--ink-4); }
+  .tpl-meta .r2 { display: flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 8px; color: var(--ink-4); }
+  .tpl-acts { display: flex; gap: 4px; margin-top: 2px; opacity: 0; transition: opacity var(--motion-fast) var(--ease-standard); }
+  .tpl:hover .tpl-acts, .tpl:focus-within .tpl-acts { opacity: 1; }
+  .tpl-acts .btn { flex: 1; }
+  .drawer .pv-sec { border: 1px solid var(--line-soft); border-radius: var(--radius-sm); margin-bottom: 8px; overflow: hidden; }
+  .drawer .pv-sec .lbl { font-family: var(--font-mono); font-size: 8px; letter-spacing: .12em; color: var(--ink-4); padding: 5px 9px; border-bottom: 1px solid var(--line-soft); background: var(--panel-2); }
+  .drawer .pv-in { padding: 12px 13px; background: var(--tpl-bg, var(--panel)); color: var(--tpl-ink, var(--ink)); }
+  .drawer .pv-in .h { font-size: 19px; font-weight: 600; line-height: 1.22; letter-spacing: -.02em; outline: none; }
+  .drawer .pv-in .p { font-size: 11.5px; line-height: 1.75; opacity: .78; margin-top: 6px; outline: none; }
+  .drawer .pv-in .end { margin-top: 8px; padding-top: 6px; border-top: 1px solid color-mix(in oklab, currentColor 16%, transparent); font-size: 10px; opacity: .6; outline: none; }
+  @media (max-width: 1240px) { .tpl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 900px) { .tpl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .tpl-grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+  <script src="assets/auth.js"></script>
+</head>
+<body data-page="templates" data-nav="templates" data-group="创作" data-title="模版库" data-demo="1">
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="page">
+      <div class="page-inner">
+        <div class="page-head" data-od-id="templates-head">
+          <div>
+            <div class="eyebrow">创作 · 模板库</div>
+            <h1>模板库</h1>
+            <p class="lead">29 种结构，8 套配色。模板只管排版，不改你的语气。</p>
+          </div>
+        </div>
+
+        <div class="tpl-bar">
+          <div class="chip-row" data-cat role="group" aria-label="按结构筛选">
+            <button class="chip is-on" type="button" data-c="all">全部 29</button>
+            <button class="chip" type="button" data-c="观点评论">观点评论</button>
+            <button class="chip" type="button" data-c="干货清单">干货清单</button>
+            <button class="chip" type="button" data-c="故事叙述">故事叙述</button>
+            <button class="chip" type="button" data-c="教程步骤">教程步骤</button>
+            <button class="chip" type="button" data-c="复盘总结">复盘总结</button>
+          </div>
+          <div class="right row" style="gap:8px">
+            <span class="mono" style="color:var(--ink-4);font-size:9px">当前配色</span>
+            <div class="swatches" role="group" aria-label="配色">
+              <button class="sw" type="button" aria-pressed="true" data-sw="#f2ede3|#26231f|纸与陶土" style="background:#f2ede3"></button>
+              <button class="sw" type="button" aria-pressed="false" data-sw="#1d1d1f|#f5f5f7|石墨" style="background:#1d1d1f"></button>
+              <button class="sw" type="button" aria-pressed="false" data-sw="oklch(0.78 0.07 220)|#12181c|海盐" style="background:oklch(0.78 0.07 220)"></button>
+              <button class="sw" type="button" aria-pressed="false" data-sw="oklch(0.72 0.11 45)|#1c1410|赤陶" style="background:oklch(0.72 0.11 45)"></button>
+              <button class="sw" type="button" aria-pressed="false" data-sw="oklch(0.74 0.08 150)|#101713|苔绿" style="background:oklch(0.74 0.08 150)"></button>
+              <button class="sw" type="button" aria-pressed="false" data-sw="oklch(0.34 0.08 260)|#eceef4|夜蓝" style="background:oklch(0.34 0.08 260)"></button>
+              <button class="sw" type="button" aria-pressed="false" data-sw="oklch(0.85 0.06 350)|#1d1418|樱粉" style="background:oklch(0.85 0.06 350)"></button>
+              <button class="sw" type="button" aria-pressed="false" data-sw="oklch(0.82 0.04 80)|#1a1712|砂岩" style="background:oklch(0.82 0.04 80)"></button>
+            </div>
+            <span class="mono" style="color:var(--ink-3);font-size:9px" data-sw-name>纸与陶土</span>
+          </div>
+        </div>
+
+        <div class="tpl-grid" data-grid data-od-id="templates-grid">
+          <article class="tpl" data-cat="观点评论" data-tpl="三条分水岭">
+            <div class="tpl-art v1"><div class="tagline">观点评论 · 001</div><div class="rule"></div><div class="num">03</div><div class="big">AI 编程工具的<br>三条分水岭</div></div>
+            <div class="tpl-meta">
+              <div class="r1"><h3>三条分水岭</h3><span class="mono">001</span></div>
+              <div class="r2"><span>观点评论</span><span class="dot-sep"></span><span>用 12 次</span></div>
+              <div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open="三条分水岭">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use="三条分水岭">用这个</button></div>
+            </div>
+          </article>
+
+          <article class="tpl" data-cat="复盘总结" data-tpl="一周实验记录">
+            <div class="tpl-art v2"><div class="tagline">复盘总结 · 007</div><div class="date">2026.11.10 — 11.16</div><div class="h">一周实验：<br>只写短文</div><div class="grid"><div class="cell"><b>7</b>发布</div><div class="cell"><b>3</b>达标</div><div class="cell"><b>+182</b>关注</div></div></div>
+            <div class="tpl-meta">
+              <div class="r1"><h3>一周实验记录</h3><span class="mono">007</span></div>
+              <div class="r2"><span>复盘总结</span><span class="dot-sep"></span><span>用 8 次</span></div>
+              <div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open="一周实验记录">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use="一周实验记录">用这个</button></div>
+            </div>
+          </article>
+
+          <article class="tpl" data-cat="干货清单" data-tpl="工具清单 7 条">
+            <div class="tpl-art v3"><div class="tagline">干货清单 · 012</div><div class="k">TOOLS / 2026</div><ol><li>先跑通一条最小链路</li><li>再谈自动化与并行</li><li>把提示词当配置文件管</li><li>给每次生成留退路</li><li>人工闸只留一道</li></ol></div>
+            <div class="tpl-meta">
+              <div class="r1"><h3>工具清单 7 条</h3><span class="mono">012</span></div>
+              <div class="r2"><span>干货清单</span><span class="dot-sep"></span><span>用 21 次</span></div>
+              <div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open="工具清单 7 条">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use="工具清单 7 条">用这个</button></div>
+            </div>
+          </article>
+
+          <article class="tpl" data-cat="故事叙述" data-tpl="从 0 到 1 的第二周">
+            <div class="tpl-art v4"><div class="tagline">故事叙述 · 018</div><div class="line"></div><div class="step"><b>MON</b><span>把想法写成三行</span></div><div class="step"><b>WED</b><span>删掉一半，留下事实</span></div><div class="step"><b>FRI</b><span>发出去，等 24 小时</span></div><div class="step"><b>SUN</b><span>只看数据，不改稿</span></div></div>
+            <div class="tpl-meta">
+              <div class="r1"><h3>从 0 到 1 的第二周</h3><span class="mono">018</span></div>
+              <div class="r2"><span>故事叙述</span><span class="dot-sep"></span><span>用 6 次</span></div>
+              <div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open="从 0 到 1 的第二周">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use="从 0 到 1 的第二周">用这个</button></div>
+            </div>
+          </article>
+
+          <article class="tpl" data-cat="观点评论" data-tpl="拆解一个爆款">
+            <div class="tpl-art v5"><div class="tagline">观点评论 · 023</div><div class="q">「我只用了一个下午，就把整个流程跑通了。」</div><div class="a">这句话里，<br>有三个不能信的省略。</div></div>
+            <div class="tpl-meta">
+              <div class="r1"><h3>拆解一个爆款</h3><span class="mono">023</span></div>
+              <div class="r2"><span>观点评论</span><span class="dot-sep"></span><span>用 4 次</span></div>
+              <div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open="拆解一个爆款">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use="拆解一个爆款">用这个</button></div>
+            </div>
+          </article>
+
+          <article class="tpl" data-cat="教程步骤" data-tpl="30 分钟上手">
+            <div class="tpl-art v6"><div class="tagline">教程步骤 · 027</div><div class="s"><i>01</i><b>装好并跑通</b><span>5 min</span></div><div class="s"><i>02</i><b>接一条真实素材</b><span>10 min</span></div><div class="s"><i>03</i><b>写第一版</b><span>10 min</span></div><div class="s"><i>04</i><b>只改三个地方</b><span>5 min</span></div></div>
+            <div class="tpl-meta">
+              <div class="r1"><h3>30 分钟上手</h3><span class="mono">027</span></div>
+              <div class="r2"><span>教程步骤</span><span class="dot-sep"></span><span>用 9 次</span></div>
+              <div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open="30 分钟上手">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use="30 分钟上手">用这个</button></div>
+            </div>
+          </article>
+
+          <article class="tpl" data-cat="复盘总结" data-tpl="月度复盘">
+            <div class="tpl-art v7"><div class="tagline">复盘总结 · 029</div><div class="h">十一月：<br>写得多了，发得少了</div><div class="bars"><i style="height:34%"></i><i style="height:52%"></i><i style="height:78%"></i><i style="height:44%"></i><i style="height:30%"></i></div><div class="legend"><span>W1</span><span>W2</span><span>W3</span><span>W4</span><span>W5</span></div></div>
+            <div class="tpl-meta">
+              <div class="r1"><h3>月度复盘</h3><span class="mono">029</span></div>
+              <div class="r2"><span>复盘总结</span><span class="dot-sep"></span><span>用 3 次</span></div>
+              <div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open="月度复盘">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use="月度复盘">用这个</button></div>
+            </div>
+          </article>
+
+          <article class="tpl" data-cat="故事叙述" data-tpl="一个人的工作流">
+            <div class="tpl-art v8"><div class="tagline">故事叙述 · 031</div><div class="h">一个人的工作流</div><div class="sub">没有团队，只有顺序</div><div class="cols"><div>早上写事实<br>下午写语气</div><div>晚上只做发布<br>第二天只看数</div></div></div>
+            <div class="tpl-meta">
+              <div class="r1"><h3>一个人的工作流</h3><span class="mono">031</span></div>
+              <div class="r2"><span>故事叙述</span><span class="dot-sep"></span><span>用 5 次</span></div>
+              <div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open="一个人的工作流">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use="一个人的工作流">用这个</button></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="row-between mt-4">
+          <span class="mono" style="color:var(--ink-4)" data-grid-meta>显示 8 / 29 个结构 · 当前配色 石墨</span>
+          <div class="row" style="gap:4px">
+            <button class="btn btn-ghost btn-sm" type="button">上一页</button>
+            <button class="btn btn-secondary btn-sm" type="button">下一页</button>
+          </div>
+        </div>
+
+        <p class="hint mt-3">点击卡片里的文字即可改样例；2x / 4x 导出会按渠道尺寸重排，不拉伸字体。</p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="scrim" data-scrim hidden></div>
+<aside class="drawer" data-drawer hidden aria-label="模板预览">
+  <div class="drawer-hd">
+    <h2 data-dw-title>模板预览</h2>
+    <span class="badge badge--line badge--mono" data-dw-code>001</span>
+    <div class="right"><button class="icon-btn" type="button" data-dw-close aria-label="关闭"><svg class="ic" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.4 3.4l9.2 9.2M12.6 3.4 3.4 12.6"/></svg></button></div>
+  </div>
+  <div class="drawer-bd">
+    <div class="pv-sec"><div class="lbl">封面 · COVER</div><div class="pv-in" data-pv>
+      <div class="h" contenteditable="true" data-edit="封面标题">AI 编程工具的<br>三条分水岭</div>
+      <div class="p" contenteditable="true" data-edit="封面副题">真正的差别不在补全速度，而在敢不敢让它动仓库。</div>
+    </div></div>
+    <div class="pv-sec"><div class="lbl">内容 · BODY</div><div class="pv-in" data-pv>
+      <div class="p" contenteditable="true" data-edit="正文样例">第一类是能改仓库的：改动落成 diff，能单步回退，失败可读。<br><br>第二类是只敢补全的：上下文一长就开始编，改完还要你自己找。<br><br>第三类介于两者之间：能改，但只在你划定的目录里。</div>
+    </div></div>
+    <div class="pv-sec"><div class="lbl">结尾 · ENDING</div><div class="pv-in" data-pv>
+      <div class="end" contenteditable="true" data-edit="结尾 CTA">你用的是哪一类？评论区说说你被坑过的一次。</div>
+    </div></div>
+    <div class="kv">
+      <div class="k">STRUCTURE</div><div class="v" data-dw-cat>观点评论</div>
+      <div class="k">COLORWAY</div><div class="v" data-dw-sw>石墨 · 8 套可换</div>
+      <div class="k">USED</div><div class="v" data-dw-used>12 次 · 最近 11-14</div>
+      <div class="k">EXPORT</div><div class="v">小红书 3:4 · 公众号 2.35:1 · 视频封面 16:9</div>
+    </div>
+    <p class="hint mt-3">文字可直接改，改的是这一份样例，不会动模板本身。</p>
+  </div>
+  <div class="drawer-ft">
+    <button class="btn btn-ghost btn-sm" type="button" data-export="2x">导出 2x</button>
+    <button class="btn btn-ghost btn-sm" type="button" data-export="4x">4x</button>
+    <span class="right"><button class="btn btn-primary btn-sm" type="button" data-use-current>使用此模板</button></span>
+  </div>
+</aside>
+
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  const { $, $$, toast, log } = window.IW;
+  let current = null, currentCat = "观点评论", currentUsed = "12 次", color = { bg: "#f2ede3", ink: "#26231f", name: "纸与陶土" };
+
+  const APPLY = () => {
+    $$(".tpl-art, .pv-in").forEach((el) => {
+      el.style.setProperty("--tpl-bg", color.bg);
+      el.style.setProperty("--tpl-ink", color.ink);
+    });
+    $("[data-sw-name]").textContent = color.name;
+    $("[data-grid-meta]").textContent = `显示 8 / 29 个结构 · 当前配色 ${color.name}`;
+    $("[data-dw-sw]").textContent = `${color.name} · 8 套可换`;
+  };
+  APPLY();
+
+  $$("[data-sw]").forEach((b) => b.addEventListener("click", () => {
+    $$("[data-sw]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    const [bg, ink, name] = b.dataset.sw.split("|");
+    color = { bg, ink, name };
+    APPLY();
+    log({ actor: "ui", label: "切换配色", diff: `模板库 · ${name} · 29 个结构同步` });
+    toast(`已换到「${name}」配色，29 个结构一起变`);
+  }));
+
+  $$("[data-cat] .chip").forEach((chip) => chip.addEventListener("click", () => {
+    $$("[data-cat] .chip").forEach((c) => c.classList.toggle("is-on", c === chip));
+    const c = chip.dataset.c;
+    let n = 0;
+    $$("[data-grid] .tpl").forEach((t) => {
+      const ok = c === "all" || t.dataset.cat === c;
+      t.hidden = !ok;
+      if (ok) n++;
+    });
+    $("[data-grid-meta]").textContent = `显示 ${n} / 29 个结构 · 当前配色 ${color.name}`;
+  }));
+
+  const scrim = $("[data-scrim]"), drawer = $("[data-drawer]");
+  function open(name) {
+    current = name;
+    const card = $(`[data-tpl="${name}"]`);
+    if (!card) return;
+    $("[data-dw-title]").textContent = name;
+    $("[data-dw-code]").textContent = card.querySelector(".mono").textContent;
+    $("[data-dw-cat]").textContent = card.dataset.cat;
+    $("[data-dw-used]").textContent = card.querySelector(".r2").textContent.replace(/·/g, "").trim().replace(card.dataset.cat, "").trim();
+    currentCat = card.dataset.cat;
+    scrim.hidden = false;
+    drawer.hidden = false;
+    APPLY();
+  }
+  function close() { scrim.hidden = true; drawer.hidden = true; }
+
+  $$("[data-open]").forEach((b) => b.addEventListener("click", () => open(b.dataset.open)));
+  $("[data-dw-close]").addEventListener("click", close);
+  scrim.addEventListener("click", close);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !drawer.hidden) close(); });
+
+  $$("[data-edit]").forEach((el) => el.addEventListener("blur", () => {
+    log({ actor: "ui", label: "改模板样例", diff: `${current || "模板"} · ${el.dataset.edit}` });
+    toast("已更新样例文字");
+  }));
+
+  $$("[data-export]").forEach((b) => b.addEventListener("click", () => {
+    log({ actor: "system", label: `导出模板 ${b.dataset.export}`, diff: `${current || "模板"} · ${color.name} · 按渠道重排` });
+    toast(`已导出 ${b.dataset.export} 图，尺寸按渠道重排`);
+  }));
+
+  $$("[data-use]").forEach((b) => b.addEventListener("click", () => {
+    log({ actor: "ui", label: "套用模板", diff: `${b.dataset.use} · ${color.name}` });
+    toast("已套用，正在打开工作区");
+    setTimeout(() => { location.href = "studio.html"; }, 600);
+  }));
+  $("[data-use-current]").addEventListener("click", () => {
+    log({ actor: "ui", label: "套用模板", diff: `${current} · ${color.name} · ${currentCat}` });
+    toast("已套用，正在打开工作区");
+    setTimeout(() => { location.href = "studio.html"; }, 600);
+  });
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字体与字阶 · 灵感写手设计体系</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="preview.css">
+<style>
+  /* 内嵌评审基线：外部样式尚未加载时，正文、链接与代码仍然可读 */
+  :root { color-scheme: light; }
+  body { margin: 0; background: #ffffff; color: #1d1d1f; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif; }
+  img, svg { max-width: 100%; }
+  a { color: #0066cc; }
+  code, pre, kbd { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+</head>
+<body class="pv">
+<header class="pv-top">
+  <div class="pv-wrap pv-top-in">
+    <a class="pv-brand" href="index.html"><img src="../assets/brand/mark.svg" alt="">灵感写手 · 设计体系</a>
+    <div class="pv-crumb"><span class="pv-crumb-long">评审卡</span><span class="sep"></span><b>02 / 11</b><span>字体</span></div>
+  </div>
+</header>
+
+<main class="pv-wrap pv-main">
+  <div class="pv-head">
+    <p class="pv-kicker">Typography · 刊头与注脚</p>
+    <h1>尺度差，就是编辑感。</h1>
+    <p class="pv-lead">同一页里，刊头 44–46px、正文 14px、注脚 9.5px。中间层很少——这正是「像一本刊物」而不是「像一个表单」的原因。中文用系统黑体（苹方优先），机器事实用 SF Mono，引文用宋体。</p>
+  </div>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>字族</h2><span class="pv-count">4 STACKS</span></div>
+    <div class="pv-block pv-block--flush">
+      <table class="pv-token-table">
+        <thead><tr><th>角色</th><th>栈</th><th>用于</th></tr></thead>
+        <tbody>
+          <tr><td>--iw-font-title</td><td>SF Pro Display → PingFang SC → HarmonyOS Sans SC → MiSans → Noto Sans SC → Microsoft YaHei</td><td>刊头、页面标题、卡片标题</td></tr>
+          <tr><td>--iw-font-ui</td><td>SF Pro Text → PingFang SC → HarmonyOS Sans SC → MiSans → Noto Sans SC → Microsoft YaHei</td><td>正文、按钮、表单、表格</td></tr>
+          <tr><td>--iw-font-mono</td><td>SF Mono → ui-monospace → JetBrains Mono → Menlo → Consolas</td><td>计数、日期、引擎、ID、耗时</td></tr>
+          <tr><td>--iw-font-serif</td><td>Songti SC → Noto Serif SC → Source Han Serif SC → Georgia</td><td>金句卡、封面引文</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="pv-note"><b>CJK 顺序</b>：中文字族必须排在 <code>sans-serif</code> 之前。源文件已经如此；本包沿用了完整系统栈，没有引入 Web 字体文件。</p>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>字阶实测</h2><span class="pv-count">80 → 9.5 PX</span></div>
+    <div class="pv-block">
+      <div class="pv-type-row">
+        <div class="pv-type-meta"><b>Display</b>80 / 0.96<br>-0.045em</div>
+        <div class="pv-type-sample pv-display-80">写下去</div>
+        <div class="pv-type-spec">--iw-text-4xl<br>font-weight 600</div>
+      </div>
+      <div class="pv-type-row">
+        <div class="pv-type-meta"><b>Hero</b>clamp 30–46<br>1.42 / -0.035</div>
+        <div class="pv-type-sample pv-display-46">还有 6 个灵感<br>等你成稿，慢慢来。</div>
+        <div class="pv-type-spec">.iw-hero-title<br>max-width 1080</div>
+      </div>
+      <div class="pv-type-row">
+        <div class="pv-type-meta"><b>Page title</b>44 / 1.04<br>-0.03em</div>
+        <div class="pv-type-sample pv-display-44">今天写什么</div>
+        <div class="pv-type-spec">.iw-page-title<br>font-weight 600</div>
+      </div>
+      <div class="pv-type-row">
+        <div class="pv-type-meta"><b>H2</b>21 / 1.25<br>-0.02em</div>
+        <div class="pv-type-sample pv-h2">本周节奏与未完成的事</div>
+        <div class="pv-type-spec">.iw-h2<br>font-weight 600</div>
+      </div>
+      <div class="pv-type-row">
+        <div class="pv-type-meta"><b>Body</b>14 / 1.72<br>0</div>
+        <div class="pv-type-sample pv-bodycopy">母稿在这里完成，渠道版在发布中心定稿。<strong>今天有 2 条停在「一起修改」</strong>，周五 20:00 还空着。先记下来，剩下的交给工作台。</div>
+        <div class="pv-type-spec">.iw-body<br>line-width 65–75ch</div>
+      </div>
+      <div class="pv-type-row">
+        <div class="pv-type-meta"><b>Mono</b>11 + 9.5<br>+0.02em</div>
+        <div class="pv-type-sample pv-mono-sample">2026 · 11 月 17 日 · 周二　·　连续记录 14 天　·　ENGINE deepseek-v3</div>
+        <div class="pv-type-spec">.iw-mono / .iw-meta<br>tabular-nums</div>
+      </div>
+      <div class="pv-type-row">
+        <div class="pv-type-meta"><b>Serif</b>19–23 / 1.6</div>
+        <div class="pv-type-sample pv-serif-sample">「先写下来，<br>再决定它值不值得。」</div>
+        <div class="pv-type-spec">--iw-font-serif<br>只用于引文</div>
+      </div>
+      <div class="pv-type-row">
+        <div class="pv-type-meta"><b>Numeral</b>56 / 800<br>-0.04em</div>
+        <div class="pv-type-sample"><span class="pv-num-sample">26<small> 条灵感</small></span></div>
+        <div class="pv-type-spec">font-variant<br>tabular-nums</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>编辑式对仗</h2><span class="pv-count">SERIF × MONO</span></div>
+    <div class="pv-specimen-pair">
+      <div class="pv-block">
+        <p class="pv-kicker" style="margin-bottom:10px">金句卡</p>
+        <div class="iw-wall-card iw-wall-card--quote" style="margin:0">
+          <div class="wc-bd">
+            <div class="wc-kicker">金句 · QUOTE</div>
+            <h3>写作不是把想法倒出来，<br>是把它逼到能被别人读懂。</h3>
+            <div class="wc-meta"><span>2026.11.17</span><span class="dot"></span><span>来自播客 042</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-block">
+        <p class="pv-kicker" style="margin-bottom:10px">数据注脚</p>
+        <div class="iw-stat">
+          <div class="k">本周新增灵感</div>
+          <div class="v">26 <small>条</small></div>
+          <div class="f"><span class="iw-delta-up">+8</span> 较上周 · 示例数据</div>
+        </div>
+        <div class="pv-demo" style="margin-top:12px">
+          <span class="iw-engine">ENGINE deepseek-v3</span>
+          <span class="iw-engine is-degraded">降级 · doubao</span>
+          <span class="iw-tag">sha256:6f2a…</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>行与规则</h2></div>
+    <div class="pv-dodont">
+      <div class="do"><b>DO</b><ul><li>刊头用 1.04–1.42 行高，标题紧、正文松。</li><li>中文正文 14px / 1.72，行宽 65–75 字符。</li><li>日期、计数、引擎名一律 mono + tabular-nums。</li><li>大数字与单位之间留 4px，不断行。</li></ul></div>
+      <div class="dont"><b>DON'T</b><ul><li>不要给中文正文加负字距。</li><li>不要用 Inter / Roboto / Arial 做展示字。</li><li>不要把 9.5px 注脚降到 8px 以下。</li><li>不要在一屏里用 4 种以上字号层级。</li></ul></div>
+    </div>
+  </section>
+
+  <footer class="pv-foot">
+    <a href="colors-primary.html">← 颜色</a>
+    <a class="next" href="spacing-tokens.html">间距与节奏 →</a>
+  </footer>
+</main>
+</body>
+</html>

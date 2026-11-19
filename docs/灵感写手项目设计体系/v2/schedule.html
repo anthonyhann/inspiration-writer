@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>排期 · 灵感写手</title>
+<script>try{var t=localStorage.getItem("iw.theme");if(t==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .sched { display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 12px; align-items: start; }
+  .cal { border: 1px solid var(--line-soft); border-radius: var(--radius-md); overflow: hidden; background: var(--panel); }
+  .cal-hd { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--line-soft); }
+  .cal-hd h2 { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; }
+  .cal-hd .mono { color: var(--ink-4); font-size: 9.5px; }
+  .dow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-bottom: 1px solid var(--line); background: var(--panel-2); }
+  .dow span { padding: 6px 8px; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .1em; color: var(--ink-4); }
+  .dow span + span { border-left: 1px solid var(--line-soft); }
+  .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .day { min-height: 104px; border-bottom: 1px solid var(--line-soft); padding: 5px 6px 6px; position: relative; transition: background var(--motion-fast) var(--ease-standard); }
+  .day + .day { border-left: 1px solid var(--line-soft); }
+  .day:nth-last-child(-n+7) { border-bottom: 0; }
+  .day.is-out { background: color-mix(in oklab, var(--ink) 2%, var(--panel)); }
+  .day.is-out .dnum { color: var(--ink-4); opacity: .6; }
+  .day.is-today { background: color-mix(in oklab, var(--accent) 4%, var(--panel)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 40%, transparent); }
+  .day.is-over { background: color-mix(in oklab, var(--accent) 9%, var(--panel)); }
+  .dnum { font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-3); display: flex; align-items: center; gap: 4px; }
+  .day.is-today .dnum { color: var(--link); font-weight: 600; }
+  .day.is-today .dnum::after { content: "TODAY"; font-size: 6.5px; letter-spacing: .1em; border: 1px solid currentColor; border-radius: 2px; padding: 0 2px; }
+  .ev { position: relative; display: grid; grid-template-columns: 5px minmax(0, 1fr); gap: 4px; align-items: start; margin-top: 4px; padding: 3px 16px 3px 4px; border-radius: 4px; background: var(--panel-2); border: 1px solid transparent; cursor: grab; }
+  .ev-del { position: absolute; top: 2px; right: 2px; width: 14px; height: 14px; border: 0; border-radius: 4px; background: var(--panel); color: var(--ink-4); font-size: 12px; line-height: 1; display: none; place-items: center; cursor: pointer; box-shadow: 0 0 0 1px var(--line-soft); }
+  .ev:hover .ev-del, .ev:focus-within .ev-del { display: grid; }
+  .ev-del:hover { background: var(--danger); color: var(--accent-on); }
+  .pi-quick { margin-left: auto; border: 0; background: none; padding: 2px 0; color: var(--link); font-family: var(--font-mono); font-size: 10px; cursor: pointer; white-space: nowrap; }
+  .pi-quick:hover { text-decoration: underline; }
+  .pi-meta .pi-quick { margin-left: auto; }
+  .ev:hover { border-color: var(--line); background: var(--panel); }
+  .ev:active { cursor: grabbing; }
+  .ev .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--pc, var(--ink-4)); margin-top: 3px; }
+  .ev .t { display: flex; align-items: center; gap: 4px; min-width: 0; font-family: var(--font-mono); font-size: 7.5px; color: var(--ink-4); letter-spacing: .02em; }
+  .ev-when { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ev-dur { flex: none; padding: 0 3px; border-radius: 3px; background: color-mix(in oklab, var(--ink) 5%, var(--panel)); color: var(--ink-3); font-size: 7px; line-height: 12px; letter-spacing: 0; }
+  .ev-peek { position: fixed; z-index: 90; width: 252px; padding: 11px 12px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: var(--shadow-pop); pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity 140ms var(--ease-standard), transform 140ms var(--ease-standard); }
+  .ev-peek.is-on { opacity: 1; transform: none; }
+  .ev-peek .ep-k { font-family: var(--font-mono); font-size: 8px; line-height: 1.3; letter-spacing: .07em; color: var(--ink-4); }
+  .ev-peek .ep-t { margin-top: 4px; font-size: 12.5px; font-weight: 600; line-height: 1.42; color: var(--ink); }
+  .ev-peek .ep-m { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; margin-top: 8px; font-family: var(--font-mono); font-size: 9px; color: var(--ink-3); }
+  .ev-peek .ep-m span { display: inline-flex; align-items: center; gap: 4px; }
+  .ev-peek .ep-dot { width: 5px; height: 5px; border-radius: 50%; }
+  .ev-peek .ep-src { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line-soft); font-size: 9px; color: var(--ink-4); }
+  .ev-peek .ep-src b { font-weight: 500; color: var(--ink-3); }
+  .ev .n { font-size: 10px; line-height: 1.35; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ev--published { opacity: .62; }
+  .ev--published .n { text-decoration: line-through; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); }
+  .ev--review { background: color-mix(in oklab, var(--accent) 7%, var(--panel)); border-color: color-mix(in oklab, var(--accent) 24%, var(--panel)); }
+  .ev--review .t { color: var(--link); }
+  .ev.is-moved { animation: flash 900ms var(--ease-standard); }
+  @keyframes flash { 0% { background: color-mix(in oklab, var(--accent) 20%, var(--panel)); } }
+  .cal-ft { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-top: 1px solid var(--line-soft); font-size: 10px; color: var(--ink-4); flex-wrap: wrap; }
+  .cal-ft { flex-wrap: wrap; row-gap: 4px; }
+  .cal-ft .lg { display: inline-flex; align-items: center; gap: 4px; }
+  .cal-ft .lg i { width: 5px; height: 5px; border-radius: 50%; }
+  .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .wk { min-height: 360px; padding: 7px; border-left: 1px solid var(--line-soft); }
+  .wk:first-child { border-left: 0; }
+  .wk-hd { font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-4); display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .wk.is-today .wk-hd { color: var(--link); }
+  .wk .ev { grid-template-columns: 5px 18px minmax(0, 1fr); margin-top: 5px; cursor: default; }
+  .wk.is-over { background: color-mix(in oklab, var(--accent) 8%, var(--panel)); }
+  .side-card { padding: 0; overflow: hidden; }
+  .side-card + .side-card { margin-top: 10px; }
+  .sc-hd { padding: 9px 11px; border-bottom: 1px solid var(--line-soft); font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .sc-hd .mono { margin-left: auto; color: var(--ink-4); font-weight: 400; }
+  .pend-sort { height: 20px; padding: 0 6px; border: 1px solid var(--line-soft); border-radius: 999px; background: var(--panel); color: var(--ink-3); font-family: var(--font-mono); font-size: 8.5px; cursor: pointer; }
+  .pend-sort:hover { border-color: var(--line); color: var(--ink); }
+  .pend-sort[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+  .next { padding: 11px; }
+  .next .tm { font-family: var(--font-mono); font-size: 9.5px; color: var(--link); letter-spacing: .04em; display: flex; align-items: center; gap: 5px; }
+  .next h3 { font-size: 13px; font-weight: 600; line-height: 1.5; margin-top: 5px; }
+  .next .meta { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  .queue { padding: 4px 0; }
+  .q-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 16px; gap: 6px; align-items: center; padding: 6px 11px; font-size: 11px; }
+  .q-row + .q-row { border-top: 1px solid var(--line-soft); }
+  .q-row .d { font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-4); }
+  .q-row .n { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .q-row .dot { width: 5px; height: 5px; border-radius: 50%; }
+  .gap-note { display: flex; gap: 7px; padding: 9px 11px; font-size: 10.5px; color: var(--ink-3); line-height: 1.6; background: color-mix(in oklab, var(--ink) 2%, var(--panel)); }
+  .pend-tabs { display: flex; gap: 4px; padding: 7px 9px; border-bottom: 1px solid var(--line-soft); background: var(--panel-2); }
+  .pend-tab { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--ink-3); font-size: 10.5px; }
+  .pend-tab span { min-width: 14px; padding: 0 4px; border-radius: 999px; background: color-mix(in oklab, var(--ink) 7%, transparent); font-family: var(--font-mono); font-size: 8px; text-align: center; color: var(--ink-4); }
+  .pend-tab:hover { color: var(--ink); background: var(--panel); }
+  .pend-tab[aria-selected="true"] { background: var(--panel); border-color: var(--line); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px color-mix(in oklab, var(--ink) 6%, transparent); }
+  .pend-tab[aria-selected="true"] span { background: var(--ink); color: var(--panel); }
+  .pend-list { max-height: 268px; overflow-y: auto; padding: 3px 0; }
+  .pend-item { display: grid; grid-template-columns: 28px minmax(0, 1fr) 14px; gap: 7px; align-items: center; padding: 6px 9px; cursor: grab; }
+  .pend-item + .pend-item { border-top: 1px solid var(--line-soft); }
+  .pend-item:hover { background: color-mix(in oklab, var(--ink) 3%, var(--panel)); }
+  .pend-item:active { cursor: grabbing; }
+  .pend-item.is-dragging { opacity: .45; }
+  .pi-art { width: 28px; height: 28px; border-radius: 6px; overflow: hidden; background: var(--well); }
+  .pi-art svg { width: 100%; height: 100%; display: block; }
+  .pi-main { min-width: 0; }
+  .pi-title { font-size: 10.5px; line-height: 1.4; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pi-meta { display: flex; align-items: center; gap: 4px; margin-top: 2px; font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-4); }
+  .pi-foot { display: flex; align-items: center; gap: 4px; margin-top: 1px; font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-4); }
+  .pi-src { color: var(--ink-3); text-decoration: none; border-bottom: 1px dotted color-mix(in oklab, var(--ink) 22%, transparent); }
+  .pi-src:hover, .pi-src:focus-visible { color: var(--ink); border-bottom-color: var(--ink); text-decoration: none; }
+  .pi-dur::before { content: "·"; margin-right: 4px; color: var(--ink-4); }
+  .pend-item.is-returned { animation: pendReturn 1.7s var(--ease-standard) both; }
+  @keyframes pendReturn {
+    0% { background: color-mix(in oklab, var(--accent) 15%, var(--panel)); box-shadow: inset 2px 0 0 var(--accent); }
+    70% { background: color-mix(in oklab, var(--accent) 5%, var(--panel)); box-shadow: inset 2px 0 0 color-mix(in oklab, var(--accent) 45%, transparent); }
+    100% { background: transparent; box-shadow: none; }
+  }
+  .pi-grip { color: var(--ink-4); opacity: .55; display: grid; place-items: center; }
+  .pend-item:hover .pi-grip { opacity: 1; color: var(--ink-3); }
+  .pend-empty { padding: 18px 11px; font-size: 10.5px; color: var(--ink-4); text-align: center; line-height: 1.6; }
+  .pend-ft { padding: 8px 10px; border-top: 1px solid var(--line-soft); font-size: 9.5px; line-height: 1.5; color: var(--ink-4); background: var(--panel-2); }
+  .pend-ft b { color: var(--ink-3); font-weight: 500; }
+  .ev--make { background: color-mix(in oklab, var(--accent) 6%, var(--panel)); border-color: color-mix(in oklab, var(--accent) 30%, var(--panel)); border-style: dashed; }
+  .ev--make .t { color: var(--link); }
+  .mhead { display: flex; align-items: flex-end; gap: 22px; padding: 2px 2px 20px; }
+  .m-eyebrow { font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; color: var(--ink-4); text-transform: uppercase; margin-bottom: 10px; }
+  .m-date { display: flex; align-items: flex-end; gap: 12px; }
+  .mnum { font-family: var(--font-display); font-size: 92px; line-height: .76; font-weight: 650; letter-spacing: -.07em; font-variant-numeric: tabular-nums; }
+  .mword { font-family: "Songti SC", "Noto Serif SC", Georgia, serif; font-size: 30px; line-height: 1; color: var(--ink-2); padding-bottom: 4px; }
+  .mword span { display: block; font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; color: var(--ink-4); margin-top: 6px; }
+  .mstats { display: flex; gap: 26px; margin-left: auto; padding-bottom: 5px; }
+  .mstat .k { font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-4); letter-spacing: .03em; }
+  .mstat .v { font-size: 21px; font-weight: 750; letter-spacing: -.04em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .mstat .v small { font-size: 10px; font-weight: 500; color: var(--ink-3); margin-left: 2px; letter-spacing: 0; }
+  .mactions { display: flex; align-items: center; gap: 7px; padding-bottom: 4px; }
+  .cal { border-radius: 18px; }
+  .cal-hd h2 { font-size: 12px; }
+  .day { min-height: 112px; }
+  .ev { grid-template-columns: 5px 18px minmax(0, 1fr); }
+  .ev-thumb { width: 18px; height: 18px; border-radius: 4px; overflow: hidden; margin-top: 1px; background: var(--well); }
+  .ev-thumb svg { width: 100%; height: 100%; display: block; }
+  .side-card--next { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+  .side-card--next .sc-hd { border-bottom-color: color-mix(in oklab, var(--panel) 14%, transparent); color: var(--panel); }
+  .side-card--next .sc-hd .mono { color: color-mix(in oklab, var(--panel) 45%, transparent); }
+  .side-card--next .next .tm { color: color-mix(in oklab, var(--accent) 38%, var(--panel)); }
+  .side-card--next .next h3 { color: var(--panel); }
+  .side-card--next .next .hint { color: color-mix(in oklab, var(--panel) 55%, transparent); }
+  .side-card--next .btn-secondary { background: var(--panel); color: var(--ink); border-color: var(--panel); }
+  .side-card--next .btn-secondary:hover { background: color-mix(in oklab, var(--panel) 88%, var(--ink)); color: var(--ink); }
+  .ev-scrim { position: fixed; inset: 0; z-index: 74; background: color-mix(in oklab, var(--ink) 30%, transparent); backdrop-filter: blur(2px); opacity: 0; pointer-events: none; transition: opacity 160ms var(--ease-standard); }
+  .ev-scrim.is-open { opacity: 1; pointer-events: auto; }
+  .ev-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 75; width: min(420px, calc(100vw - 24px)); display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line); box-shadow: var(--shadow-pop); transform: translateX(100%); visibility: hidden; pointer-events: none; transition: transform 220ms var(--ease-standard), visibility 220ms var(--ease-standard); }
+  .ev-drawer.is-open { transform: none; visibility: visible; pointer-events: auto; }
+  .ev-drawer-hd { display: flex; align-items: flex-start; gap: 12px; padding: 15px 18px 12px; border-bottom: 1px solid var(--line-soft); }
+  .ev-drawer-hd .eyebrow { margin: 0; }
+  .ev-drawer-hd h2 { margin: 5px 0 0; font-size: 19px; line-height: 1.35; font-weight: 650; letter-spacing: -.02em; }
+  .ev-drawer-hd .icon-btn { margin-left: auto; flex: none; }
+  .ev-drawer-bd { flex: 1; overflow-y: auto; padding: 16px 18px 24px; }
+  .ed-cover { aspect-ratio: 16 / 9; border: 1px solid var(--line-soft); border-radius: 10px; overflow: hidden; background: var(--well); }
+  .ed-cover svg { display: block; width: 100%; height: 100%; }
+  .ed-meta { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 10px 12px; margin: 16px 0 0; }
+  .ed-meta dt { margin: 0; padding-top: 1px; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .04em; color: var(--ink-4); }
+  .ed-meta dd { margin: 0; font-size: 11.5px; line-height: 1.55; color: var(--ink-2); overflow-wrap: anywhere; }
+  .ed-meta dd .dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+  .ed-src { color: var(--link); text-decoration: none; border-bottom: 1px dotted color-mix(in oklab, var(--link) 45%, transparent); }
+  .ed-src:hover, .ed-src:focus-visible { border-bottom-style: solid; }
+  .ed-note { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--line-soft); font-size: 10.5px; line-height: 1.65; color: var(--ink-4); }
+  .ev-drawer-ft { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 12px 18px; border-top: 1px solid var(--line-soft); background: var(--panel); }
+  .ev-drawer-ft .ed-del-link { margin-right: auto; color: var(--risk-ink); }
+  .ev-drawer-ft .ed-del-link:hover { background: color-mix(in oklab, var(--danger) 9%, transparent); color: var(--danger); }
+  .ev-drawer.is-editing [data-ed-action],
+  .ev-drawer.is-editing .ev-drawer-ft [data-ed-close],
+  .ev-drawer.is-editing [data-ed-resched-open] { display: none; }
+  .ed-resched { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
+  .ed-resched[hidden] { display: none; }
+  .ed-resched label { display: block; margin-bottom: 4px; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .04em; color: var(--ink-4); }
+  .ed-resched .input { width: 100%; box-sizing: border-box; }
+  .ed-resched-ft { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 6px; margin-top: 2px; }
+  .ev:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 520px) { .ev-drawer { width: 100%; border-left: 0; } .ev-drawer-ft { flex-wrap: wrap; } .ed-resched { grid-template-columns: 1fr; } }
+  @media (max-width: 1100px) { .sched { grid-template-columns: minmax(0, 1fr); } .sched-side { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; } .side-card + .side-card { margin-top: 0; } .mhead { flex-wrap: wrap; } .mstats { margin-left: 0; width: 100%; } .mactions { margin-left: auto; } }
+  @media (max-width: 760px) { .sched-side { grid-template-columns: minmax(0,1fr); } .day { min-height: 82px; } .mnum { font-size: 72px; } .mword { font-size: 24px; } .mstats { gap: 16px; } }
+</style>
+  <script src="assets/auth.js"></script>
+</head>
+<body data-page="schedule" data-nav="schedule" data-group="运营" data-title="排期" data-demo="1">
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="page">
+      <div class="page-inner">
+        <section class="mhead" data-od-id="schedule-head">
+          <div>
+            <div class="m-eyebrow">运营 · 排期 · 2026</div>
+            <h1 class="m-date"><span class="mnum">11</span><span class="mword">November<span>W47 · 本月 12 条</span></span></h1>
+          </div>
+          <div class="mstats">
+            <div class="mstat"><div class="k">连续记录</div><div class="v">14<small>天</small></div></div>
+            <div class="mstat"><div class="k">本月灵感</div><div class="v">21<small>条</small></div></div>
+            <div class="mstat"><div class="k">本月发布</div><div class="v">7<small>条</small></div></div>
+          </div>
+          <div class="mactions">
+            <button class="btn btn-ghost btn-sm" type="button" data-today>今天</button>
+            <div class="seg" role="group" aria-label="视图">
+              <button type="button" aria-pressed="true" data-view="month">月</button>
+              <button type="button" aria-pressed="false" data-view="week">周</button>
+            </div>
+            <button class="btn btn-primary btn-sm" type="button" data-new data-od-id="schedule-new">新建排期</button>
+          </div>
+        </section>
+
+        <div class="sched">
+          <section class="cal" data-od-id="schedule-calendar">
+            <div class="cal-hd">
+              <button class="icon-btn" type="button" aria-label="上个月" data-nav-month="-1"><svg class="ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 3 5 8l5 5"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="下个月" data-nav-month="1"><svg class="ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 3l5 5-5 5"/></svg></button>
+              <h2 data-month-label>2026 年 11 月</h2>
+              <span class="mono">W47 · 本月 12 条</span>
+              <span class="right row" style="gap:5px">
+                <span class="hint" style="font-size:9.5px">本周已发 3 · 计划 5</span>
+              </span>
+            </div>
+            <div class="dow"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div>
+
+            <div class="month" data-month>
+              <div class="day is-out" data-day="2026-10-26"><div class="dnum">26</div></div>
+              <div class="day is-out" data-day="2026-10-27"><div class="dnum">27</div></div>
+              <div class="day is-out" data-day="2026-10-28"><div class="dnum">28</div></div>
+              <div class="day is-out" data-day="2026-10-29"><div class="dnum">29</div></div>
+              <div class="day is-out" data-day="2026-10-30"><div class="dnum">30</div></div>
+              <div class="day is-out" data-day="2026-10-31"><div class="dnum">31</div></div>
+              <div class="day is-out" data-day="2026-11-01"><div class="dnum">1</div></div>
+
+              <div class="day" data-day="2026-11-02"><div class="dnum">2</div></div>
+              <div class="day" data-day="2026-11-03">
+                <div class="dnum">3</div>
+                <div class="ev ev--published" draggable="true" data-ev="e1" style="--pc:var(--p-wechat)"><span class="dot"></span><div><div class="t">21:30 · 公众号</div><div class="n">从 0 到 1 的第二周复盘</div></div></div>
+              </div>
+              <div class="day" data-day="2026-11-04"><div class="dnum">4</div></div>
+              <div class="day" data-day="2026-11-05">
+                <div class="dnum">5</div>
+                <div class="ev ev--published" draggable="true" data-ev="e2" style="--pc:var(--p-xhs)"><span class="dot"></span><div><div class="t">20:00 · 小红书</div><div class="n">我把写作流程拆成了五个步骤</div></div></div>
+              </div>
+              <div class="day" data-day="2026-11-06"><div class="dnum">6</div></div>
+              <div class="day" data-day="2026-11-07"><div class="dnum">7</div></div>
+              <div class="day" data-day="2026-11-08"><div class="dnum">8</div></div>
+
+              <div class="day" data-day="2026-11-09">
+                <div class="dnum">9</div>
+                <div class="ev ev--published" draggable="true" data-ev="e3" style="--pc:var(--p-bili)"><span class="dot"></span><div><div class="t">19:00 · B 站</div><div class="n">用 Claude Code 重构 10 年老项目</div></div></div>
+              </div>
+              <div class="day" data-day="2026-11-10"><div class="dnum">10</div></div>
+              <div class="day" data-day="2026-11-11"><div class="dnum">11</div></div>
+              <div class="day" data-day="2026-11-12">
+                <div class="dnum">12</div>
+                <div class="ev ev--published" draggable="true" data-ev="e4" style="--pc:var(--p-wechat)"><span class="dot"></span><div><div class="t">21:30 · 公众号</div><div class="n">从 0 到 1 的第二周复盘（原文）</div></div></div>
+              </div>
+              <div class="day" data-day="2026-11-13"><div class="dnum">13</div></div>
+              <div class="day" data-day="2026-11-14"><div class="dnum">14</div></div>
+              <div class="day" data-day="2026-11-15"><div class="dnum">15</div></div>
+
+              <div class="day" data-day="2026-11-16">
+                <div class="dnum">16</div>
+                <div class="ev ev--published" draggable="true" data-ev="e5" style="--pc:var(--p-xhs)"><span class="dot"></span><div><div class="t">20:05 · 小红书</div><div class="n">图集：一周桌面变化</div></div></div>
+              </div>
+              <div class="day is-today" data-day="2026-11-17">
+                <div class="dnum">17</div>
+                <div class="ev ev--review" draggable="true" data-ev="e6" style="--pc:var(--p-xhs)"><span class="dot"></span><div><div class="t">20:00 · 小红书</div><div class="n">AI 编程工具的三条分水岭</div></div></div>
+              </div>
+              <div class="day" data-day="2026-11-18">
+                <div class="dnum">18</div>
+                <div class="ev ev--review" draggable="true" data-ev="e7" style="--pc:var(--p-wechat)"><span class="dot"></span><div><div class="t">09:00 · 公众号</div><div class="n">Cursor 涨价后的替代清单</div></div></div>
+              </div>
+              <div class="day" data-day="2026-11-19">
+                <div class="dnum">19</div>
+                <div class="ev" draggable="true" data-ev="e8" style="--pc:var(--p-zhihu)"><span class="dot"></span><div><div class="t">20:30 · 知乎</div><div class="n">数据向：独立开发者用哪些模型</div></div></div>
+              </div>
+              <div class="day" data-day="2026-11-20"><div class="dnum">20</div></div>
+              <div class="day" data-day="2026-11-21">
+                <div class="dnum">21</div>
+                <div class="ev ev--review" draggable="true" data-ev="e9" style="--pc:var(--p-bili)"><span class="dot"></span><div><div class="t">21:30 · B 站</div><div class="n">录一遍我的发布流水线</div></div></div>
+              </div>
+              <div class="day" data-day="2026-11-22"><div class="dnum">22</div></div>
+
+              <div class="day" data-day="2026-11-23"><div class="dnum">23</div></div>
+              <div class="day" data-day="2026-11-24">
+                <div class="dnum">24</div>
+                <div class="ev" draggable="true" data-ev="e10" style="--pc:var(--p-x)"><span class="dot"></span><div><div class="t">09:30 · 推特 X</div><div class="n">三条分水岭（英文长帖）</div></div></div>
+              </div>
+              <div class="day" data-day="2026-11-25"><div class="dnum">25</div></div>
+              <div class="day" data-day="2026-11-26">
+                <div class="dnum">26</div>
+                <div class="ev" draggable="true" data-ev="e11" style="--pc:var(--p-weibo)"><span class="dot"></span><div><div class="t">11:00 · 微博</div><div class="n">工具越顺手，越容易忘记在做什么</div></div></div>
+              </div>
+              <div class="day" data-day="2026-11-27"><div class="dnum">27</div></div>
+              <div class="day" data-day="2026-11-28">
+                <div class="dnum">28</div>
+                <div class="ev" draggable="true" data-ev="e12" style="--pc:var(--p-wechat)"><span class="dot"></span><div><div class="t">21:00 · 公众号</div><div class="n">十一月复盘：哪些选题没跑起来</div></div></div>
+              </div>
+              <div class="day" data-day="2026-11-29"><div class="dnum">29</div></div>
+
+              <div class="day is-out" data-day="2026-11-30"><div class="dnum">30</div></div>
+              <div class="day is-out" data-day="2026-12-01"><div class="dnum">1</div></div>
+              <div class="day is-out" data-day="2026-12-02"><div class="dnum">2</div></div>
+              <div class="day is-out" data-day="2026-12-03"><div class="dnum">3</div></div>
+              <div class="day is-out" data-day="2026-12-04"><div class="dnum">4</div></div>
+              <div class="day is-out" data-day="2026-12-05"><div class="dnum">5</div></div>
+              <div class="day is-out" data-day="2026-12-06"><div class="dnum">6</div></div>
+            </div>
+
+            <div class="week" data-week hidden>
+              <div class="wk" data-day="2026-11-16"><div class="wk-hd"><span>MON 16</span><span>1</span></div>
+                <div class="ev ev--published" style="--pc:var(--p-xhs)"><span class="dot"></span><div><div class="t">20:05 · 小红书</div><div class="n">图集：一周桌面变化</div></div></div>
+              </div>
+              <div class="wk is-today" data-day="2026-11-17"><div class="wk-hd"><span>TUE 17 · 今天</span><span>1</span></div>
+                <div class="ev ev--review" style="--pc:var(--p-xhs)"><span class="dot"></span><div><div class="t">20:00 · 小红书</div><div class="n">AI 编程工具的三条分水岭</div></div></div>
+              </div>
+              <div class="wk" data-day="2026-11-18"><div class="wk-hd"><span>WED 18</span><span>1</span></div>
+                <div class="ev ev--review" style="--pc:var(--p-wechat)"><span class="dot"></span><div><div class="t">09:00 · 公众号</div><div class="n">Cursor 涨价后的替代清单</div></div></div>
+              </div>
+              <div class="wk" data-day="2026-11-19"><div class="wk-hd"><span>THU 19</span><span>1</span></div>
+                <div class="ev" style="--pc:var(--p-zhihu)"><span class="dot"></span><div><div class="t">20:30 · 知乎</div><div class="n">数据向：独立开发者用哪些模型</div></div></div>
+              </div>
+              <div class="wk" data-day="2026-11-20"><div class="wk-hd"><span>FRI 20</span><span>0</span></div>
+                <div class="empty-col" style="margin-top:8px">空档 · 可补一条轻内容</div>
+              </div>
+              <div class="wk" data-day="2026-11-21"><div class="wk-hd"><span>SAT 21</span><span>1</span></div>
+                <div class="ev ev--review" style="--pc:var(--p-bili)"><span class="dot"></span><div><div class="t">21:30 · B 站</div><div class="n">录一遍我的发布流水线</div></div></div>
+              </div>
+              <div class="wk" data-day="2026-11-22"><div class="wk-hd"><span>SUN 22</span><span>0</span></div></div>
+            </div>
+
+            <div class="cal-ft">
+              <span class="lg"><i style="background:var(--p-xhs)"></i>小红书</span>
+              <span class="lg"><i style="background:var(--p-douyin)"></i>抖音</span>
+              <span class="lg"><i style="background:var(--p-bili)"></i>B 站</span>
+              <span class="lg"><i style="background:var(--p-sph)"></i>视频号</span>
+              <span class="lg"><i style="background:var(--p-weibo)"></i>微博</span>
+              <span class="lg"><i style="background:var(--p-wechat)"></i>公众号</span>
+              <span class="lg"><i style="background:var(--p-zhihu)"></i>知乎</span>
+              <span class="lg"><i style="background:var(--p-juejin)"></i>掘金</span>
+              <span class="lg"><i style="background:var(--p-x)"></i>推特 X</span>
+              <span class="lg"><i style="background:var(--p-toutiao)"></i>今日头条</span>
+              <span class="right mono">点击详情 · 可改期/删除 · 拖拽移动 · 已发只读</span>
+            </div>
+          </section>
+
+          <aside class="sched-side">
+            <section class="card side-card side-card--next">
+              <div class="sc-hd">下一条要发 <span class="mono">NEXT</span></div>
+              <div class="next">
+                <div class="tm"><span style="width:5px;height:5px;border-radius:50%;background:var(--p-xhs)"></span>今天 20:00 · 小红书</div>
+                <h3>AI 编程工具的三条分水岭</h3>
+                <div class="meta"><span class="badge badge--warn"><i class="bd"></i>待审核</span><span class="hint" style="font-size:9.5px">校验 ✓ 4</span></div>
+                <a class="btn btn-secondary btn-sm btn-block mt-3" href="publish.html">去审核</a>
+              </div>
+            </section>
+
+            <section class="card side-card">
+              <div class="sc-hd">本周队列 <span class="mono">3 已发 · 2 待发</span></div>
+              <div class="queue">
+                <div class="q-row"><span class="d">周一</span><span class="n">图集：一周桌面变化</span><i class="dot" style="background:var(--p-xhs)"></i></div>
+                <div class="q-row"><span class="d">今天</span><span class="n">AI 编程工具的三条分水岭</span><i class="dot" style="background:var(--p-xhs)"></i></div>
+                <div class="q-row"><span class="d">明天</span><span class="n">Cursor 涨价后的替代清单</span><i class="dot" style="background:var(--p-wechat)"></i></div>
+                <div class="q-row"><span class="d">周四</span><span class="n">数据向：独立开发者用哪些模型</span><i class="dot" style="background:var(--p-zhihu)"></i></div>
+                <div class="q-row"><span class="d">周六</span><span class="n">录一遍我的发布流水线</span><i class="dot" style="background:var(--p-bili)"></i></div>
+              </div>
+            </section>
+
+            <section class="card side-card" data-od-id="schedule-pending">
+              <div class="sc-hd">待排期 <button class="pend-sort" type="button" data-pend-sort aria-pressed="false" title="按预计时长排序"><span data-pend-sort-label>按时长</span></button><span class="mono" data-pend-total>6 条</span></div>
+              <div class="pend-tabs" role="tablist" aria-label="待排期来源">
+                <button class="pend-tab" type="button" role="tab" aria-selected="true" data-psrc="idea">灵感 <span data-pend-n-idea>3</span></button>
+                <button class="pend-tab" type="button" role="tab" aria-selected="false" data-psrc="content">内容 <span data-pend-n-content>3</span></button>
+              </div>
+              <div class="pend-list" data-pend-list>
+                <article class="pend-item" draggable="true" data-psrc="idea" data-title="普通人第一次用 AI 做能赚钱的东西，到底卡在哪" data-kind="灵感" data-art="mesh" data-source="灵感墙" data-duration="2 小时">
+                  <span class="pi-art" data-art-cover="mesh"></span>
+                  <div class="pi-main"><div class="pi-title">普通人第一次用 AI 做能赚钱的东西，到底卡在哪</div><div class="pi-meta">灵感 · 文字<button class="pi-quick" type="button" draggable="false" data-draft="普通人第一次用 AI 做能赚钱的东西，到底卡在哪" title="先成稿，再回来排期">先成稿 →</button></div><div class="pi-foot"><span class="pi-src">灵感墙</span><span class="pi-dur">预计 2 小时</span></div></div>
+                  <span class="pi-grip" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><circle cx="6" cy="4" r="1.1"/><circle cx="10" cy="4" r="1.1"/><circle cx="6" cy="8" r="1.1"/><circle cx="10" cy="8" r="1.1"/><circle cx="6" cy="12" r="1.1"/><circle cx="10" cy="12" r="1.1"/></svg></span>
+                </article>
+                <article class="pend-item" draggable="true" data-psrc="idea" data-title="老城立面：被时间改写的设计系统" data-kind="灵感" data-art="grid" data-source="选题采集" data-duration="1.5 小时">
+                  <span class="pi-art" data-art-cover="grid"></span>
+                  <div class="pi-main"><div class="pi-title">老城立面：被时间改写的设计系统</div><div class="pi-meta">灵感 · 图片<button class="pi-quick" type="button" draggable="false" data-draft="老城立面：被时间改写的设计系统" title="先成稿，再回来排期">先成稿 →</button></div><div class="pi-foot"><span class="pi-src">选题采集</span><span class="pi-dur">预计 1.5 小时</span></div></div>
+                  <span class="pi-grip" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><circle cx="6" cy="4" r="1.1"/><circle cx="10" cy="4" r="1.1"/><circle cx="6" cy="8" r="1.1"/><circle cx="10" cy="8" r="1.1"/><circle cx="6" cy="12" r="1.1"/><circle cx="10" cy="12" r="1.1"/></svg></span>
+                </article>
+                <article class="pend-item" draggable="true" data-psrc="idea" data-title="你不是缺灵感，你是缺一个存放灵感的地方" data-kind="灵感" data-art="type" data-source="灵感墙" data-duration="40 分钟">
+                  <span class="pi-art" data-art-cover="type"></span>
+                  <div class="pi-main"><div class="pi-title">你不是缺灵感，你是缺一个存放灵感的地方</div><div class="pi-meta">灵感 · 金句<button class="pi-quick" type="button" draggable="false" data-draft="你不是缺灵感，你是缺一个存放灵感的地方" title="先成稿，再回来排期">先成稿 →</button></div><div class="pi-foot"><span class="pi-src">灵感墙</span><span class="pi-dur">预计 40 分钟</span></div></div>
+                  <span class="pi-grip" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><circle cx="6" cy="4" r="1.1"/><circle cx="10" cy="4" r="1.1"/><circle cx="6" cy="8" r="1.1"/><circle cx="10" cy="8" r="1.1"/><circle cx="6" cy="12" r="1.1"/><circle cx="10" cy="12" r="1.1"/></svg></span>
+                </article>
+                <article class="pend-item" draggable="true" data-psrc="content" data-title="把写作流程拆成五个阶段" data-kind="视频" data-channel="bili|B 站" data-art="waves" data-source="内容库" data-duration="30 分钟">
+                  <span class="pi-art" data-art-cover="waves"></span>
+                  <div class="pi-main"><div class="pi-title">把写作流程拆成五个阶段</div><div class="pi-meta">视频 · B 站</div><div class="pi-foot"><span class="pi-src">内容库</span><span class="pi-dur">预计 30 分钟</span></div></div>
+                  <span class="pi-grip" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><circle cx="6" cy="4" r="1.1"/><circle cx="10" cy="4" r="1.1"/><circle cx="6" cy="8" r="1.1"/><circle cx="10" cy="8" r="1.1"/><circle cx="6" cy="12" r="1.1"/><circle cx="10" cy="12" r="1.1"/></svg></span>
+                </article>
+                <article class="pend-item" draggable="true" data-psrc="content" data-title="夜班巴士上写完的第一个产品" data-kind="文章" data-channel="xhs|小红书" data-art="dusk" data-source="内容库" data-duration="20 分钟">
+                  <span class="pi-art" data-art-cover="dusk"></span>
+                  <div class="pi-main"><div class="pi-title">夜班巴士上写完的第一个产品</div><div class="pi-meta">文章 · 小红书</div><div class="pi-foot"><span class="pi-src">内容库</span><span class="pi-dur">预计 20 分钟</span></div></div>
+                  <span class="pi-grip" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><circle cx="6" cy="4" r="1.1"/><circle cx="10" cy="4" r="1.1"/><circle cx="6" cy="8" r="1.1"/><circle cx="10" cy="8" r="1.1"/><circle cx="6" cy="12" r="1.1"/><circle cx="10" cy="12" r="1.1"/></svg></span>
+                </article>
+                <article class="pend-item" draggable="true" data-psrc="content" data-title="工具越顺手，越容易忘记自己在做什么" data-kind="文章" data-channel="wx|公众号" data-art="riso" data-source="选题采集" data-duration="45 分钟">
+                  <span class="pi-art" data-art-cover="riso"></span>
+                  <div class="pi-main"><div class="pi-title">工具越顺手，越容易忘记自己在做什么</div><div class="pi-meta">文章 · 公众号</div><div class="pi-foot"><span class="pi-src">选题采集</span><span class="pi-dur">预计 45 分钟</span></div></div>
+                  <span class="pi-grip" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><circle cx="6" cy="4" r="1.1"/><circle cx="10" cy="4" r="1.1"/><circle cx="6" cy="8" r="1.1"/><circle cx="10" cy="8" r="1.1"/><circle cx="6" cy="12" r="1.1"/><circle cx="10" cy="12" r="1.1"/></svg></span>
+                </article>
+              </div>
+              <div class="pend-empty" data-pend-empty hidden>这个分类已经排完。切到另一边看看。</div>
+              <div class="pend-ft">拖到日历：<b>灵感</b>排入制作，<b>内容</b>排期发布 · 删除后自动退回 · 悬停条目可删除</div>
+            </section>
+          </aside>
+        </div>
+
+        <p class="hint mt-3">改期只改时间，不复制内容；已发的内容拖不动，避免误改历史。</p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="ev-scrim" data-ev-scrim aria-hidden="true"></div>
+<aside class="ev-drawer" data-ev-drawer role="dialog" aria-modal="true" aria-labelledby="ev-drawer-title" aria-hidden="true">
+  <header class="ev-drawer-hd">
+    <div>
+      <div class="eyebrow" data-ed-kicker>排期详情</div>
+      <h2 id="ev-drawer-title" data-ed-title></h2>
+    </div>
+    <button class="icon-btn" type="button" data-ed-close aria-label="关闭详情">×</button>
+  </header>
+  <div class="ev-drawer-bd">
+    <div class="ed-cover" data-ed-cover></div>
+    <dl class="ed-meta">
+      <dt>时间</dt><dd data-ed-when></dd>
+      <dt>渠道</dt><dd data-ed-channel></dd>
+      <dt>预计时长</dt><dd data-ed-duration></dd>
+      <dt>来源</dt><dd data-ed-source></dd>
+      <dt>状态</dt><dd data-ed-status></dd>
+    </dl>
+    <p class="ed-note" data-ed-note></p>
+    <div class="ed-resched" data-ed-resched hidden>
+      <div><label for="ed-date">改到哪一天</label><input class="input" id="ed-date" type="date" data-ed-date></div>
+      <div><label for="ed-time">几点</label><input class="input" id="ed-time" type="time" data-ed-time></div>
+      <div class="ed-resched-ft">
+        <button class="btn btn-ghost btn-sm" type="button" data-ed-resched-cancel>取消</button>
+        <button class="btn btn-primary btn-sm" type="button" data-ed-save>保存改期</button>
+      </div>
+    </div>
+  </div>
+  <footer class="ev-drawer-ft">
+    <button class="btn btn-ghost btn-sm ed-del-link" type="button" data-ed-delete>删除</button>
+    <button class="btn btn-ghost btn-sm" type="button" data-ed-resched-open>改期</button>
+    <button class="btn btn-ghost btn-sm" type="button" data-ed-close>关闭</button>
+    <a class="btn btn-primary btn-sm" data-ed-action href="publish.html">去发布中心</a>
+  </footer>
+</aside>
+<div class="scrim" data-modal-scrim hidden></div>
+<div class="modal" data-modal hidden role="dialog" aria-label="新建排期">
+  <h2>新建排期</h2>
+  <p>选内容和时间，先占位。发布前仍要走审核闸。</p>
+  <div class="stack mt-3" style="gap:10px">
+    <div class="field"><label>内容</label><select class="select" data-m-content><option>数据向：独立开发者用哪些模型</option><option>工具越顺手，越容易忘记自己在做什么</option><option>十一月复盘：哪些选题没跑起来</option></select></div>
+    <div class="row" style="gap:8px">
+      <div class="field grow"><label>日期</label><input class="input" type="date" value="2026-11-20" data-m-date></div>
+      <div class="field" style="width:104px"><label>时间</label><input class="input" type="time" value="20:00" data-m-time></div>
+    </div>
+    <div class="field"><label>渠道</label><select class="select" data-m-channel><option value="xhs|小红书">小红书</option><option value="douyin|抖音">抖音</option><option value="bili|B 站">B 站</option><option value="sph|视频号">视频号</option><option value="weibo|微博">微博</option><option value="wx|公众号">公众号</option><option value="zhihu|知乎">知乎</option><option value="juejin|掘金">掘金</option><option value="x|推特 X">推特 X</option><option value="toutiao|今日头条">今日头条</option></select></div>
+  </div>
+  <div class="modal-ft">
+    <button class="btn btn-ghost btn-sm" type="button" data-m-cancel>取消</button>
+    <button class="btn btn-primary btn-sm" type="button" data-m-save>加入排期</button>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  const { $, $$, toast, log, esc, cover } = window.IW;
+  const ARTS = ["dusk", "grid", "waves", "mesh", "type", "dots", "riso", "contour", "glass", "paper"];
+  function ensureDel(ev) {
+    if (ev.classList.contains("ev--published")) return;
+    if (ev.querySelector(".ev-del")) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ev-del";
+    b.setAttribute("aria-label", "删除这条排期");
+    b.innerHTML = "×";
+    ev.appendChild(b);
+  }
+  function paintEv(ev) {
+    if (!ev.dataset.duration) ev.dataset.duration = ev.classList.contains("ev--make") ? "2 小时" : "30 分钟";
+    ev.tabIndex = 0;
+    ev.setAttribute("aria-haspopup", "dialog");
+    const t = ev.querySelector(".t");
+    if (!t) return;
+    let when = t.querySelector(".ev-when");
+    if (!when) {
+      when = document.createElement("span");
+      when.className = "ev-when";
+      when.textContent = t.textContent.trim();
+      t.textContent = "";
+      t.append(when);
+    }
+    let dur = t.querySelector(".ev-dur");
+    if (!dur) {
+      dur = document.createElement("span");
+      dur.className = "ev-dur";
+      t.append(dur);
+    }
+    dur.textContent = ev.dataset.duration;
+    dur.title = `预计时长：${ev.dataset.duration}`;
+  }
+  function decorate(root) {
+    $$(".ev", root || document).forEach((ev, i) => {
+      ensureDel(ev);
+      paintEv(ev);
+      if (ev.querySelector(".ev-thumb")) return;
+      const dot = ev.querySelector(".dot");
+      if (!dot) return;
+      const s = document.createElement("span");
+      s.className = "ev-thumb";
+      s.innerHTML = cover(ARTS[i % ARTS.length]);
+      dot.after(s);
+    });
+  }
+  function bumpWeek(el) {
+    const wk = el && el.closest(".wk");
+    if (!wk) return;
+    const n = wk.querySelectorAll(".ev").length;
+    const c = wk.querySelector(".wk-hd span:last-child");
+    if (c) c.textContent = n;
+  }
+  function clearEmpty(el) {
+    const e = el && el.querySelector(".empty-col");
+    if (e) e.remove();
+  }
+  const SOURCE_HREF = { "灵感墙": "index.html", "内容库": "content.html", "选题采集": "collect.html" };
+  decorate();
+  enhanceSourceLinks();
+
+  const peekEl = document.createElement("div");
+  peekEl.className = "ev-peek";
+  peekEl.setAttribute("role", "tooltip");
+  peekEl.setAttribute("aria-hidden", "true");
+  document.body.appendChild(peekEl);
+  let peekTimer = 0;
+  let peekFor = null;
+
+  function peekStatus(ev) {
+    if (ev.classList.contains("ev--published")) return "已发布 · 只读";
+    if (ev.classList.contains("ev--review")) return "待审核";
+    if (ev.classList.contains("ev--make")) return "制作安排";
+    return "排期";
+  }
+  function hidePeek() {
+    clearTimeout(peekTimer);
+    peekFor = null;
+    peekEl.classList.remove("is-on");
+    peekEl.setAttribute("aria-hidden", "true");
+  }
+  function showPeek(ev) {
+    const titleEl = ev.querySelector(".n");
+    const title = titleEl ? titleEl.textContent.trim() : "";
+    if (!title) return;
+    const when = ev.querySelector(".ev-when")?.textContent.trim() || "";
+    const parts = when.split("·").map((s) => s.trim()).filter(Boolean);
+    const time = parts[0] || "";
+    const channel = parts[1] || "";
+    const dot = ev.querySelector(".dot");
+    const color = dot ? getComputedStyle(dot).backgroundColor : "";
+    const day = ev.closest("[data-day]")?.dataset.day || "";
+    const source = ev.dataset.source || "";
+    const duration = ev.dataset.duration || "30 分钟";
+    peekEl.innerHTML =
+      `<div class="ep-k">${esc(peekStatus(ev))}${day ? ` · ${esc(fmtDay(day))}` : ""}</div>` +
+      `<div class="ep-t">${esc(title)}</div>` +
+      `<div class="ep-m">${time ? `<span>${esc(time)}</span>` : ""}${channel ? `<span><i class="ep-dot" style="background:${color}"></i>${esc(channel)}</span>` : ""}<span>${esc(duration)}</span></div>` +
+      (source ? `<div class="ep-src">来源 <b>${esc(source)}</b></div>` : "");
+    peekEl.classList.add("is-on");
+    peekEl.setAttribute("aria-hidden", "false");
+    const r = ev.getBoundingClientRect();
+    const w = peekEl.offsetWidth;
+    const h = peekEl.offsetHeight;
+    const left = Math.max(12, Math.min(Math.round(r.left + r.width / 2 - w / 2), innerWidth - w - 12));
+    let top = r.bottom + 8;
+    if (top + h > innerHeight - 12) top = r.top - h - 8;
+    top = Math.max(12, Math.min(top, innerHeight - h - 12));
+    peekEl.style.left = `${left}px`;
+    peekEl.style.top = `${top}px`;
+    peekFor = ev;
+  }
+  document.addEventListener("mouseover", (e) => {
+    const ev = e.target.closest && e.target.closest(".ev");
+    if (!ev) return;
+    if (e.target.closest(".ev-del")) { hidePeek(); return; }
+    if (ev === peekFor) return;
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => showPeek(ev), 280);
+  });
+  document.addEventListener("mouseout", (e) => {
+    const ev = e.target.closest && e.target.closest(".ev");
+    if (!ev) return;
+    const to = e.relatedTarget;
+    if (to && ev.contains(to)) return;
+    hidePeek();
+  });
+  document.addEventListener("dragstart", hidePeek);
+  window.addEventListener("scroll", hidePeek, true);
+
+  const evDrawer = $("[data-ev-drawer]");
+  const evScrim = $("[data-ev-scrim]");
+  let drawerFor = null;
+  let lastDragEnd = 0;
+  function closeEvDrawer() {
+    evDrawer.classList.remove("is-open");
+    evDrawer.classList.remove("is-editing");
+    evScrim.classList.remove("is-open");
+    evDrawer.setAttribute("aria-hidden", "true");
+    evScrim.setAttribute("aria-hidden", "true");
+    $("[data-ed-resched]").hidden = true;
+    drawerFor = null;
+  }
+  function openEvDrawer(ev) {
+    const title = ev.querySelector(".n")?.textContent.trim() || "未命名排期";
+    const isMake = ev.classList.contains("ev--make");
+    const isPublished = ev.classList.contains("ev--published");
+    const isReview = ev.classList.contains("ev--review");
+    const parts = (ev.querySelector(".ev-when")?.textContent || "").split("·").map((s) => s.trim()).filter(Boolean);
+    const rawTime = parts[0] || "";
+    const time = isMake ? (/^\d{1,2}:\d{2}$/.test(rawTime) ? rawTime : "") : rawTime;
+    const channel = isMake ? "" : (parts[1] || "");
+    const day = ev.closest("[data-day]")?.dataset.day || "";
+    const source = ev.dataset.source || "";
+    const duration = ev.dataset.duration || "30 分钟";
+    const dot = ev.querySelector(".dot");
+    const color = dot ? getComputedStyle(dot).backgroundColor : "";
+    const status = peekStatus(ev);
+    const badge = isPublished ? "badge--ok" : isReview ? "badge--warn" : isMake ? "badge--accent" : "badge--line";
+    const note = isPublished
+      ? "已发布记录只读，避免改写历史；表现数据可以到复盘页查看。"
+      : isReview
+        ? "发布前仍要走审核闸，物料校验通过后才会发出。"
+        : isMake
+          ? "这是制作占位，不占用发布位；成稿后回到排期再定渠道。"
+          : "改期只改时间，不复制内容；发布前仍要走审核闸。";
+    const thumb = ev.querySelector(".ev-thumb");
+    $("[data-ed-kicker]").textContent = status;
+    $("[data-ed-title]").textContent = title;
+    $("[data-ed-cover]").innerHTML = thumb ? thumb.innerHTML : cover(ev.dataset.art || artFor(title));
+    $("[data-ed-when]").textContent = [day ? fmtDay(day) : "", time].filter(Boolean).join(" · ") || "未指定";
+    $("[data-ed-channel]").innerHTML = channel ? `<span class="dot" style="background:${color}"></span>${esc(channel)}` : "未指定渠道";
+    $("[data-ed-duration]").textContent = duration;
+    $("[data-ed-source]").innerHTML = SOURCE_HREF[source]
+      ? `<a class="ed-src" href="${SOURCE_HREF[source]}">${esc(source)}</a>`
+      : esc(source || "未指定");
+    $("[data-ed-status]").innerHTML = `<span class="badge ${badge}"><i class="bd"></i>${esc(status)}</span>`;
+    $("[data-ed-note]").textContent = note;
+    const action = $("[data-ed-action]");
+    if (isPublished) { action.textContent = "查看复盘"; action.href = "review.html"; }
+    else if (isReview) { action.textContent = "去审核"; action.href = "publish.html"; }
+    else if (isMake) { action.textContent = "去写稿台"; action.href = `studio.html?from=idea&title=${encodeURIComponent(title)}&back=schedule.html`; }
+    else { action.textContent = "去发布中心"; action.href = "publish.html"; }
+    hidePeek();
+    drawerFor = ev;
+    evDrawer.classList.remove("is-editing");
+    $("[data-ed-resched]").hidden = true;
+    $("[data-ed-delete]").hidden = isPublished;
+    $("[data-ed-resched-open]").hidden = isPublished;
+    evDrawer.classList.add("is-open");
+    evScrim.classList.add("is-open");
+    evDrawer.setAttribute("aria-hidden", "false");
+    evScrim.setAttribute("aria-hidden", "false");
+    evDrawer.querySelector(".ev-drawer-hd [data-ed-close]")?.focus();
+  }
+  function openResched() {
+    if (!drawerFor) return;
+    const host = drawerFor.closest("[data-day]");
+    $("[data-ed-date]").value = host?.dataset.day || "";
+    const when = drawerFor.querySelector(".ev-when")?.textContent || "";
+    const time = (when.split("·")[0] || "").trim();
+    $("[data-ed-time]").value = /^\d{1,2}:\d{2}$/.test(time) ? time : "09:00";
+    $("[data-ed-resched]").hidden = false;
+    evDrawer.classList.add("is-editing");
+    $("[data-ed-date]").focus();
+  }
+  function cancelResched() {
+    $("[data-ed-resched]").hidden = true;
+    evDrawer.classList.remove("is-editing");
+  }
+  function saveResched() {
+    const ev = drawerFor;
+    if (!ev) return;
+    const date = $("[data-ed-date]").value;
+    const time = $("[data-ed-time]").value;
+    if (!date || !time) { toast("日期和时间都要填", "warn"); return; }
+    const weekView = !$("[data-week]").hidden;
+    const target = weekView
+      ? document.querySelector(`.wk[data-day="${date}"]`)
+      : document.querySelector(`.day[data-day="${date}"]`);
+    if (!target) {
+      toast(weekView ? "周视图只显示本周；切到月视图再改到其它日期" : "示例日历只覆盖 11 月 2 日至 29 日", "warn");
+      return;
+    }
+    const host = ev.closest("[data-day]");
+    const oldDate = host?.dataset.day || "";
+    const isMake = ev.classList.contains("ev--make");
+    const channel = isMake ? "制作" : ((ev.querySelector(".ev-when")?.textContent || "").split("·")[1] || "未指定渠道").trim();
+    const when = ev.querySelector(".ev-when");
+    if (when) when.textContent = `${time} · ${channel}`;
+    if (host && host !== target) {
+      clearEmpty(target);
+      target.appendChild(ev);
+      bumpWeek(host);
+      bumpWeek(target);
+    }
+    log({ actor: "publish", label: "改期", diff: `${ev.querySelector(".n")?.textContent || "排期"} · ${oldDate || "周视图"} → ${date} ${time}` });
+    closeEvDrawer();
+    toast(`已改到 ${fmtDay(date)} ${time}`);
+  }
+  $("[data-ed-resched-open]").addEventListener("click", openResched);
+  $("[data-ed-resched-cancel]").addEventListener("click", cancelResched);
+  $("[data-ed-save]").addEventListener("click", saveResched);
+  $("[data-ed-delete]").addEventListener("click", () => {
+    if (!drawerFor) return;
+    const ev = drawerFor;
+    if (ev.classList.contains("ev--published")) { toast("已发布记录不可删除", "warn"); return; }
+    const del = ev.querySelector(".ev-del");
+    if (!del) { toast("这条排期没有删除入口", "warn"); return; }
+    closeEvDrawer();
+    del.click();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    const ev = e.target.closest && e.target.closest(".ev");
+    if (!ev || e.target.closest(".ev-del")) return;
+    if (drawerFor) return;
+    const modal = $("[data-modal]");
+    if (modal && !modal.hidden) return;
+    e.preventDefault();
+    openEvDrawer(ev);
+  });
+  evScrim.addEventListener("click", closeEvDrawer);
+  $$("[data-ed-close]").forEach((b) => b.addEventListener("click", closeEvDrawer));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && drawerFor) closeEvDrawer();
+  });
+  document.addEventListener("dragend", () => { lastDragEnd = Date.now(); });
+  document.addEventListener("click", (e) => {
+    if (Date.now() - lastDragEnd < 320) return;
+    const ev = e.target.closest && e.target.closest(".ev");
+    if (!ev || e.target.closest(".ev-del")) return;
+    openEvDrawer(ev);
+  });
+
+  $$(".pi-art[data-art-cover]").forEach((el) => { el.innerHTML = cover(el.dataset.artCover || "paper"); });
+
+  let pendSrc = "idea";
+  let pendDrag = null;
+  let pendingContent = null;
+  let pendSort = null;
+
+  function pendItems() { return $$(".pend-item"); }
+  function updatePend() {
+    const all = pendItems();
+    const nIdea = all.filter((x) => x.dataset.psrc === "idea").length;
+    const nContent = all.filter((x) => x.dataset.psrc === "content").length;
+    $$("[data-pend-n-idea]").forEach((x) => { x.textContent = nIdea; });
+    $$("[data-pend-n-content]").forEach((x) => { x.textContent = nContent; });
+    $$("[data-pend-total]").forEach((x) => { x.textContent = `${all.length} 条`; });
+    all.forEach((x) => { x.hidden = x.dataset.psrc !== pendSrc; });
+    $("[data-pend-empty]").hidden = all.some((x) => x.dataset.psrc === pendSrc);
+  }
+  function setPendTab(src) {
+    pendSrc = src;
+    $$(".pend-tab[data-psrc]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.psrc === src)));
+    updatePend();
+  }
+  function minutesOf(text) {
+    const m = String(text || "").match(/([\d.]+)\s*(小时|分钟)/);
+    if (!m) return 999;
+    const n = Number(m[1]);
+    return m[2] === "小时" ? n * 60 : n;
+  }
+  function applyPendSort() {
+    const list = $("[data-pend-list]");
+    if (!list) return;
+    if (pendSort) {
+      const dir = pendSort === "asc" ? 1 : -1;
+      const items = [...list.querySelectorAll(".pend-item")];
+      items.sort((a, b) => (minutesOf(a.dataset.duration) - minutesOf(b.dataset.duration)) * dir || String(a.dataset.title).localeCompare(String(b.dataset.title), "zh"));
+      items.forEach((x) => list.appendChild(x));
+    }
+    updatePend();
+  }
+  function syncPendSort() {
+    const btn = $("[data-pend-sort]");
+    if (!btn) return;
+    btn.setAttribute("aria-pressed", String(!!pendSort));
+    const label = btn.querySelector("[data-pend-sort-label]");
+    if (label) label.textContent = pendSort === "asc" ? "时长 ↑" : pendSort === "desc" ? "时长 ↓" : "按时长";
+  }
+  function flashPending(node) {
+    if (!node) return;
+    node.classList.remove("is-returned");
+    void node.offsetWidth;
+    node.classList.add("is-returned");
+    setTimeout(() => node.classList.remove("is-returned"), 1750);
+  }
+  function pendData(el) {
+    const meta = (el.querySelector(".pi-meta")?.firstChild?.textContent || "").split("·");
+    return {
+      el,
+      title: el.dataset.title,
+      kind: el.dataset.kind,
+      sub: meta.length > 1 ? meta.pop().trim() : "",
+      src: el.dataset.psrc,
+      channel: el.dataset.channel || "",
+      art: el.dataset.art || "paper",
+      source: el.dataset.source || (el.dataset.psrc === "content" ? "内容库" : "灵感墙"),
+      duration: el.dataset.duration || (el.dataset.psrc === "content" ? "30 分钟" : "2 小时")
+    };
+  }
+  function fmtDay(d) {
+    const p = d.split("-");
+    return `${Number(p[1])} 月 ${Number(p[2])} 日`;
+  }
+  const CH_NAMES = {
+    xhs: "小红书", douyin: "抖音", bili: "B站", sph: "视频号", weibo: "微博",
+    wx: "公众号", zhihu: "知乎", juejin: "掘金", x: "推特 X", toutiao: "今日头条"
+  };
+  const CH_KEYS = Object.fromEntries(Object.entries(CH_NAMES).map(([k, v]) => [v, k]));
+  CH_KEYS.X = "x";
+  function channelParts(ch) {
+    const [k, n] = String(ch || "").split("|");
+    return { k: k || "", n: n || CH_NAMES[k] || "" };
+  }
+  function inferChannel(ev) {
+    const txt = ev.querySelector(".ev-when")?.textContent || ev.querySelector(".t")?.textContent || "";
+    let name = txt.split("·").pop().trim();
+    if (name === "X") name = "推特 X";
+    const compact = name.replace(/\s+/g, "");
+    const k = CH_KEYS[name] || CH_KEYS[compact] || "xhs";
+    return `${k}|${CH_NAMES[k] || name || "小红书"}`;
+  }
+  function inferKind(ch) {
+    const { n } = channelParts(ch);
+    return ["抖音", "B站", "视频号"].includes(n) ? "视频" : "文章";
+  }
+  function artFor(title) {
+    let h = 0;
+    for (const c of String(title)) h = (h * 31 + c.charCodeAt(0)) | 0;
+    return ARTS[Math.abs(h) % ARTS.length];
+  }
+  function sourceMarkup(name) {
+    const href = SOURCE_HREF[name];
+    if (!href) return `<span class="pi-src">${esc(name)}</span>`;
+    return `<a class="pi-src" href="${href}" draggable="false" title="打开${esc(name)}">${esc(name)}</a>`;
+  }
+  function enhanceSourceLinks(root) {
+    $$(".pi-src", root || document).forEach((el) => {
+      if (el.tagName === "A") return;
+      const name = el.textContent.trim();
+      const href = SOURCE_HREF[name];
+      if (!href) return;
+      const a = document.createElement("a");
+      a.className = "pi-src";
+      a.href = href;
+      a.draggable = false;
+      a.title = `打开${name}`;
+      a.textContent = name;
+      el.replaceWith(a);
+    });
+  }
+  enhanceSourceLinks();
+  function pendingNode(d) {
+    const el = document.createElement("article");
+    el.className = "pend-item";
+    el.draggable = true;
+    el.dataset.psrc = d.src;
+    el.dataset.title = d.title;
+    el.dataset.kind = d.kind;
+    el.dataset.art = d.art;
+    el.dataset.source = d.source;
+    el.dataset.duration = d.duration;
+    if (d.channel) el.dataset.channel = d.channel;
+    const ch = channelParts(d.channel);
+    const meta = d.src === "idea" ? `灵感 · ${d.sub || "文字"}` : `${d.kind || "内容"} · ${ch.n || "渠道未定"}`;
+    el.innerHTML = `
+      <span class="pi-art">${cover(d.art)}</span>
+      <div class="pi-main">
+        <div class="pi-title">${esc(d.title)}</div>
+        <div class="pi-meta">${esc(meta)}${d.src === "idea" ? `<button class="pi-quick" type="button" draggable="false" data-draft="${esc(d.title)}" title="先成稿，再回来排期">先成稿 →</button>` : ""}</div>
+        <div class="pi-foot">${sourceMarkup(d.source)}<span class="pi-dur">预计 ${esc(d.duration)}</span></div>
+      </div>
+      <span class="pi-grip" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><circle cx="6" cy="4" r="1.1"/><circle cx="10" cy="4" r="1.1"/><circle cx="6" cy="8" r="1.1"/><circle cx="10" cy="8" r="1.1"/><circle cx="6" cy="12" r="1.1"/><circle cx="10" cy="12" r="1.1"/></svg></span>`;
+    return el;
+  }
+  function restorePending(ev) {
+    const src = ev.dataset.psrc || (ev.classList.contains("ev--make") ? "idea" : "content");
+    const title = (ev.dataset.title || ev.querySelector(".n")?.textContent || "").trim();
+    if (!title) return "none";
+    const channel = ev.dataset.channel || (src === "content" ? inferChannel(ev) : "");
+    const kind = ev.dataset.kind || (src === "idea" ? "灵感" : inferKind(channel));
+    const item = {
+      src,
+      title,
+      kind,
+      channel: src === "content" ? channel : "",
+      art: ev.dataset.art || artFor(title),
+      sub: ev.dataset.sub || "文字",
+      source: ev.dataset.source || (src === "content" ? "内容库" : "灵感墙"),
+      duration: ev.dataset.duration || (src === "content" ? "30 分钟" : "2 小时")
+    };
+    const list = $("[data-pend-list]");
+    const exists = [...list.querySelectorAll(".pend-item")].find((x) => x.dataset.title === title);
+    if (exists) {
+      setPendTab(src);
+      applyPendSort();
+      flashPending(exists);
+      return "duplicate";
+    }
+    const node = pendingNode(item);
+    list.prepend(node);
+    setPendTab(src);
+    applyPendSort();
+    flashPending(node);
+    return "added";
+  }
+  function addMakeEvent(day, p) {
+    const ev = document.createElement("div");
+    ev.className = "ev ev--make";
+    ev.draggable = true;
+    ev.dataset.ev = "m" + Date.now();
+    ev.dataset.psrc = "idea";
+    ev.dataset.title = p.title;
+    ev.dataset.kind = p.kind || "灵感";
+    ev.dataset.sub = p.sub || "文字";
+    ev.dataset.art = p.art || "paper";
+    ev.dataset.source = p.source || "灵感墙";
+    ev.dataset.duration = p.duration || "2 小时";
+    ev.style.setProperty("--pc", "var(--accent)");
+    ev.innerHTML = `<span class="dot"></span><span class="ev-thumb">${cover(p.art)}</span><div><div class="t">制作 · 灵感</div><div class="n">${esc(p.title)}</div></div>`;
+    ensureDel(ev);
+    paintEv(ev);
+    clearEmpty(day);
+    day.appendChild(ev);
+    bumpWeek(day);
+    log({ actor: "ui", label: "排入制作", diff: `${p.title} · ${fmtDay(day.dataset.day)}` });
+    toast(`已排入 ${fmtDay(day.dataset.day)} · 内容制作`);
+  }
+  function openContentSchedule(day, p) {
+    pendingContent = p;
+    p.target = day;
+    const sel = $("[data-m-content]");
+    if (![...sel.options].some((o) => o.value === p.title)) sel.add(new Option(p.title, p.title));
+    sel.value = p.title;
+    $("[data-m-date]").value = day.dataset.day;
+    $("[data-m-time]").value = "20:00";
+    $("[data-m-channel]").value = p.channel || "xhs|小红书";
+    openModal(true);
+  }
+
+  $$(".pend-tab[data-psrc]").forEach((b) => b.addEventListener("click", () => setPendTab(b.dataset.psrc)));
+  $("[data-pend-sort]").addEventListener("click", () => {
+    pendSort = pendSort === "asc" ? "desc" : "asc";
+    applyPendSort();
+    syncPendSort();
+    toast(pendSort === "asc" ? "待排期：预计时长从短到长" : "待排期：预计时长从长到短");
+  });
+  updatePend();
+  syncPendSort();
+
+  $$("[data-view]").forEach((b) => b.addEventListener("click", () => {
+    $$("[data-view]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    const week = b.dataset.view === "week";
+    $("[data-month]").hidden = week;
+    $("[data-week]").hidden = !week;
+    $(".dow").hidden = week;
+    toast(week ? "周视图：本周 3 已发 · 2 待发" : "月视图：11 月共 12 条排期");
+  }));
+
+  $$("[data-nav-month]").forEach((b) => b.addEventListener("click", () => {
+    toast("示例只渲染 2026 年 11 月");
+  }));
+
+  $("[data-today]").addEventListener("click", () => {
+    toast("已定位到今天 · 11 月 17 日");
+    log({ actor: "ui", label: "定位今天", diff: "2026-11-17" });
+  });
+
+  let dragging = null;
+
+  document.addEventListener("dragstart", (e) => {
+    const pend = e.target.closest(".pend-item");
+    if (pend) {
+      dragging = null;
+      pendDrag = pendData(pend);
+      pend.classList.add("is-dragging");
+      e.dataTransfer.effectAllowed = "copy";
+      try { e.dataTransfer.setData("text/plain", "pend:" + pend.dataset.title); } catch (err) {}
+      return;
+    }
+    const ev = e.target.closest(".ev[draggable='true']");
+    if (!ev) return;
+    if (ev.classList.contains("ev--published")) { e.preventDefault(); toast("已发内容不能改期", "warn"); return; }
+    dragging = ev;
+    e.dataTransfer.effectAllowed = "move";
+    try { e.dataTransfer.setData("text/plain", ev.dataset.ev); } catch (err) {}
+  });
+
+  document.addEventListener("dragend", () => {
+    $$(".pend-item.is-dragging").forEach((x) => x.classList.remove("is-dragging"));
+    pendDrag = null;
+  });
+
+  $$(".day[data-day], .wk[data-day]").forEach((day) => {
+    day.addEventListener("dragover", (e) => { e.preventDefault(); day.classList.add("is-over"); });
+    day.addEventListener("dragleave", () => day.classList.remove("is-over"));
+    day.addEventListener("drop", (e) => {
+      e.preventDefault();
+      day.classList.remove("is-over");
+      if (pendDrag) {
+        const p = pendDrag;
+        pendDrag = null;
+        if (p.src === "content") {
+          openContentSchedule(day, p);
+        } else {
+          addMakeEvent(day, p);
+          p.el.remove();
+          updatePend();
+        }
+        return;
+      }
+      if (!dragging) return;
+      const from = dragging.closest(".day")?.dataset.day || "周视图";
+      day.appendChild(dragging);
+      dragging.classList.add("is-moved");
+      const title = dragging.querySelector(".n").textContent;
+      log({ actor: "publish", label: "改期", diff: `${title} · ${from} → ${day.dataset.day}` });
+      toast(`已改到 ${day.dataset.day.slice(5).replace("-", " 月 ")} 日 · 时间不变`);
+      dragging = null;
+    });
+  });
+
+  const scrim = $("[data-modal-scrim]");
+  const modal = $("[data-modal]");
+  function openModal(keepPending) {
+    if (!keepPending) pendingContent = null;
+    scrim.hidden = false;
+    modal.hidden = false;
+  }
+  function closeModal() {
+    scrim.hidden = true;
+    modal.hidden = true;
+    pendingContent = null;
+  }
+
+  $("[data-new]").addEventListener("click", () => openModal());
+  $("[data-m-cancel]").addEventListener("click", closeModal);
+  scrim.addEventListener("click", closeModal);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) closeModal(); });
+
+  document.addEventListener("click", (e) => {
+    const draft = e.target.closest("[data-draft]");
+    if (draft) {
+      e.preventDefault();
+      e.stopPropagation();
+      const title = draft.dataset.draft || "";
+      log({ actor: "ui", label: "先成稿", diff: `${title} · 去写稿台` });
+      toast("已带入写稿台，成稿后回来排期");
+      window.location.href = `studio.html?from=idea&title=${encodeURIComponent(title)}&back=schedule.html`;
+      return;
+    }
+    const del = e.target.closest(".ev-del");
+    if (!del) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const ev = del.closest(".ev");
+    if (!ev) return;
+    if (ev.classList.contains("ev--published")) {
+      toast("已发布记录不可删除，避免改写历史", "warn");
+      return;
+    }
+    const host = ev.closest("[data-day]");
+    const title = ev.querySelector(".n")?.textContent || "";
+    const date = host?.dataset.day || "";
+    const isMake = ev.classList.contains("ev--make");
+    window.IW.confirm({
+      title: isMake ? "删除这条制作安排？" : "删除这条排期？",
+      body: `${title}${date ? " · " + fmtDay(date) : ""}`,
+      confirm: "删除",
+      danger: true,
+      note: "只删除排期，不删除内容本身。"
+    }).then((ok) => {
+      if (!ok) return;
+      const restored = restorePending(ev);
+      ev.remove();
+      bumpWeek(host);
+      const back = restored === "added" ? " · 已退回待排期" : restored === "duplicate" ? " · 待排期已有这一条" : "";
+      log({ actor: "ui", label: isMake ? "删除制作" : "删除排期", diff: `${title} · ${date}${back}` });
+      toast(restored === "added" ? "已删除，已退回待排期" : restored === "duplicate" ? "已删除；待排期已有这一条" : "已删除");
+    });
+  });
+
+  $("[data-m-save]").addEventListener("click", () => {
+    const date = $("[data-m-date]").value;
+    const time = $("[data-m-time]").value;
+    const [chKey, chName] = $("[data-m-channel]").value.split("|");
+    const title = $("[data-m-content]").value;
+    const day = $(`.day[data-day="${date}"]`);
+    if (!day) { toast("示例日历只覆盖 11 月 2 日至 29 日", "warn"); return; }
+    const pending = pendingContent;
+    const ev = document.createElement("div");
+    ev.className = "ev";
+    ev.draggable = true;
+    ev.dataset.ev = "n" + Date.now();
+    ev.dataset.psrc = "content";
+    ev.dataset.title = title;
+    ev.dataset.kind = pending ? (pending.kind || "内容") : "内容";
+    ev.dataset.channel = `${chKey}|${chName}`;
+    ev.dataset.art = pending ? (pending.art || "paper") : "mesh";
+    ev.dataset.source = pending ? (pending.source || "内容库") : "手动新建";
+    ev.dataset.duration = pending ? (pending.duration || "30 分钟") : "30 分钟";
+    ev.style.setProperty("--pc", `var(--p-${chKey})`);
+    ev.innerHTML = `<span class="dot"></span><span class="ev-thumb">${cover(pending ? pending.art : "mesh")}</span><div><div class="t">${esc(time)} · ${esc(chName)}</div><div class="n">${esc(title)}</div></div>`;
+    const target = pending && pending.target ? pending.target : day;
+    ensureDel(ev);
+    paintEv(ev);
+    clearEmpty(target);
+    target.appendChild(ev);
+    bumpWeek(target);
+    if (pending) { pending.el.remove(); updatePend(); }
+    closeModal();
+    log({ actor: "publish", label: pending ? "排期发布" : "新建排期", diff: `${title} · ${date} ${time} · ${chName}` });
+    toast(pending ? `已排期 ${fmtDay(date)} ${time} · ${chName}` : "已占位，记得在发布前过审核闸");
+  });
+})();
+</script>
+</body>
+</html>

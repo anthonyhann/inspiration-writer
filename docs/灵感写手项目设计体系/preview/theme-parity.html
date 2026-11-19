@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>明暗对照 · 灵感写手设计体系</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="preview.css">
+<style>
+  /* 内嵌评审基线：外部样式尚未加载时，正文、链接与代码仍然可读 */
+  :root { color-scheme: light; }
+  body { margin: 0; background: #ffffff; color: #1d1d1f; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif; }
+  img, svg { max-width: 100%; }
+  a { color: #0066cc; }
+  code, pre, kbd { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+</head>
+<body class="pv">
+<header class="pv-top">
+  <div class="pv-wrap pv-top-in">
+    <a class="pv-brand" href="index.html"><img src="../assets/brand/mark.svg" alt="">灵感写手 · 设计体系</a>
+    <div class="pv-crumb"><span class="pv-crumb-long">评审卡</span><span class="sep"></span><b>11 / 11</b><span>明暗</span></div>
+  </div>
+</header>
+
+<main class="pv-wrap pv-main">
+  <div class="pv-head">
+    <p class="pv-kicker">Theme Parity · 深色不是调暗</p>
+    <h1>每一组颜色，<br>都有另一半。</h1>
+    <p class="pv-lead">深色模式下页面底变 <code>#1d1d1f</code>、卡片变纯黑、正文翻成 <code>#f5f5f7</code>、蓝色提亮到 <code>#2997ff</code>。边框、淡彩井、阴影、封面都要重新成对——不是加一层 <code>filter: invert</code>。</p>
+  </div>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>同一界面，两套值</h2><span class="pv-count">SIDE BY SIDE</span></div>
+    <div class="pv-theme-pair">
+      <div class="pv-theme-panel" data-theme="light">
+        <div class="pv-theme-label">Light · 纸白</div>
+        <div class="iw-card" style="margin-bottom:10px">
+          <header class="iw-card-hd">
+            <h3>本周节奏</h3>
+            <div class="right"><span class="iw-badge iw-badge--ok">正常</span></div>
+          </header>
+          <div class="iw-card-bd">
+            <div class="iw-meta">本周已发</div>
+            <div style="font-size:30px;font-weight:600;letter-spacing:-0.03em;line-height:1;margin:3px 0 9px">6 <span style="font-size:12px;font-weight:400;color:var(--iw-ink-3)">/ 9 条</span></div>
+            <div style="height:6px;border-radius:3px;background:var(--iw-panel-2);overflow:hidden">
+              <div style="width:66%;height:100%;background:var(--iw-ink)"></div>
+            </div>
+            <div class="iw-row" style="margin-top:12px;gap:6px;flex-wrap:wrap">
+              <span class="iw-platform iw-platform--xhs">小红书</span>
+              <span class="iw-platform iw-platform--bili">B站</span>
+              <span class="iw-platform iw-platform--wechat">公众号</span>
+            </div>
+          </div>
+        </div>
+        <div class="iw-row" style="gap:8px;margin-bottom:10px">
+          <button class="iw-btn iw-btn-primary iw-btn-sm">确认交付</button>
+          <button class="iw-btn iw-btn-secondary iw-btn-sm">预览</button>
+          <span class="iw-badge iw-badge--warn">待审核</span>
+          <span class="iw-badge iw-badge--risk">失败</span>
+        </div>
+        <label class="iw-field">
+          <span class="iw-field-label">聚焦输入</span>
+          <input class="iw-input" value="写下去，别急着完美" style="border-color:var(--iw-accent);box-shadow:var(--iw-focus-ring)">
+        </label>
+        <div class="iw-timeline" style="margin-top:12px">
+          <div class="iw-tl-row" data-actor="chat"><span class="iw-tl-dot"></span><div class="iw-tl-body"><b>写手</b> 把开头改成结论<div class="iw-tl-meta">10:03 · CHAT</div></div></div>
+          <div class="iw-tl-row" data-actor="publish"><span class="iw-tl-dot"></span><div class="iw-tl-body"><b>发布器</b> 等待人工确认<div class="iw-tl-meta">10:04 · PUBLISH</div></div></div>
+        </div>
+      </div>
+
+      <div class="pv-theme-panel" data-theme="dark">
+        <div class="pv-theme-label">Dark · 夜间书桌</div>
+        <div class="iw-card" style="margin-bottom:10px">
+          <header class="iw-card-hd">
+            <h3>本周节奏</h3>
+            <div class="right"><span class="iw-badge iw-badge--ok">正常</span></div>
+          </header>
+          <div class="iw-card-bd">
+            <div class="iw-meta">本周已发</div>
+            <div style="font-size:30px;font-weight:600;letter-spacing:-0.03em;line-height:1;margin:3px 0 9px">6 <span style="font-size:12px;font-weight:400;color:var(--iw-ink-3)">/ 9 条</span></div>
+            <div style="height:6px;border-radius:3px;background:var(--iw-panel-2);overflow:hidden">
+              <div style="width:66%;height:100%;background:var(--iw-ink)"></div>
+            </div>
+            <div class="iw-row" style="margin-top:12px;gap:6px;flex-wrap:wrap">
+              <span class="iw-platform iw-platform--xhs">小红书</span>
+              <span class="iw-platform iw-platform--bili">B站</span>
+              <span class="iw-platform iw-platform--wechat">公众号</span>
+            </div>
+          </div>
+        </div>
+        <div class="iw-row" style="gap:8px;margin-bottom:10px">
+          <button class="iw-btn iw-btn-primary iw-btn-sm">确认交付</button>
+          <button class="iw-btn iw-btn-secondary iw-btn-sm">预览</button>
+          <span class="iw-badge iw-badge--warn">待审核</span>
+          <span class="iw-badge iw-badge--risk">失败</span>
+        </div>
+        <label class="iw-field">
+          <span class="iw-field-label">聚焦输入</span>
+          <input class="iw-input" value="写下去，别急着完美" style="border-color:var(--iw-accent);box-shadow:var(--iw-focus-ring)">
+        </label>
+        <div class="iw-timeline" style="margin-top:12px">
+          <div class="iw-tl-row" data-actor="chat"><span class="iw-tl-dot"></span><div class="iw-tl-body"><b>写手</b> 把开头改成结论<div class="iw-tl-meta">10:03 · CHAT</div></div></div>
+          <div class="iw-tl-row" data-actor="publish"><span class="iw-tl-dot"></span><div class="iw-tl-body"><b>发布器</b> 等待人工确认<div class="iw-tl-meta">10:04 · PUBLISH</div></div></div>
+        </div>
+      </div>
+    </div>
+    <p class="pv-note"><b>墨黑主按钮在深色下翻转</b>：<code>--iw-ink</code> 在 light 是 <code>#1d1d1f</code>、在 dark 是 <code>#f5f5f7</code>，所以主按钮自动变成纸白填充 + 墨字。这不是两套组件，而是同一套令牌。</p>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>成对清单</h2><span class="pv-count">CHECKLIST</span></div>
+    <div class="pv-grid pv-grid--2">
+      <div class="pv-block">
+        <div class="pv-demo-label">必须重新检查</div>
+        <ul style="margin:0;padding-left:17px;color:var(--iw-ink-2);font-size:11.5px;line-height:2">
+          <li>卡片边（<code>border-soft</code>）在纯黑上是否还看得见</li>
+          <li>淡彩井是否用 <code>color-mix(…, panel)</code> 而非透明度</li>
+          <li>蓝色是否提亮到 <code>#2997ff</code>，焦点环是否仍可见</li>
+          <li>封面 SVG 的深色块是否与页面底粘在一起</li>
+          <li>表格斑马 / 风险行在深色下是否过艳</li>
+          <li>阴影是否改为更深的黑，而非更亮</li>
+        </ul>
+      </div>
+      <div class="pv-block">
+        <div class="pv-demo-label">深色禁用</div>
+        <ul style="margin:0;padding-left:17px;color:var(--iw-ink-2);font-size:11.5px;line-height:2">
+          <li>只用 <code>filter: invert()</code> 或 <code>brightness()</code> 翻页</li>
+          <li>把白色卡片直接改成 <code>#000</code> 却不换边框</li>
+          <li>把蓝色原样保留（对比不足）</li>
+          <li>给深色加紫色 glow / 霓虹描边</li>
+          <li>在深色下使用浅色阴影</li>
+          <li>深色下把 <code>--iw-meta</code> 降到 8px</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>切换方式</h2></div>
+    <div class="pv-block">
+      <div class="pv-demo" style="justify-content:space-between">
+        <div>
+          <div style="font-size:12.5px;font-weight:500">主题</div>
+          <div class="iw-meta">跟随系统，或手动固定；写入 localStorage。</div>
+        </div>
+        <div class="iw-seg" role="group" aria-label="主题">
+          <button aria-pressed="false">浅色</button>
+          <button aria-pressed="false">深色</button>
+          <button aria-pressed="true">跟随系统</button>
+        </div>
+      </div>
+      <div class="pv-note" style="margin-top:12px"><b>实现</b>：<code>&lt;html data-theme="dark"&gt;</code> 即可整体切换；组件内不要写死颜色。本页左右两栏就是两个嵌套的 <code>[data-theme]</code> 容器。</div>
+    </div>
+  </section>
+
+  <footer class="pv-foot">
+    <a href="surfaces-applied.html">← 应用面</a>
+    <a class="next back-index" href="index.html">返回索引 →</a>
+  </footer>
+</main>
+</body>
+</html>

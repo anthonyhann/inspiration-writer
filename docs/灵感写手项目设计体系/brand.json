@@ -1,0 +1,236 @@
+{
+  "schema": "design-system.brand/v1",
+  "schemaVersion": 1,
+  "designSystemId": "user:ui-design-system-2",
+  "name": "灵感写手 · 编辑部工作台",
+  "slug": "inspiration-writer",
+  "product": "灵感写手 Inspiration Writer",
+  "sourceProject": {
+    "id": "607ac4f4-6251-4211-b4a3-15aa1e5e6358",
+    "name": "自媒体工作台 UI 原型",
+    "sourceDesignSystem": "apple",
+    "linkedSource": "/Users/hanqiang/www/github/inspiration-writer"
+  },
+  "logos": {
+    "mark": "assets/brand/mark.svg",
+    "appIcon": "assets/brand/app-icon.svg",
+    "wordmark": "assets/brand/wordmark.svg"
+  },
+  "iconSystem": {
+    "sprite": "build/icons.svg",
+    "manifest": "build/icons.json",
+    "grid": 16,
+    "strokeWidth": 1.35,
+    "cap": "round",
+    "join": "round",
+    "count": 42
+  },
+  "tokenSource": {
+    "canonical": "colors_and_type.css",
+    "aliases": "variables.css",
+    "theme": "theme.json",
+    "components": "components.css"
+  },
+  "palette": {
+    "core": {
+      "background": "#ffffff",
+      "surface": "#f5f5f7",
+      "surfaceWarm": "#fbfbfd",
+      "panel": "#ffffff",
+      "well": "#f5f5f7",
+      "foreground": "#1d1d1f",
+      "foregroundSecondary": "#424245",
+      "muted": "#6e6e73",
+      "meta": "#6f6f76",
+      "border": "#d2d2d7",
+      "borderSoft": "#e8e8ed",
+      "borderControl": "#86868b",
+      "accent": "#0071e3",
+      "accentHover": "#0077ed",
+      "accentActive": "#0066cc",
+      "accentOn": "#ffffff",
+      "link": "#0066cc"
+    },
+    "dark": {
+      "background": "#1d1d1f",
+      "surface": "#000000",
+      "surfaceWarm": "#26262a",
+      "panel": "#1d1d1f",
+      "well": "#26262a",
+      "foreground": "#f5f5f7",
+      "foregroundSecondary": "#d2d2d7",
+      "muted": "#a1a1a6",
+      "meta": "#8e8e93",
+      "border": "#3a3a3c",
+      "borderSoft": "#2c2c2e",
+      "borderControl": "#6e6e73",
+      "accent": "#2997ff",
+      "accentHover": "#47a8ff",
+      "accentActive": "#47a8ff",
+      "accentOn": "#000000",
+      "link": "#2997ff"
+    },
+    "status": {
+      "success": "#16a34a",
+      "warning": "#eab308",
+      "danger": "#dc2626",
+      "okInkLight": "oklch(0.47 0.12 152)",
+      "warnInkLight": "oklch(0.5 0.11 72)",
+      "riskInkLight": "oklch(0.5 0.17 27)",
+      "okInkDark": "oklch(0.78 0.12 152)",
+      "warnInkDark": "oklch(0.84 0.1 80)",
+      "riskInkDark": "oklch(0.78 0.14 27)"
+    },
+    "channels": {
+      "xiaohongshu": "oklch(0.6 0.17 22)",
+      "douyin": "oklch(0.34 0.02 280)",
+      "bilibili": "oklch(0.66 0.14 240)",
+      "wechat": "oklch(0.6 0.12 158)",
+      "weibo": "oklch(0.64 0.16 42)",
+      "zhihu": "oklch(0.55 0.13 250)",
+      "juejin": "oklch(0.55 0.12 268)",
+      "x": "oklch(0.36 0.02 280)",
+      "toutiao": "oklch(0.58 0.17 26)",
+      "shipinhao": "oklch(0.62 0.13 175)"
+    },
+    "actors": {
+      "ui": "oklch(0.53 0.16 255)",
+      "chat": "oklch(0.5 0.12 305)",
+      "mcp": "oklch(0.5 0.1 155)",
+      "publish": "oklch(0.6 0.13 65)",
+      "system": "var(--iw-role-text-meta)"
+    }
+  },
+  "roles": {
+    "surfacePage": "--iw-role-surface-page",
+    "surfacePanel": "--iw-role-surface-panel",
+    "surfaceWell": "--iw-role-surface-well",
+    "surfaceQuiet": "--iw-role-surface-quiet",
+    "textPrimary": "--iw-role-text-primary",
+    "textSecondary": "--iw-role-text-secondary",
+    "textTertiary": "--iw-role-text-tertiary",
+    "textMeta": "--iw-role-text-meta",
+    "action": "--iw-role-action",
+    "actionInk": "--iw-role-action-ink",
+    "signal": "--iw-role-signal",
+    "link": "--iw-role-link",
+    "controlBorder": "--iw-role-control-border",
+    "focus": "--iw-role-focus",
+    "selection": "--iw-role-selection",
+    "overlay": "--iw-role-overlay",
+    "disabledOpacity": "--iw-role-disabled-opacity",
+    "stateOk": "--iw-role-state-ok",
+    "stateWarn": "--iw-role-state-warn",
+    "stateRisk": "--iw-role-state-risk",
+    "stateInfo": "--iw-role-state-info",
+    "stateOkSurface": "--iw-role-state-ok-surface",
+    "stateWarnSurface": "--iw-role-state-warn-surface",
+    "stateRiskSurface": "--iw-role-state-risk-surface",
+    "stateInfoSurface": "--iw-role-state-info-surface"
+  },
+  "typography": {
+    "display": [
+      "SF Pro Display",
+      "SF Pro Icons",
+      "Helvetica Neue",
+      "Helvetica",
+      "PingFang SC",
+      "HarmonyOS Sans SC",
+      "MiSans",
+      "Noto Sans SC",
+      "Microsoft YaHei",
+      "-apple-system",
+      "system-ui",
+      "sans-serif"
+    ],
+    "body": [
+      "SF Pro Text",
+      "SF Pro Icons",
+      "Helvetica Neue",
+      "Helvetica",
+      "PingFang SC",
+      "HarmonyOS Sans SC",
+      "MiSans",
+      "Noto Sans SC",
+      "Microsoft YaHei",
+      "-apple-system",
+      "system-ui",
+      "sans-serif"
+    ],
+    "mono": [
+      "SF Mono",
+      "ui-monospace",
+      "JetBrains Mono",
+      "Menlo",
+      "Monaco",
+      "Consolas",
+      "monospace"
+    ],
+    "serif": [
+      "Songti SC",
+      "Noto Serif SC",
+      "Source Han Serif SC",
+      "Georgia",
+      "serif"
+    ],
+    "weights": {
+      "read": 400,
+      "emphasize": 500,
+      "announce": 600,
+      "display": 700,
+      "numeral": 800
+    },
+    "rules": {
+      "cjkDisplayLeading": "1.3",
+      "cjkBodyLeading": "1.7",
+      "latinDisplayTracking": "-0.03em",
+      "cjkTracking": "0",
+      "monoLabelTracking": "0.06em",
+      "readingMax": "65ch"
+    }
+  },
+  "voice": {
+    "adjectives": ["安静", "编辑式", "克制", "数据先行", "诚实"],
+    "tone": "短、准、口语化，不喊口号；先给数字，再给动作；不确定就明说。",
+    "lexicon": {
+      "idea": "灵感",
+      "draft": "成稿",
+      "master": "母稿",
+      "channelVersion": "渠道版",
+      "unknown": "未归一",
+      "collaborate": "一起修改",
+      "deliver": "确认交付",
+      "slowly": "慢慢来"
+    },
+    "prefer": ["灵感", "成稿", "母稿", "渠道版", "未归一", "一起修改", "确认交付", "慢慢来"],
+    "avoid": ["一键生成", "全自动", "10× 更快", "99.9% 可用", "用 — 占位金额", "用 0 表示读不到", "欢迎回来", "开启高效创作"],
+    "examples": {
+      "hero": "还有 6 个灵感等你成稿，5 条内容排在本周，慢慢来。",
+      "lead": "先记下来，剩下的交给工作台。今天有 2 条停在「一起修改」，周五 20:00 还空着。",
+      "empty": "没有符合条件的灵感。按 ⌘N 记一条，或换个类型。",
+      "degraded": "引擎降级 · deepseek → doubao；读数 unavailable，24h 后回采。",
+      "risk": "发布失败，已转人工。先核对授权，再重试。"
+    }
+  },
+  "componentGuidance": {
+    "buttonPrimary": "墨黑填充，每个视口最多 1 个；蓝色只做链接、焦点、选中、进度。",
+    "status": "基色只做圆点或图表；文字使用成对 ink；始终配文字，不靠颜色单独表达。",
+    "forms": "控件边界 ≥3:1；错误用 aria-invalid + 字段级错误文本；提示与错误不共用一行。",
+    "cards": "默认发丝线 + 3% 阴影；只有抽屉、模态、菜单、Toast 用 pop。",
+    "charts": "单系列墨黑；柱宽 ≤34px；日期 ≥9.5px；零值保留 3px 柱脚；缺失写「未归一」。",
+    "motion": "150/220/300ms，单一 cubic-bezier(.28,0,.22,1)；只动 transform / opacity。",
+    "themes": "逐组件检查明暗两态；深色不是调暗，蓝色和边框要重新取值。"
+  },
+  "compatibility": {
+    "variables": "variables.css",
+    "theme": "theme.json",
+    "componentKit": "kit.html",
+    "componentKitDark": "kit.dark.html",
+    "componentGuide": "COMPONENTS.md",
+    "implementation": "IMPLEMENTATION.md",
+    "integrations": "INTEGRATIONS.md",
+    "brandAssetNotes": "assets/brand/README.md",
+    "canonicalTokens": "colors_and_type.css",
+    "canonicalComponents": "components.css"
+  }
+}

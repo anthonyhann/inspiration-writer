@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>表单与输入台 · 灵感写手设计体系</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="preview.css">
+<style>
+  /* 内嵌评审基线：外部样式尚未加载时，正文、链接与代码仍然可读 */
+  :root { color-scheme: light; }
+  body { margin: 0; background: #ffffff; color: #1d1d1f; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif; }
+  img, svg { max-width: 100%; }
+  a { color: #0066cc; }
+  code, pre, kbd { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+</head>
+<body class="pv">
+<header class="pv-top">
+  <div class="pv-wrap pv-top-in">
+    <a class="pv-brand" href="index.html"><img src="../assets/brand/mark.svg" alt="">灵感写手 · 设计体系</a>
+    <div class="pv-crumb"><span class="pv-crumb-long">评审卡</span><span class="sep"></span><b>07 / 11</b><span>表单</span></div>
+  </div>
+</header>
+
+<main class="pv-wrap pv-main">
+  <div class="pv-head">
+    <p class="pv-kicker">Forms · 一条输入框就是首页的主角</p>
+    <h1>先让人写下来，<br>再谈设置。</h1>
+    <p class="pv-lead">首页唯一的强控件是那张 20px 圆角的输入台：五个内容类型、一个文本域、一个圆形发送键。它比任何统计都靠前，因为产品首先解决「记下来」。设置页才使用常规表单布局。</p>
+  </div>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>灵感输入台</h2><span class="pv-count">900 MAX</span></div>
+    <div class="pv-block">
+      <form class="iw-composer" onsubmit="return false">
+        <div class="iw-composer-top" role="tablist" aria-label="内容类型">
+          <button class="iw-composer-tab" role="tab" aria-selected="true">文字</button>
+          <button class="iw-composer-tab" role="tab" aria-selected="false">金句</button>
+          <button class="iw-composer-tab" role="tab" aria-selected="false">链接</button>
+          <button class="iw-composer-tab" role="tab" aria-selected="false">图片</button>
+          <button class="iw-composer-tab" role="tab" aria-selected="false">视频</button>
+        </div>
+        <div class="iw-composer-row">
+          <textarea rows="2" placeholder="记下一个灵感，或贴一个链接"></textarea>
+          <button class="iw-composer-send" aria-label="记下来" type="submit">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2 2.2 7.2 7 9.2 9.1 14Z"/><path d="M7 9.2 14 2"/></svg>
+          </button>
+        </div>
+        <div class="iw-composer-foot">
+          <span class="iw-chip" style="height:24px">观点</span>
+          <span class="iw-chip" style="height:24px">教程</span>
+          <span class="iw-chip" style="height:24px">故事</span>
+          <span class="iw-chip" style="height:24px">金句</span>
+          <span class="iw-mono" style="margin-left:auto;color:var(--iw-ink-4)">⌘ ↵ 记下来 · 链接自动抓标题</span>
+        </div>
+      </form>
+      <p class="pv-note"><b>状态</b>：默认 1px 边；<code>focus-within</code> 时蓝边 + 4px 12% 蓝环，不改变尺寸。发送键 36px，悬停从墨黑变蓝——这是全站少数允许蓝色填充的地方。</p>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>输入</h2><span class="pv-count">5 STATES</span></div>
+    <div class="pv-grid pv-grid--2">
+      <div class="pv-block">
+        <label class="iw-field" style="margin-bottom:12px">
+          <span class="iw-field-label">默认</span>
+          <input class="iw-input" placeholder="给这条灵感起个名字">
+        </label>
+        <label class="iw-field" style="margin-bottom:12px">
+          <span class="iw-field-label">悬停 / 已填</span>
+          <input class="iw-input" value="AI 剪辑的第三次浪潮">
+        </label>
+        <label class="iw-field" style="margin-bottom:12px">
+          <span class="iw-field-label">聚焦</span>
+          <input class="iw-input" value="标题正在被编辑" style="border-color:var(--iw-accent);box-shadow:var(--iw-focus-ring)">
+        </label>
+        <label class="iw-field">
+          <span class="iw-field-label">错误 <span class="iw-badge iw-badge--risk">必填</span></span>
+          <input class="iw-input" value="" placeholder="标题不能为空" style="border-color:var(--iw-danger)">
+          <span class="iw-meta" style="color:var(--iw-risk-ink)">写下一个能让你自己想起它的标题。</span>
+        </label>
+      </div>
+      <div class="pv-block">
+        <div class="iw-field" style="margin-bottom:12px">
+          <span class="iw-field-label">渠道</span>
+          <select class="iw-select">
+            <option>全部渠道（10）</option>
+            <option>小红书</option>
+            <option>抖音</option>
+          </select>
+        </div>
+        <div class="iw-field" style="margin-bottom:12px">
+          <span class="iw-field-label">搜索</span>
+          <label class="iw-search">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 13.7 13.7"/></svg>
+            <input placeholder="搜标题、标签或渠道">
+            <span class="iw-mono" style="font-size:8.5px;color:var(--iw-ink-4)">ESC</span>
+          </label>
+        </div>
+        <div class="iw-field" style="margin-bottom:12px">
+          <span class="iw-field-label">视图</span>
+          <div class="iw-seg" role="group" aria-label="视图切换">
+            <button aria-pressed="true">墙</button>
+            <button aria-pressed="false">列表</button>
+            <button aria-pressed="false">日历</button>
+          </div>
+        </div>
+        <div class="iw-field">
+          <span class="iw-field-label">多行</span>
+          <textarea class="iw-textarea" rows="3" placeholder="补充一点上下文，或贴一段原文…"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>开关与登录</h2><span class="pv-count">SETTINGS</span></div>
+    <div class="pv-grid pv-grid--2">
+      <div class="pv-block">
+        <div class="iw-row-between" style="padding:10px 0;border-bottom:1px solid var(--iw-line-soft)">
+          <div><div style="font-size:12.5px;font-weight:500">自动保存草稿</div><div class="iw-meta">每 3 秒写入本地，不联网</div></div>
+          <button class="iw-switch" role="switch" aria-checked="true" aria-label="自动保存草稿"></button>
+        </div>
+        <div class="iw-row-between" style="padding:10px 0;border-bottom:1px solid var(--iw-line-soft)">
+          <div><div style="font-size:12.5px;font-weight:500">深色跟随系统</div><div class="iw-meta">也可在顶栏手动切换</div></div>
+          <button class="iw-switch" role="switch" aria-checked="false" aria-label="深色跟随系统"></button>
+        </div>
+        <div class="iw-row-between" style="padding:10px 0">
+          <div><div style="font-size:12.5px;font-weight:500">发布前必须人工确认</div><div class="iw-meta">关闭后半自动也会停在待审核</div></div>
+          <button class="iw-switch" role="switch" aria-checked="true" aria-label="发布前必须人工确认"></button>
+        </div>
+        <label class="iw-check" style="margin-top:8px"><input type="checkbox" checked> 我明白：关闭确认后，已批准的渠道版会自动发出</label>
+      </div>
+      <div class="pv-block" style="display:grid;place-items:center;background:var(--iw-surface-warm)">
+        <div style="width:min(320px,100%);padding:24px;background:var(--iw-bg);border:1px solid var(--iw-border-soft);border-radius:18px;box-shadow:var(--iw-elev-card)">
+          <img src="../assets/brand/mark.svg" alt="" style="width:32px;height:32px;border-radius:9px;display:block;margin-bottom:14px">
+          <div style="font-family:var(--iw-font-title);font-size:22px;letter-spacing:-0.02em;font-weight:600">回到你的工作台</div>
+          <div class="iw-meta" style="margin:5px 0 16px">本地优先。没有账号也能写，登录只用于同步与发布。</div>
+          <button class="iw-btn iw-btn-primary iw-btn-block">用 Apple 继续</button>
+          <button class="iw-btn iw-btn-secondary iw-btn-block" style="margin-top:8px">使用邮箱链接</button>
+          <div class="iw-meta" style="margin-top:12px;text-align:center">继续即表示同意「发布前人工确认」</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pv-foot">
+    <a href="components-data.html">← 数据</a>
+    <a class="next" href="brand-assets.html">品牌资产 →</a>
+  </footer>
+</main>
+</body>
+</html>

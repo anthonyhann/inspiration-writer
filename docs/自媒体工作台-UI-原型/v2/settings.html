@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设置 · 灵感写手</title>
+<script>try{var t=localStorage.getItem("iw.theme");if(t==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .set { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .set-nav { position: sticky; top: 0; display: grid; gap: 1px; }
+  .set-nav button { display: flex; align-items: center; gap: 7px; padding: 6px 9px; border: 0; background: transparent; border-radius: var(--radius-sm); font: inherit; font-size: 11px; color: var(--ink-3); text-align: left; cursor: pointer; }
+  .set-nav button:hover { background: var(--well); color: var(--ink); }
+  .set-nav button[aria-current="true"] { background: var(--ink); color: var(--panel); }
+  .set-nav .mono { font-size: 8px; opacity: .55; margin-left: auto; }
+  .set-sec { display: none; }
+  .set-sec.is-on { display: block; }
+  .set-card { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel); overflow: hidden; }
+  .set-card + .set-card { margin-top: 10px; }
+  .set-hd { padding: 10px 12px; border-bottom: 1px solid var(--line-soft); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; row-gap: 4px; }
+  .set-hd h2 { font-size: 12px; font-weight: 600; }
+  .set-hd .hint { font-size: 9.5px; }
+  .set-bd { padding: 12px; }
+  .prov { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+  .prov th { text-align: left; font-size: 8.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-4); padding: 0 8px 6px; }
+  .prov td { padding: 8px; border-top: 1px solid var(--line-soft); vertical-align: middle; }
+  .prov tr:first-child td { border-top: 0; }
+  .prov .nm { font-weight: 600; }
+  .prov .nm small { display: block; font-family: var(--font-mono); font-size: 7.5px; color: var(--ink-4); font-weight: 400; margin-top: 1px; }
+  .prov .key { font-family: var(--font-mono); font-size: 9px; color: var(--ink-3); overflow-wrap: anywhere; }
+  .prov .key.is-empty { color: var(--ink-4); }
+  .chain { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; padding: 8px 10px; background: var(--well); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); }
+  .chain .cn { font-family: var(--font-mono); font-size: 8.5px; padding: 2px 5px; background: var(--panel); border: 1px solid var(--line); border-radius: 3px; color: var(--ink-2); }
+  .chain .ar { font-family: var(--font-mono); font-size: 8px; color: var(--ink-4); }
+  .chain .cn.end { color: var(--ink-4); border-style: dashed; }
+  .purpose { display: grid; grid-template-columns: 92px minmax(0,1fr); gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line-soft); }
+  .purpose:last-child { border-bottom: 0; }
+  .purpose > span { font-size: 10.5px; color: var(--ink-2); }
+  .purpose select { max-width: 240px; }
+  .danger { border-color: color-mix(in oklab, var(--risk-ink), transparent 60%); }
+  .danger .set-hd h2 { color: var(--risk-ink); }
+  .danger-row { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); }
+  .danger-row:last-child { border-bottom: 0; }
+  .danger-row b { font-size: 10.5px; display: block; }
+  .danger-row small { font-size: 9.5px; color: var(--ink-3); display: block; margin-top: 1px; line-height: 1.5; }
+  .theme-opt { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+  .theme-opt button { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel); padding: 8px; cursor: pointer; text-align: left; font: inherit; }
+  .theme-opt button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .theme-opt .sw { height: 30px; border-radius: 4px; border: 1px solid var(--line); display: flex; overflow: hidden; margin-bottom: 5px; }
+  .theme-opt .sw i { flex: 1; }
+  .theme-opt b { font-size: 10px; }
+  .theme-opt small { display: block; font-size: 8.5px; color: var(--ink-4); margin-top: 1px; }
+  .scan-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .scan-head .hint { flex: 1; min-width: 0; line-height: 1.5; }
+  .scan-head .btn-link:hover { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+  .scan-list { border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+  .scan-item { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-top: 1px solid var(--line-soft); cursor: pointer; }
+  .scan-item:first-child { border-top: 0; }
+  .scan-item:hover { background: var(--well); }
+  .scan-item input { accent-color: var(--accent); margin: 0; flex: 0 0 auto; }
+  .scan-nm { display: flex; flex-direction: column; gap: 2px; font-size: 10.5px; font-weight: 600; min-width: 0; }
+  .scan-nm small { font-family: var(--font-mono); font-weight: 400; font-size: 8px; color: var(--ink-4); word-break: break-all; }
+  .scan-item .badge { margin-left: auto; flex: 0 0 auto; }
+  .scan-empty { padding: 14px 10px; text-align: center; font-size: 10.5px; color: var(--ink-3); }
+  .scan-manual { margin-top: 8px; }
+  .scan-dirs { margin-top: 8px; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); overflow: hidden; }
+  .scan-dir { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 10px; border-top: 1px solid var(--line-soft); font-size: 10px; color: var(--ink-3); }
+  .scan-dir:first-child { border-top: 0; }
+  .scan-dir .mono { font-size: 9px; color: var(--ink-4); }
+  .scan-dir .sd-state { font-size: 9px; color: var(--ink-4); white-space: nowrap; }
+  .scan-dir.is-done .sd-state { color: var(--ok-ink); }
+  .path-row { display: grid; grid-template-columns: 108px minmax(0,1fr); gap: 8px; align-items: center; margin-bottom: 8px; }
+  .path-row label { font-size: 10.5px; color: var(--ink-2); }
+  .logout-row { display: flex; align-items: center; gap: 12px; margin: 0 -10px; padding: 9px 10px; border-radius: 10px; transition: background var(--motion-fast) var(--ease-standard); }
+  .logout-row.is-confirming { background: var(--well); }
+  .logout-copy { flex: 1; min-width: 0; }
+  .logout-copy b { display: block; font-size: 11px; font-weight: 600; }
+  .logout-copy .hint { margin-top: 2px; line-height: 1.5; }
+  .logout-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .logout-actions .btn:disabled { opacity: .55; cursor: default; }
+  @media (max-width: 560px) { .logout-row { align-items: flex-start; flex-direction: column; } .logout-actions { width: 100%; justify-content: flex-end; } }
+  @media (max-width: 900px) { .set { grid-template-columns: minmax(0,1fr); } .set-nav { position: static; display: flex; overflow: auto; padding-bottom: 4px; } .set-nav button { white-space: nowrap; } }
+</style>
+  <script src="assets/auth.js"></script>
+</head>
+<body data-page="settings" data-nav="settings" data-group="系统" data-title="设置" data-demo="1">
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="page">
+      <div class="page-inner">
+        <div class="page-head" data-od-id="settings-head">
+          <div>
+            <div class="eyebrow">系统 · 设置</div>
+            <h1>设置</h1>
+            <p class="lead">账号、模型、发布与数据都在这一处。所有数据留在这台电脑，账号也只在本机生效。</p>
+          </div>
+          <div class="page-head-actions">
+            <span class="badge badge--line badge--mono">本机存储 · 不上云</span>
+          </div>
+        </div>
+
+        <div class="set">
+          <nav class="set-nav" aria-label="设置分区">
+            <button type="button" data-tab="account" aria-current="true">账号与安全<span class="mono">01</span></button>
+            <button type="button" data-tab="providers">模型与绑定<span class="mono">02</span></button>
+            <button type="button" data-tab="image">生图<span class="mono">03</span></button>
+            <button type="button" data-tab="publish">发布与导出<span class="mono">04</span></button>
+            <button type="button" data-tab="look">外观<span class="mono">05</span></button>
+            <button type="button" data-tab="data">数据<span class="mono">06</span></button>
+          </nav>
+
+          <div>
+            <section class="set-sec is-on" data-sec="account" data-od-id="settings-account">
+              <div class="card set-card">
+                <div class="set-hd"><h2>本机账号</h2><span class="badge badge--ok"><i class="bd"></i>已登录</span><span class="right hint">数据留在这台电脑</span></div>
+                <div class="set-bd">
+                  <div class="row-between">
+                    <div class="row" style="gap:10px;align-items:center">
+                      <span data-avatar style="width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--panel);display:grid;place-items:center;font-size:13px;font-weight:600">韩</span>
+                      <div>
+                        <b style="font-size:12px" data-nick>韩</b>
+                        <p class="hint" style="margin-top:1px">只在这台电脑生效 · 不上传</p>
+                      </div>
+                    </div>
+                    <button class="btn btn-ghost btn-sm right" type="button" data-edit-profile>修改资料</button>
+                  </div>
+                  <div class="rule" style="margin:11px 0 3px"></div>
+                  <div class="logout-row" data-logout-row>
+                    <div class="logout-copy" aria-live="polite">
+                      <b data-logout-title>当前登录</b>
+                      <p class="hint" data-logout-hint>退出后用账号密码重新进入，数据不删</p>
+                    </div>
+                    <div class="logout-actions">
+                      <button class="btn btn-ghost btn-sm" type="button" data-cancel-logout hidden>取消</button>
+                      <button class="btn btn-secondary btn-sm" type="button" data-logout>退出登录</button>
+                      <button class="btn btn-primary btn-sm" type="button" data-confirm-logout hidden>确认退出</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card set-card">
+                <div class="set-hd"><h2>登录与安全</h2><span class="hint">密码只存在本机，忘记了无法找回</span></div>
+                <div class="set-bd">
+                  <div class="row-between" style="padding:3px 0"><div><b style="font-size:10.5px">登录密码</b><p class="hint" style="margin-top:2px">上次修改 32 天前</p></div><button class="btn-link right" type="button" data-pass>修改</button></div>
+                  <div class="row-between" style="padding:7px 0"><div><b style="font-size:10.5px">空闲自动锁定</b><p class="hint" style="margin-top:2px">离开电脑一段时间后回到登录页。</p></div><select class="select select--sm right" data-lock-min style="max-width:104px"><option>10 分钟</option><option selected>30 分钟</option><option>1 小时</option><option>从不</option></select></div>
+                  <div class="rule" style="margin:8px 0"></div>
+                  <p class="hint" style="line-height:1.65">同一台电脑可以有多个本机账号，各自的数据分开存放。换一台电脑要重新创建账号，数据不会跟着走。</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="set-sec" data-sec="providers" data-od-id="settings-providers">
+              <div class="card set-card">
+                <div class="set-hd"><h2>模型连接</h2><span class="badge badge--line badge--mono" data-prov-count>6 路</span><span class="right hint">API 直连 · 本机 CLI · 只读本机配置</span></div>
+                <div class="set-bd" style="padding:8px 12px 10px">
+                  <table class="prov">
+                    <thead><tr><th style="width:26%">通道</th><th style="width:15%">类型</th><th style="width:22%">密钥 / 路径</th><th style="width:14%">状态</th><th class="right">动作</th></tr></thead>
+                    <tbody>
+                      <tr data-prov="workbuddy"><td><div class="nm">WorkBuddy<small>api.workbuddy.local</small></div></td><td><span class="tag">API</span></td><td class="key">sk-…f4a2</td><td><span class="badge badge--ok" data-st><i class="bd"></i>已连通</span></td><td class="right"><button class="btn-link" type="button" data-test>测试</button><button class="btn-link" type="button" data-config style="margin-left:10px">配置</button></td></tr>
+                      <tr data-prov="doubao"><td><div class="nm">豆包<small>ark.cn-beijing</small></div></td><td><span class="tag">API</span></td><td class="key">sk-…91cd</td><td><span class="badge badge--ok" data-st><i class="bd"></i>已连通</span></td><td class="right"><button class="btn-link" type="button" data-test>测试</button><button class="btn-link" type="button" data-config style="margin-left:10px">配置</button></td></tr>
+                      <tr data-prov="deepseek"><td><div class="nm">DeepSeek<small>api.deepseek.com</small></div></td><td><span class="tag">API</span></td><td class="key">sk-…7b10</td><td><span class="badge badge--ok" data-st><i class="bd"></i>已连通</span></td><td class="right"><button class="btn-link" type="button" data-test>测试</button><button class="btn-link" type="button" data-config style="margin-left:10px">配置</button></td></tr>
+                      <tr data-prov="codex"><td><div class="nm">Codex<small>本机 CLI · harness</small></div></td><td><span class="tag">harness</span></td><td class="key">/usr/local/bin/codex</td><td><span class="badge badge--warn" data-st><i class="bd"></i>未登录</span></td><td class="right"><button class="btn-link" type="button" data-test>测试</button><button class="btn-link" type="button" data-config style="margin-left:10px">配置</button></td></tr>
+                      <tr data-prov="hermes"><td><div class="nm">Hermes<small>本机 CLI · harness</small></div></td><td><span class="tag">harness</span></td><td class="key">/opt/hermes/bin</td><td><span class="badge badge--ok" data-st><i class="bd"></i>已连通</span></td><td class="right"><button class="btn-link" type="button" data-test>测试</button><button class="btn-link" type="button" data-config style="margin-left:10px">配置</button></td></tr>
+                      <tr data-prov="grok"><td><div class="nm">Grok Build<small>本机 CLI · harness</small></div></td><td><span class="tag">harness</span></td><td class="key is-empty">未配置</td><td><span class="badge badge--line" data-st><i class="bd"></i>未绑定</span></td><td class="right"><button class="btn-link" type="button" data-bind>绑定</button></td></tr>
+                    </tbody>
+                  </table>
+                  <p class="hint mt-2">密钥输入后只回显 sk-…尾 4 位；CLI 路径只指向本机可执行文件，不接管它的登录。</p>
+                  <div class="row mt-3" style="align-items:center;flex-wrap:wrap;row-gap:6px"><button class="btn btn-secondary btn-sm" type="button" data-add-api>+ 接入自有模型</button><button class="btn btn-ghost btn-sm" type="button" data-add-cli>+ 扫描本机 CLI</button><span class="hint">OpenAI 兼容接口，也可扫描本机已装的 CLI</span></div>
+                </div>
+              </div>
+
+              <div class="card set-card">
+                <div class="set-hd"><h2>用途绑定</h2><span class="hint">每个用途选一路，失败时按降级链往下走</span></div>
+                <div class="set-bd">
+                  <div class="purpose"><span>写稿</span>
+                    <select class="select select--sm" data-purpose="write">
+                      <option>WorkBuddy</option><option>豆包</option><option selected>DeepSeek</option><option>Codex</option><option>Hermes</option>
+                    </select>
+                  </div>
+                  <div class="purpose"><span>构思 / 大纲</span>
+                    <select class="select select--sm" data-purpose="plan">
+                      <option selected>WorkBuddy</option><option>DeepSeek</option><option>豆包</option><option>Codex</option>
+                    </select>
+                  </div>
+                  <div class="purpose"><span>校对</span>
+                    <select class="select select--sm" data-purpose="proof">
+                      <option selected>豆包</option><option>DeepSeek</option><option>WorkBuddy</option>
+                    </select>
+                  </div>
+                  <div class="purpose"><span>摘要 / 选题</span>
+                    <select class="select select--sm" data-purpose="digest">
+                      <option>WorkBuddy</option><option selected>DeepSeek</option><option>豆包</option><option>Hermes</option>
+                    </select>
+                  </div>
+                  <div class="rule" style="margin:10px 0"></div>
+                  <div class="row-between" style="margin-bottom:5px"><span class="hint">写稿降级链</span><span class="mono" style="font-size:8px;color:var(--ink-4)">失败 2 次自动下跳</span></div>
+                  <div class="chain" data-chain>
+                    <span class="cn" data-c0>DeepSeek</span><span class="ar">→</span>
+                    <span class="cn">WorkBuddy</span><span class="ar">→</span>
+                    <span class="cn">豆包</span><span class="ar">→</span>
+                    <span class="cn">Codex</span><span class="ar">→</span>
+                    <span class="cn end">结构草稿</span>
+                  </div>
+                  <p class="hint mt-2">最后一级「结构草稿」不调模型，只按模板出骨架，并在产出上标「已降级」。</p>
+                  <div class="row mt-3"><button class="btn btn-primary btn-sm" type="button" data-save-prov>保存绑定</button><button class="btn btn-ghost btn-sm" type="button" data-reset-prov>恢复默认</button></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="set-sec" data-sec="image">
+              <div class="card set-card">
+                <div class="set-hd"><h2>生图</h2><span class="badge badge--ok"><i class="bd"></i>免费预设</span></div>
+                <div class="set-bd">
+                  <div class="row-between" style="padding-bottom:9px;border-bottom:1px solid var(--line-soft)">
+                    <div><b style="font-size:11px">Agnes 免费预设</b><p class="hint" style="margin-top:2px">默认走免费额度，不消耗接口配额。</p></div>
+                    <label class="switch"><input type="checkbox" checked data-agnes><span></span></label>
+                  </div>
+                  <div class="path-row mt-3"><label for="ag-preset">预设</label>
+                    <select class="select select--sm" id="ag-preset"><option>编辑插画 · 低饱和</option><option>黑白线稿</option><option>杂志拼贴</option><option>极简几何</option></select>
+                  </div>
+                  <div class="path-row"><label for="ag-size">出图尺寸</label>
+                    <select class="select select--sm" id="ag-size"><option>1600 × 900（16:9）</option><option>1200 × 1200（1:1）</option><option>1200 × 1600（3:4）</option></select>
+                  </div>
+                  <div class="path-row"><label>图生图</label>
+                    <div class="row" style="gap:8px"><label class="switch"><input type="checkbox" checked data-i2i><span></span></label><span class="hint">允许用参考图做风格化，结果标注参考来源</span></div>
+                  </div>
+                  <div class="rule" style="margin:9px 0"></div>
+                  <div class="row-between"><div><b style="font-size:10.5px">生图失败时</b><p class="hint" style="margin-top:2px">先换预设重试一次，仍失败则回落到图库检索。</p></div>
+                    <span class="badge badge--line badge--mono">图库检索</span></div>
+                  <div class="row mt-3"><button class="btn btn-primary btn-sm" type="button" data-save-img>保存生图设置</button><button class="btn btn-ghost btn-sm" type="button" data-test-img>生成测试图</button></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="set-sec" data-sec="publish">
+              <div class="card set-card">
+                <div class="set-hd"><h2>发布通道</h2><span class="hint">三个通道，按任务卡上的通道徽章走</span></div>
+                <div class="set-bd">
+                  <div class="path-row"><label for="ego">ego-lite profile</label><input class="input input--sm" id="ego" value="~/Library/Application Support/ego-lite/"></div>
+                  <div class="path-row"><label for="outdir">导出目录</label><input class="input input--sm" id="outdir" value="~/Documents/灵感写手/导出/"></div>
+                  <div class="path-row"><label for="mandir">人工出包目录</label><input class="input input--sm" id="mandir" value="~/Documents/灵感写手/出包/"></div>
+                  <div class="rule" style="margin:9px 0"></div>
+                  <div class="row-between" style="padding:3px 0"><div><b style="font-size:10.5px">发布前二次确认</b><p class="hint" style="margin-top:2px">自动通道也要点一次确认，不静默发。</p></div><label class="switch"><input type="checkbox" checked><span></span></label></div>
+                  <div class="row-between" style="padding:3px 0"><div><b style="font-size:10.5px">出包后自动打开文件夹</b><p class="hint" style="margin-top:2px">人工通道用。</p></div><label class="switch"><input type="checkbox" checked><span></span></label></div>
+                  <div class="row mt-3"><button class="btn btn-primary btn-sm" type="button" data-save-pub>保存发布设置</button></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="set-sec" data-sec="look">
+              <div class="card set-card">
+                <div class="set-hd"><h2>外观</h2><span class="hint">立即生效，存在本机</span></div>
+                <div class="set-bd">
+                  <div class="theme-opt" data-theme-opt>
+                    <button type="button" data-theme="auto" aria-pressed="false"><span class="sw"><i style="background:#f5f5f7"></i><i style="background:#ffffff"></i><i style="background:#1d1d1f"></i></span><b>跟随系统</b><small>推荐</small></button>
+                    <button type="button" data-theme="light" aria-pressed="true"><span class="sw"><i style="background:#f5f5f7"></i><i style="background:#ffffff"></i><i style="background:#d2d2d7"></i></span><b>浅色</b><small>白面板 + 灰画布</small></button>
+                    <button type="button" data-theme="dark" aria-pressed="false"><span class="sw"><i style="background:#000000"></i><i style="background:#1d1d1f"></i><i style="background:#3a3a3c"></i></span><b>深色</b><small>纯黑画布，逐卡成对</small></button>
+                  </div>
+                  <div class="rule" style="margin:12px 0 9px"></div>
+                  <div class="row-between" style="padding:4px 0"><div><b style="font-size:10.5px">紧凑密度</b><p class="hint" style="margin-top:2px">收窄行高与卡片间距，1440 宽下多看两行。</p></div><label class="switch"><input type="checkbox" data-density><span></span></label></div>
+                  <div class="row-between" style="padding:4px 0"><div><b style="font-size:10.5px">减少动效</b><p class="hint" style="margin-top:2px">关闭抽屉与 toast 的过渡。</p></div><label class="switch"><input type="checkbox"><span></span></label></div>
+                  <div class="row-between" style="padding:4px 0"><div><b style="font-size:10.5px">等宽元数据</b><p class="hint" style="margin-top:2px">时间、序号、字数用 mono 对齐。</p></div><label class="switch"><input type="checkbox" checked><span></span></label></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="set-sec" data-sec="data">
+              <div class="card set-card">
+                <div class="set-hd"><h2>数据</h2><span class="badge badge--line badge--mono">SQLite · 本机</span></div>
+                <div class="set-bd">
+                  <div class="path-row"><label for="db-path">数据库</label><input class="input input--sm mono" id="db-path" value="~/Library/Application Support/灵感写手/iw.db" readonly></div>
+                  <div class="row-between" style="padding:4px 0"><span class="hint">条目 / 成稿 / 排期</span><span class="mono right" style="font-size:9px">24 · 9 · 5</span></div>
+                  <div class="row-between" style="padding:4px 0"><span class="hint">时间线步数</span><span class="mono right" style="font-size:9px">1,284</span></div>
+                  <div class="row-between" style="padding:4px 0"><span class="hint">上次备份</span><span class="mono right" style="font-size:9px">今天 09:02 · 手动</span></div>
+                  <div class="rule" style="margin:9px 0"></div>
+                  <p class="hint" style="line-height:1.65">数据只写在这台电脑的数据库文件里。备份与导出都在本机完成，不会上传。</p>
+                  <div class="row mt-3"><button class="btn btn-secondary btn-sm" type="button" data-backup>立即备份</button><button class="btn btn-ghost btn-sm" type="button" data-export-all>导出全部数据</button></div>
+                </div>
+              </div>
+
+              <div class="card set-card danger" data-od-id="settings-danger">
+                <div class="set-hd"><h2>危险区</h2><span class="right hint">需要输入确认词</span></div>
+                <div class="set-bd">
+                  <div class="danger-row">
+                    <div class="grow"><b>清空示例数据</b><small>只删除带 sample 标记的条目，自己记的不受影响。</small></div>
+                    <button class="btn btn-ghost btn-sm" type="button" data-clear-sample>清空示例</button>
+                  </div>
+                  <div class="danger-row">
+                    <div class="grow"><b>清空当前账号的全部数据</b><small>当前账号下的条目、成稿、排期、时间线全部删除。删除前会在本机自动备份一次。</small></div>
+                    <button class="btn btn-danger btn-sm" type="button" data-wipe>清空全部</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card set-card mt-3">
+                <div class="set-hd"><h2>关于</h2><span class="right mono" style="font-size:8.5px;color:var(--ink-4)">v0.3.0 · 桌面版</span></div>
+                <div class="set-bd">
+                  <p class="hint" style="line-height:1.7">灵感写手 0.3.0 · 桌面工作台，账号与数据都保存在本机。项目许可 FSL-1.1-MIT。竞品只做功能参照，界面与文案均为自研。</p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  const { $, $$, toast, confirm, log, applyTheme } = window.IW;
+
+  function showTab(tab) {
+    const btn = $('.set-nav [data-tab="' + tab + '"]');
+    if (!btn) return;
+    $$(".set-nav [data-tab]").forEach((x) => x.setAttribute("aria-current", String(x === btn)));
+    $$(".set-sec").forEach((s) => s.classList.toggle("is-on", s.dataset.sec === tab));
+  }
+  $$(".set-nav [data-tab]").forEach((b) => b.addEventListener("click", () => {
+    showTab(b.dataset.tab);
+    try { history.replaceState(null, "", "#" + b.dataset.tab); } catch (e) {}
+  }));
+  function hashTab() {
+    const h = location.hash.replace(/^#/, "");
+    if (h === "account" || h === "settings-account") return "account";
+    return ["providers", "image", "publish", "look", "data"].includes(h) ? h : "";
+  }
+  const initialTab = hashTab();
+  if (initialTab) showTab(initialTab);
+  window.addEventListener("hashchange", () => { const t = hashTab(); if (t) showTab(t); });
+
+  const provMeta = {
+    workbuddy: { base: "https://api.workbuddy.local/v1", model: "workbuddy-chat" },
+    doubao: { base: "https://ark.cn-beijing.volces.com/api/v3", model: "doubao-pro-32k" },
+    deepseek: { base: "https://api.deepseek.com/v1", model: "deepseek-chat" },
+    codex: { bin: "/usr/local/bin/codex", cwd: "~/Documents/灵感写手" },
+    hermes: { bin: "/opt/hermes/bin/hermes", cwd: "~/Documents/灵感写手" },
+    grok: { bin: "", cwd: "~/Documents/灵感写手" }
+  };
+
+  function rowName(row) { return $(".nm", row).firstChild.textContent.trim(); }
+  function rowType(row) { return $(".tag", row).textContent.trim(); }
+  function isApi(row) { return rowType(row) === "API"; }
+  function setStatus(row, text, tone) {
+    const st = $("[data-st]", row);
+    st.className = "badge " + (tone === "ok" ? "badge--ok" : tone === "warn" ? "badge--warn" : "badge--line");
+    st.innerHTML = '<i class="bd"></i>' + text;
+  }
+  function updateProvCount() {
+    const b = $("[data-prov-count]");
+    if (b) b.textContent = $$("tr[data-prov]").length + " 路";
+  }
+
+  function bindRow(row) {
+    const name = rowName(row);
+    const test = $("[data-test]", row);
+    if (test && !test.dataset.bound) {
+      test.dataset.bound = "1";
+      test.addEventListener("click", () => {
+        const st = $("[data-st]", row);
+        test.disabled = true; test.textContent = "测试中…";
+        st.className = "badge badge--line"; st.innerHTML = '<i class="bd"></i>测试中';
+        setTimeout(() => {
+          test.disabled = false; test.textContent = "测试";
+          const ok = row.dataset.prov !== "codex";
+          setStatus(row, ok ? "已连通" : "未登录", ok ? "ok" : "warn");
+          toast(ok ? name + "：已连通" : name + "：CLI 在，但未登录", ok ? "ok" : "warn");
+          log({ actor: "system", label: "测试通道", diff: name + " · " + (ok ? "连通" : "未登录") });
+        }, 650);
+      });
+    }
+    const cfg = $("[data-config]", row) || $("[data-bind]", row);
+    if (cfg && !cfg.dataset.bound) {
+      cfg.dataset.bound = "1";
+      cfg.addEventListener("click", () => openProviderConfig(row));
+    }
+  }
+
+  function openProviderConfig(row) {
+    const name = rowName(row);
+    const api = isApi(row);
+    const meta = provMeta[row.dataset.prov] || {};
+    const base = row.dataset.base || meta.base || "";
+    const model = row.dataset.model || meta.model || "";
+    const bin = row.dataset.bin || (api ? "" : meta.bin || ($(".key", row).textContent.trim() === "未配置" ? "" : $(".key", row).textContent.trim()));
+    const cwd = row.dataset.cwd || meta.cwd || "~/Documents/灵感写手";
+    const body = api
+      ? '<div class="field"><label for="pv-base">接口地址</label><input class="input mono" id="pv-base" placeholder="https://api.example.com/v1" value="' + base + '"></div>' +
+        '<div class="field mt-3"><label for="pv-model">模型 ID</label><input class="input mono" id="pv-model" placeholder="model-name" value="' + model + '"></div>' +
+        '<div class="field mt-3"><label for="pv-key">API Key</label><input class="input mono" id="pv-key" type="password" placeholder="留空则不改；本地接口可留空" autocomplete="off"></div>' +
+        '<p class="hint mt-2">OpenAI 兼容的 /chat/completions 即可。密钥只写进本机配置文件。</p>'
+      : '<div class="field"><label for="pv-bin">可执行文件路径</label><input class="input mono" id="pv-bin" placeholder="/usr/local/bin/codex" value="' + bin + '"></div>' +
+        '<div class="field mt-3"><label for="pv-cwd">工作目录</label><input class="input mono" id="pv-cwd" value="' + cwd + '"></div>' +
+        '<div class="field mt-3"><label for="pv-args">启动参数（可选）</label><input class="input mono" id="pv-args" placeholder="--profile default"></div>' +
+        '<p class="hint mt-2">只调用这个可执行文件，不接管它自己的登录状态。</p>';
+    formModal({
+      title: (api ? "配置接口 · " : "配置本机 CLI · ") + name,
+      confirm: "保存",
+      body: body,
+      onConfirm(wrap) {
+        if (api) {
+          const url = $("#pv-base", wrap).value.trim();
+          const modelV = $("#pv-model", wrap).value.trim();
+          const key = $("#pv-key", wrap).value.trim();
+          if (!/^https?:\/\/\S+$/.test(url)) { toast("接口地址要以 http(s):// 开头", "warn"); return false; }
+          if (!modelV) { toast("模型 ID 不能为空", "warn"); return false; }
+          row.dataset.base = url;
+          row.dataset.model = modelV;
+          try { $(".nm small", row).textContent = new URL(url).host; } catch (e) {}
+          if (key) $(".key", row).textContent = "sk-…" + key.slice(-4);
+          $(".key", row).classList.remove("is-empty");
+          toast("已保存，点测试确认连通");
+          log({ actor: "ui", label: "配置模型接口", diff: name + " · " + modelV });
+        } else {
+          const binV = $("#pv-bin", wrap).value.trim();
+          const cwdV = $("#pv-cwd", wrap).value.trim();
+          if (!binV) { toast("可执行文件路径不能为空", "warn"); return false; }
+          row.dataset.bin = binV;
+          row.dataset.cwd = cwdV;
+          $(".key", row).textContent = binV;
+          $(".key", row).classList.remove("is-empty");
+          toast("已保存，点测试确认能启动");
+          log({ actor: "ui", label: "配置本机 CLI", diff: name + " · " + binV });
+        }
+        setStatus(row, "未测试", "line");
+        const bind = $("[data-bind]", row);
+        if (bind) { bind.dataset.config = ""; delete bind.dataset.bind; bind.textContent = "配置"; bind.style.marginLeft = "10px"; }
+        if (!$("[data-test]", row)) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn-link";
+          b.dataset.test = "";
+          b.textContent = "测试";
+          row.lastElementChild.prepend(b);
+        }
+        bindRow(row);
+      }
+    });
+  }
+
+  function appendProviderRow(name, type, keyText, host, base, model, bin, cwd) {
+    const tbody = $(".prov tbody");
+    const row = document.createElement("tr");
+    row.dataset.prov = "custom-" + Date.now() + "-" + Math.floor(Math.random() * 1000);
+    if (base) { row.dataset.base = base; row.dataset.model = model; }
+    if (bin) { row.dataset.bin = bin; row.dataset.cwd = cwd; }
+    row.innerHTML = '<td><div class="nm">' + name + '<small>' + host + '</small></div></td>' +
+      '<td><span class="tag">' + type + '</span></td>' +
+      '<td class="key' + (keyText ? '' : ' is-empty') + '">' + (keyText || '未配置') + '</td>' +
+      '<td><span class="badge badge--line" data-st><i class="bd"></i>未测试</span></td>' +
+      '<td class="right"><button class="btn-link" type="button" data-test>测试</button><button class="btn-link" type="button" data-config style="margin-left:10px">配置</button></td>';
+    tbody.appendChild(row);
+    bindRow(row);
+    updateProvCount();
+    $$(".purpose select").forEach((sel) => {
+      const o = document.createElement("option");
+      o.textContent = name;
+      sel.appendChild(o);
+    });
+    return row;
+  }
+
+  function nameTaken(name) {
+    return $$("tr[data-prov]").some((r) => rowName(r).toLowerCase() === name.toLowerCase());
+  }
+
+  function readCliRows() {
+    try {
+      const v = JSON.parse(safeGet("iw.db.clis") || "[]");
+      if (!Array.isArray(v)) return [];
+      return v.filter((r) => r && typeof r.name === "string" && r.name && typeof r.bin === "string" && r.bin);
+    } catch (e) { return []; }
+  }
+  function saveCliRows(list) {
+    const json = JSON.stringify(list);
+    return safeSet("iw.db.clis", json) && safeGet("iw.db.clis") === json;
+  }
+  function rememberCli(name, bin, status) {
+    const list = readCliRows().filter((r) => r.name.toLowerCase() !== name.toLowerCase());
+    list.push({ name: name, bin: bin, status: status, at: Date.now() });
+    return saveCliRows(list);
+  }
+  function restoreCliRows() {
+    readCliRows().forEach((rec) => {
+      if (nameTaken(rec.name)) return;
+      const row = appendProviderRow(rec.name, "harness", rec.bin, "本机 CLI · harness", "", "", rec.bin, "~/Documents/灵感写手");
+      if (rec.status === "ok") {
+        setStatus(row, "可启动", "ok");
+        const st = $("[data-st]", row);
+        if (st) st.title = "启动测试通过 · 已保存";
+      }
+    });
+  }
+
+  $$("tr[data-prov]").forEach(bindRow);
+  updateProvCount();
+  restoreCliRows();
+
+  $("[data-add-api]").addEventListener("click", () => {
+    formModal({
+      title: "接入自有模型",
+      confirm: "添加",
+      body: '<div class="field"><label for="na-name">名称</label><input class="input" id="na-name" placeholder="例如 我的本地模型" maxlength="20"></div>' +
+        '<div class="field mt-3"><label for="na-base">接口地址</label><input class="input mono" id="na-base" placeholder="https://api.example.com/v1"></div>' +
+        '<div class="field mt-3"><label for="na-model">模型 ID</label><input class="input mono" id="na-model" placeholder="model-name"></div>' +
+        '<div class="field mt-3"><label for="na-key">API Key（本地接口可留空）</label><input class="input mono" id="na-key" type="password" autocomplete="off"></div>' +
+        '<p class="hint mt-2">按 OpenAI 兼容协议调用 /chat/completions，密钥只存本机。</p>',
+      onConfirm(wrap) {
+        const name = $("#na-name", wrap).value.trim();
+        const url = $("#na-base", wrap).value.trim();
+        const model = $("#na-model", wrap).value.trim();
+        const key = $("#na-key", wrap).value.trim();
+        if (!name) { toast("先给这个通道起个名字", "warn"); return false; }
+        if (nameTaken(name)) { toast("已经有同名的通道", "warn"); return false; }
+        if (!/^https?:\/\/\S+$/.test(url)) { toast("接口地址要以 http(s):// 开头", "warn"); return false; }
+        if (!model) { toast("模型 ID 不能为空", "warn"); return false; }
+        let host = url;
+        try { host = new URL(url).host; } catch (e) {}
+        appendProviderRow(name, "API", key ? "sk-…" + key.slice(-4) : "", host, url, model, "", "");
+        toast("已添加 " + name + "，点测试确认连通");
+        log({ actor: "ui", label: "接入自有模型", diff: name + " · " + model });
+      }
+    });
+  });
+
+  const cliPool = [
+    { name: "Claude Code", bin: "~/.local/bin/claude", ver: "2.0.1", test: "ok" },
+    { name: "Gemini CLI", bin: "/opt/homebrew/bin/gemini", ver: "0.8.4", test: "ok" },
+    { name: "Ollama", bin: "/usr/local/bin/ollama", ver: "0.5.7", test: "fail" }
+  ];
+  const scanDirs = [
+    { path: "/usr/local/bin", items: 42 },
+    { path: "/opt/homebrew/bin", items: 86 },
+    { path: "~/.local/bin", items: 11 }
+  ];
+  function renderScan(wrap) {
+    const list = $("[data-scan-list]", wrap);
+    const status = $("[data-scan-status]", wrap);
+    const dirs = $("[data-scan-dirs]", wrap);
+    if (wrap._scanTimer) { clearInterval(wrap._scanTimer); wrap._scanTimer = null; }
+    wrap._testRun = (wrap._testRun || 0) + 1;
+    wrap.dataset.testing = "0";
+    wrap.dataset.scanning = "1";
+    const started = Date.now();
+    dirs.innerHTML = scanDirs.map((d, i) =>
+      '<div class="scan-dir" data-scan-dir="' + i + '"><span class="mono">' + d.path + '</span><span class="sd-state">等待</span></div>'
+    ).join("");
+    const first = $('[data-scan-dir="0"]', wrap);
+    if (first) $(".sd-state", first).textContent = "扫描中…";
+    status.textContent = "正在扫描 0 / " + scanDirs.length + " 个目录 · 0.0s";
+    list.innerHTML = '<div class="scan-empty">正在读取可执行文件…</div>';
+    let i = 0;
+    function tick() {
+      if (!document.body.contains(wrap)) {
+        clearInterval(wrap._scanTimer);
+        wrap._scanTimer = null;
+        return;
+      }
+      const row = $('[data-scan-dir="' + i + '"]', wrap);
+      if (row) {
+        row.classList.add("is-done");
+        $(".sd-state", row).textContent = scanDirs[i].items + " 个可执行项";
+      }
+      i++;
+      const secs = ((Date.now() - started) / 1000).toFixed(1);
+      if (i < scanDirs.length) {
+        const next = $('[data-scan-dir="' + i + '"]', wrap);
+        if (next) $(".sd-state", next).textContent = "扫描中…";
+        status.textContent = "正在扫描 " + i + " / " + scanDirs.length + " 个目录 · " + secs + "s";
+        return;
+      }
+      clearInterval(wrap._scanTimer);
+      wrap._scanTimer = null;
+      wrap.dataset.scanning = "0";
+      const fresh = cliPool.filter((c) => !nameTaken(c.name));
+      const total = scanDirs.reduce((n, d) => n + d.items, 0);
+      if (!fresh.length) {
+        status.textContent = "扫描完成 · " + scanDirs.length + " 个目录 · " + secs + "s · 没有新的 CLI";
+        list.innerHTML = '<div class="scan-empty">常见目录里的 CLI 都已经添加。</div>';
+        return;
+      }
+      status.textContent = "扫描完成 · " + scanDirs.length + " 个目录 · " + secs + "s · " + total + " 个可执行项里找到 " + fresh.length + " 个候选";
+      list.innerHTML = fresh.map((c) =>
+        '<label class="scan-item" data-test-expect="' + (c.test === "fail" ? "0" : "1") + '"><input type="checkbox" checked data-name="' + c.name + '" data-bin="' + c.bin + '">' +
+        '<span class="scan-nm">' + c.name + '<small>' + c.bin + ' · v' + c.ver + '</small></span>' +
+        '<span class="badge badge--line" data-test-state title="' + (c.test === "fail" ? "试跑超时 · 服务可能未启动" : "添加前会先试跑一次") + '">未测试</span></label>'
+      ).join("");
+    }
+    wrap._scanTimer = setInterval(tick, 260);
+  }
+  function testRow(row, done) {
+    const state = $("[data-test-state]", row);
+    if (!state) { done(true); return; }
+    const fail = row.dataset.testExpect === "0";
+    delete row.dataset.test;
+    state.className = "badge badge--warn";
+    state.textContent = "启动中…";
+    const wait = fail ? 1200 : 560 + Math.random() * 260;
+    setTimeout(() => {
+      if (fail) {
+        row.dataset.test = "fail";
+        state.className = "badge badge--risk";
+        state.textContent = "启动失败";
+        state.title = "试跑超时，检查服务是否在运行";
+        done(false);
+      } else {
+        row.dataset.test = "ok";
+        state.className = "badge badge--ok";
+        state.textContent = "可启动 · " + ((wait + 100) / 1000).toFixed(1) + "s";
+        state.title = "启动测试通过";
+        done(true);
+      }
+    }, wait);
+  }
+
+  function runCliTests(w, rows, done) {
+    w.dataset.testing = "1";
+    const token = (w._testRun || 0) + 1;
+    w._testRun = token;
+    const status = $("[data-scan-status]", w);
+    let i = 0, pass = 0;
+    function next() {
+      if (w._testRun !== token || !document.body.contains(w)) { w.dataset.testing = "0"; return; }
+      if (i >= rows.length) {
+        w.dataset.testing = "0";
+        if (status) status.textContent = "启动测试完成 · " + pass + " / " + rows.length + " 个可启动";
+        if (done) done(pass);
+        return;
+      }
+      const row = rows[i];
+      const nm = $("[data-name]", row);
+      if (status) status.textContent = "启动测试 " + (i + 1) + " / " + rows.length + " · " + (nm ? nm.dataset.name : "");
+      testRow(row, (ok) => { if (ok) pass++; i++; next(); });
+    }
+    next();
+  }
+
+  function addScanned(w, picked, manual) {
+    const passed = picked.filter((inp) => inp.closest(".scan-item").dataset.test === "ok");
+    const failed = picked.filter((inp) => inp.closest(".scan-item").dataset.test !== "ok").map((inp) => inp.dataset.name);
+    const skipped = failed.length;
+    const names = [];
+    let manualName = "";
+    if (manual) {
+      manualName = manual.split("/").filter(Boolean).pop() || "本机 CLI";
+      if (nameTaken(manualName)) { toast("已经有同名的通道", "warn"); return false; }
+    }
+    if (!passed.length && !manual) {
+      toast(skipped ? "选中的 CLI 都没能启动，换一个或手动填路径" : "先选一个，或手动填路径", "warn");
+      return false;
+    }
+    let persisted = true;
+    passed.forEach((input) => {
+      const row = appendProviderRow(input.dataset.name, "harness", input.dataset.bin, "本机 CLI · harness", "", "", input.dataset.bin, "~/Documents/灵感写手");
+      setStatus(row, "可启动", "ok");
+      if (!rememberCli(input.dataset.name, input.dataset.bin, "ok")) persisted = false;
+      names.push(input.dataset.name);
+    });
+    if (manual) {
+      appendProviderRow(manualName, "harness", manual, "本机 CLI · harness", "", "", manual, "~/Documents/灵感写手");
+      if (!rememberCli(manualName, manual, "untested")) persisted = false;
+      names.push(manualName);
+    }
+    const parts = [];
+    if (names.length) parts.push("已添加 " + names.length + " 个本机 CLI");
+    if (skipped) parts.push(failed.join("、") + " 启动失败，已跳过");
+    if (!persisted) parts.push("本机数据库不可写，重启后会丢");
+    toast(parts.join("；"), skipped || !persisted ? "warn" : "ok");
+    log({ actor: "ui", label: "扫描添加本机 CLI", diff: names.join("、") + (skipped ? " · 跳过 " + failed.join("、") : "") + (persisted ? "" : " · 未写入数据库") });
+    return true;
+  }
+
+  $("[data-add-cli]").addEventListener("click", () => {
+    const wrap = formModal({
+      title: "扫描本机 CLI",
+      confirm: "测试并添加",
+      body: '<div class="scan-head"><span class="hint" data-scan-status>准备扫描…</span><button class="btn-link" type="button" data-test-cli>测试启动</button><button class="btn-link" type="button" data-rescan>重新扫描</button></div>' +
+        '<div class="scan-dirs" data-scan-dirs></div>' +
+        '<div class="scan-list" data-scan-list></div>' +
+        '<div class="scan-manual"><input class="input input--sm mono" data-manual-bin placeholder="扫描不到？手动填可执行文件路径"></div>' +
+        '<p class="hint mt-2">只扫描 PATH 与常见安装目录，读取可执行路径和版本，不读取 CLI 的登录信息。添加前会试跑一次启动测试。</p>',
+      onConfirm(w) {
+        if (w.dataset.scanning === "1") { toast("还在扫描，稍等一下", "warn"); return false; }
+        if (w.dataset.testing === "1") { toast("启动测试还在跑，稍等一下", "warn"); return false; }
+        const picked = $$("[data-scan-list] input:checked", w);
+        const manual = ($("[data-manual-bin]", w)?.value || "").trim();
+        if (!picked.length && !manual) { toast("先选一个，或手动填路径", "warn"); return false; }
+        const untested = picked.filter((inp) => {
+          const row = inp.closest(".scan-item");
+          return row.dataset.test !== "ok" && row.dataset.test !== "fail";
+        });
+        if (untested.length) {
+          runCliTests(w, untested, () => {
+            if (!document.body.contains(w)) return;
+            if (addScanned(w, picked, manual)) w._close();
+          });
+          return false;
+        }
+        return addScanned(w, picked, manual);
+      }
+    });
+    if (!wrap) return;
+    $("[data-rescan]", wrap).addEventListener("click", () => renderScan(wrap));
+    $("[data-test-cli]", wrap).addEventListener("click", () => {
+      if (wrap.dataset.scanning === "1") { toast("还在扫描，稍等一下", "warn"); return; }
+      if (wrap.dataset.testing === "1") return;
+      const rows = $$("[data-scan-list] input:checked", wrap).map((inp) => inp.closest(".scan-item"));
+      if (!rows.length) { toast("先勾选要测试的 CLI", "warn"); return; }
+      runCliTests(wrap, rows);
+    });
+    renderScan(wrap);
+  });
+
+  const chain = $("[data-chain]");
+  function renderChain(primary) {
+    const rest = ["WorkBuddy", "豆包", "DeepSeek", "Codex", "Hermes"].filter((n) => n !== primary).slice(0, 3);
+    chain.innerHTML = '<span class="cn" data-c0>' + primary + "</span><span class=\"ar\">→</span>" +
+      rest.map((n) => '<span class="cn">' + n + "</span>").join('<span class="ar">→</span>') +
+      '<span class="ar">→</span><span class="cn end">结构草稿</span>';
+  }
+  $('[data-purpose="write"]').addEventListener("change", (e) => renderChain(e.target.value));
+
+  $("[data-save-prov]").addEventListener("click", () => {
+    log({ actor: "ui", label: "保存模型绑定", diff: "写稿 → " + $('[data-purpose="write"]').value + " · 4 个用途" });
+    toast("绑定已保存");
+  });
+  $("[data-reset-prov]").addEventListener("click", async () => {
+    const ok = await confirm({ title: "恢复默认绑定？", body: "写稿回到 WorkBuddy → DeepSeek → Codex → 结构草稿。", confirm: "恢复" });
+    if (!ok) return;
+    $('[data-purpose="write"]').value = "WorkBuddy";
+    renderChain("WorkBuddy");
+    toast("已恢复默认");
+  });
+
+  $("[data-test-img]").addEventListener("click", () => {
+    toast("测试图已生成：1600×900 · 低饱和插画", "ok");
+    log({ actor: "mcp", label: "生成测试图", diff: "Agnes · 免费预设 · 1600×900" });
+  });
+  $("[data-save-img]").addEventListener("click", () => { toast("生图设置已保存"); log({ actor: "ui", label: "保存生图设置", diff: "Agnes 免费预设" }); });
+
+  $("[data-save-pub]").addEventListener("click", () => { toast("发布设置已保存"); log({ actor: "ui", label: "保存发布设置", diff: "ego-lite + 导出目录" }); });
+
+  const activeTheme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  $$("[data-theme]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.theme === activeTheme)));
+
+  $$("[data-theme]").forEach((b) => b.addEventListener("click", () => {
+    const t = b.dataset.theme;
+    $$("[data-theme]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    if (t === "auto") {
+      const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      applyTheme(dark ? "dark" : "light");
+      toast("已跟随系统：" + (dark ? "深色" : "浅色"));
+    } else {
+      applyTheme(t);
+      toast(t === "dark" ? "已切到深色" : "已切到浅色");
+    }
+  }));
+
+  function hashPw(v) {
+    const s = String(v == null ? "" : v);
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(16);
+  }
+  function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function safeSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function safeRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function accountCookieGet() {
+    try {
+      const m = document.cookie.match(/(?:^|; )iw_accounts=([^;]*)/);
+      return m ? decodeURIComponent(m[1]) : "";
+    } catch (e) { return ""; }
+  }
+  function accountCookieClear() {
+    try {
+      const cp = location.pathname.slice(0, location.pathname.lastIndexOf("/") + 1) || "/";
+      document.cookie = "iw_accounts=; Path=" + cp + "; Max-Age=0; SameSite=Lax";
+      document.cookie = "iw_accounts=; Path=/; Max-Age=0";
+    } catch (e) {}
+  }
+  function normalizeAccounts(v) {
+    try {
+      if (typeof v === "string") v = JSON.parse(v);
+      if (v && !Array.isArray(v) && typeof v === "object" && v.user) v = [v];
+      if (!Array.isArray(v)) return [];
+      return v.filter((a) => a && typeof a.user === "string" && a.user);
+    } catch (e) { return []; }
+  }
+  function readAccounts() {
+    let dbList = [];
+    try { dbList = normalizeAccounts(JSON.parse(safeGet("iw.db.accounts") || "[]")); } catch (e) {}
+    if (!dbList.length) {
+      let legacy = [];
+      try { legacy = normalizeAccounts(JSON.parse(safeGet("iw.accounts") || "[]")); } catch (e) {}
+      if (!legacy.length) legacy = normalizeAccounts(accountCookieGet() || "[]");
+      if (legacy.length) {
+        dbList = legacy;
+        if (saveAccountsStore(legacy)) {
+          safeRemove("iw.accounts");
+          accountCookieClear();
+        }
+      }
+    } else {
+      accountCookieClear();
+    }
+    return dbList;
+  }
+  function saveAccountsStore(list) {
+    const json = JSON.stringify(list);
+    const ok = safeSet("iw.db.accounts", json) && safeGet("iw.db.accounts") === json;
+    if (ok) {
+      safeRemove("iw.accounts");
+      accountCookieClear();
+    }
+    return ok;
+  }
+  let accounts = readAccounts();
+  let sessionUser = "";
+  try { sessionUser = localStorage.getItem("iw.session") || ""; } catch (e) {}
+  if (!sessionUser) { try { sessionUser = sessionStorage.getItem("iw.session") || ""; } catch (e) {} }
+  if (!sessionUser && (window.name || "").indexOf("iw:session:") === 0) sessionUser = window.name.slice(11);
+  if (!sessionUser) {
+    try {
+      const m = document.cookie.match(/(?:^|; )iw_session=([^;]*)/);
+      if (m && decodeURIComponent(m[1])) sessionUser = decodeURIComponent(m[1]);
+    } catch (e) {}
+  }
+  let savedName = "";
+  try {
+    const saved = JSON.parse(localStorage.getItem("iw.account") || "{}");
+    if (saved && saved.name) savedName = saved.name;
+  } catch (e) {}
+  let acc = accounts.find((a) => a.user === sessionUser) || null;
+  if (!acc && !sessionUser) acc = accounts[0] || null;
+  if (!acc && sessionUser) {
+    acc = { user: sessionUser, name: savedName || sessionUser, created: "2026-03-12" };
+    accounts.push(acc);
+  }
+  let accName = acc ? (acc.name || acc.user) : (savedName || "韩");
+  let accUser = acc ? acc.user : (sessionUser || "hanqiang");
+  let accCreated = acc ? (acc.created || "2026-03-12") : "2026-03-12";
+  const avEl = $("[data-avatar]"), nickEl = $("[data-nick]");
+  function paintAccount() {
+    avEl.textContent = accName.slice(0, 1);
+    nickEl.textContent = accName;
+  }
+  paintAccount();
+
+  function formModal(opts) {
+    const wrap = document.createElement("div");
+    wrap.className = "modal";
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.style.zIndex = "70";
+    wrap.innerHTML = '<div class="modal-hd"><h2' + (opts.danger ? ' style="color:var(--risk-ink)"' : "") + ">" + opts.title + '</h2><button class="icon-btn" type="button" data-x aria-label="关闭">×</button></div>' +
+      '<div class="modal-bd">' + opts.body + "</div>" +
+      '<div class="modal-ft"><button class="btn btn-ghost btn-sm" type="button" data-x>取消</button><button class="btn ' + (opts.danger ? "btn-danger" : "btn-primary") + ' btn-sm" type="button" data-go>' + opts.confirm + "</button></div>";
+    const scrim = document.createElement("div");
+    scrim.className = "scrim";
+    scrim.style.zIndex = "69";
+    document.body.appendChild(scrim);
+    document.body.appendChild(wrap);
+    const close = () => { wrap.remove(); scrim.remove(); };
+    wrap._close = close;
+    scrim.addEventListener("click", close);
+    $$("[data-x]", wrap).forEach((b) => b.addEventListener("click", close));
+    $("[data-go]", wrap).addEventListener("click", () => {
+      if (opts.onConfirm && opts.onConfirm(wrap) === false) return;
+      close();
+    });
+    const first = $("input", wrap);
+    if (first) first.focus();
+    return wrap;
+  }
+
+  $("[data-edit-profile]").addEventListener("click", () => {
+    formModal({
+      title: "修改资料",
+      confirm: "保存",
+      body: '<div class="field"><label for="acc-name">昵称</label><input class="input" id="acc-name" maxlength="16" value="' + accName + '"></div>' +
+        '<p class="hint mt-2">用户名 ' + accUser + ' 用于登录，不在这里改。</p>',
+      onConfirm(wrap) {
+        const name = $("#acc-name", wrap).value.trim();
+        if (!name) { toast("昵称不能为空", "warn"); return false; }
+        accName = name;
+        if (acc) { acc.name = name; saveAccountsStore(accounts); }
+        safeSet("iw.account", JSON.stringify({ name: name }));
+        paintAccount();
+        toast("资料已更新");
+        log({ actor: "ui", label: "更新账号资料", diff: name });
+      }
+    });
+  });
+
+  $("[data-pass]").addEventListener("click", () => {
+    formModal({
+      title: "修改密码",
+      confirm: "更新密码",
+      body: '<div class="field"><label for="pw-old">当前密码</label><input class="input" id="pw-old" type="password" autocomplete="current-password"></div>' +
+        '<div class="field mt-3"><label for="pw-new">新密码</label><input class="input" id="pw-new" type="password" autocomplete="new-password"></div>' +
+        '<div class="field mt-3"><label for="pw-2">确认新密码</label><input class="input" id="pw-2" type="password" autocomplete="new-password"></div>' +
+        '<p class="hint mt-2">至少 8 位。密码只存在本机，忘记后无法找回。</p>',
+      onConfirm(wrap) {
+        const oldPw = $("#pw-old", wrap).value;
+        const newPw = $("#pw-new", wrap).value;
+        const again = $("#pw-2", wrap).value;
+        if (!oldPw) { toast("先输入当前密码", "warn"); return false; }
+        if (acc && acc.pass && hashPw(oldPw) !== acc.pass) { toast("当前密码不对", "warn"); return false; }
+        if (newPw.length < 8) { toast("新密码至少 8 位", "warn"); return false; }
+        if (newPw !== again) { toast("两次输入不一致", "warn"); return false; }
+        if (acc) {
+          acc.pass = hashPw(newPw);
+        } else {
+          acc = { user: accUser, name: accName, pass: hashPw(newPw), created: accCreated };
+          accounts.push(acc);
+          safeSet("iw.session", accUser);
+        }
+        saveAccountsStore(accounts);
+        toast("密码已更新，只在本机生效");
+        log({ actor: "ui", label: "修改登录密码", diff: "已更新 · 仅本机" });
+      }
+    });
+  });
+
+  const lockMin = $("[data-lock-min]");
+  lockMin.value = safeGet("iw.lockMin") || "30 分钟";
+  if (!lockMin.value) lockMin.value = "30 分钟";
+  lockMin.addEventListener("change", () => {
+    safeSet("iw.lockMin", lockMin.value);
+    toast(lockMin.value === "从不" ? "已关闭空闲自动锁定" : "空闲 " + lockMin.value + " 后自动锁定");
+    log({ actor: "ui", label: "空闲自动锁定", diff: lockMin.value });
+  });
+
+  const logoutRow = $("[data-logout-row]");
+  const logoutBtn = $("[data-logout]", logoutRow);
+  const logoutCancel = $("[data-cancel-logout]", logoutRow);
+  const logoutConfirm = $("[data-confirm-logout]", logoutRow);
+  const logoutTitle = $("[data-logout-title]", logoutRow);
+  const logoutHint = $("[data-logout-hint]", logoutRow);
+  let logoutTimer = 0;
+  function setLogoutConfirm(on, focusBack) {
+    logoutRow.classList.toggle("is-confirming", on);
+    logoutBtn.hidden = on;
+    logoutCancel.hidden = !on;
+    logoutConfirm.hidden = !on;
+    logoutTitle.textContent = on ? "确认退出？" : "当前登录";
+    logoutHint.textContent = on ? "数据留在这台电脑，只结束这次会话。" : "退出后用账号密码重新进入，数据不删";
+    clearTimeout(logoutTimer);
+    if (on) {
+      logoutTimer = setTimeout(() => {
+        if (logoutRow.contains(document.activeElement)) setLogoutConfirm(false, true);
+        else setLogoutConfirm(false);
+      }, 7000);
+      requestAnimationFrame(() => logoutCancel.focus());
+    } else if (focusBack) {
+      logoutBtn.focus();
+    }
+  }
+  logoutBtn.addEventListener("click", () => setLogoutConfirm(true));
+  logoutCancel.addEventListener("click", () => setLogoutConfirm(false, true));
+  logoutRow.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && logoutRow.classList.contains("is-confirming")) {
+      e.stopPropagation();
+      setLogoutConfirm(false, true);
+    }
+  });
+  document.addEventListener("click", (e) => {
+    if (logoutRow.classList.contains("is-confirming") && !logoutRow.contains(e.target)) setLogoutConfirm(false);
+  });
+  logoutConfirm.addEventListener("click", () => {
+    logoutConfirm.disabled = true;
+    logoutCancel.disabled = true;
+    safeRemove("iw.session");
+    try { sessionStorage.removeItem("iw.session"); } catch (e) {}
+    if ((window.name || "").indexOf("iw:session:") === 0) window.name = "";
+    try {
+      const cp = location.pathname.slice(0, location.pathname.lastIndexOf("/") + 1) || "/";
+      document.cookie = "iw_session=; Path=" + cp + "; Max-Age=0";
+      document.cookie = "iw_session=; Path=/; Max-Age=0";
+    } catch (e) {}
+    log({ actor: "system", label: "退出登录", diff: accUser });
+    toast("已退出，正在回到登录页");
+    setTimeout(() => { location.href = "login.html?next=settings.html"; }, 500);
+  });
+
+  $("[data-backup]").addEventListener("click", () => {
+    toast("已备份到 iw-backup-1118.db");
+    log({ actor: "system", label: "立即备份", diff: "本机 · iw-backup-1118.db" });
+  });
+
+  $("[data-export-all]").addEventListener("click", async () => {
+    const ok = await confirm({ title: "导出全部数据？", body: "打包这台电脑上的条目、成稿、排期与时间线，不含账号密码。", confirm: "导出 JSON" });
+    if (!ok) return;
+    toast("已导出 iw-export-1118.json");
+    log({ actor: "system", label: "导出全部数据", diff: "JSON · 本机 · 不含凭据" });
+  });
+
+  $("[data-clear-sample]").addEventListener("click", async () => {
+    const ok = await confirm({ title: "清空示例数据？", body: "只删除带 sample 标记的 6 条；自己记的灵感会保留。", confirm: "清空示例" });
+    if (!ok) return;
+    toast("示例数据已清空");
+    log({ actor: "system", label: "清空示例数据", diff: "6 条 sample" });
+  });
+
+  $("[data-wipe]").addEventListener("click", () => {
+    const wrap = document.createElement("div");
+    wrap.className = "modal";
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.style.zIndex = "70";
+    wrap.innerHTML = '<div class="modal-hd"><h2 style="color:var(--risk-ink)">清空当前账号的全部数据</h2><button class="icon-btn" type="button" data-x aria-label="关闭">×</button></div>' +
+      '<div class="modal-bd"><p style="font-size:11px;line-height:1.65">将删除当前账号下的 24 条内容、9 个成稿、5 条排期与 1,284 步时间线。删除前会在本机自动备份一次。此操作不可撤销。</p>' +
+      '<div class="field mt-3"><label for="wipe-in">输入「清空」确认</label><input class="input" id="wipe-in" placeholder="清空" autocomplete="off"></div></div>' +
+      '<div class="modal-ft"><button class="btn btn-ghost btn-sm" type="button" data-x>取消</button><button class="btn btn-danger btn-sm" type="button" data-go disabled>确认清空</button></div>';
+    const scrim = document.createElement("div");
+    scrim.className = "scrim";
+    scrim.style.zIndex = "69";
+    document.body.appendChild(scrim);
+    document.body.appendChild(wrap);
+    const closeWipe = () => { wrap.remove(); scrim.remove(); };
+    scrim.addEventListener("click", closeWipe);
+    const input = $("#wipe-in", wrap), go = $("[data-go]", wrap);
+    input.addEventListener("input", () => { go.disabled = input.value.trim() !== "清空"; });
+    $$("[data-x]", wrap).forEach((b) => b.addEventListener("click", closeWipe));
+    go.addEventListener("click", () => {
+      closeWipe();
+      toast("原型演示：真实环境会先备份再清空", "warn");
+      log({ actor: "system", label: "清空全部数据", diff: "双重确认 · 已备份" });
+    });
+    input.focus();
+  });
+})();
+</script>
+</body>
+</html>

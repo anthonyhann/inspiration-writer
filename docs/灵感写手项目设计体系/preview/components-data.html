@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据组件 · 灵感写手设计体系</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="preview.css">
+<style>
+  /* 内嵌评审基线：外部样式尚未加载时，正文、链接与代码仍然可读 */
+  :root { color-scheme: light; }
+  body { margin: 0; background: #ffffff; color: #1d1d1f; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif; }
+  img, svg { max-width: 100%; }
+  a { color: #0066cc; }
+  code, pre, kbd { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+</head>
+<body class="pv">
+<header class="pv-top">
+  <div class="pv-wrap pv-top-in">
+    <a class="pv-brand" href="index.html"><img src="../assets/brand/mark.svg" alt="">灵感写手 · 设计体系</a>
+    <div class="pv-crumb"><span class="pv-crumb-long">评审卡</span><span class="sep"></span><b>06 / 11</b><span>数据</span></div>
+  </div>
+</header>
+
+<main class="pv-wrap pv-main">
+  <div class="pv-head">
+    <p class="pv-kicker">Data · 数字是主角</p>
+    <h1>先给数，再给表，<br>最后给解释。</h1>
+    <p class="pv-lead">统计条在页面顶部，24px 数值回答「今天怎么样」；表格负责逐条追踪；时间线负责回答「谁、在什么时候、动了什么」。三者共用同一套发丝线与 mono 注脚。</p>
+  </div>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>统计条</h2><span class="pv-count">4 UP</span></div>
+    <div class="pv-grid pv-grid--4">
+      <div class="iw-stat">
+        <div class="k">本周新增灵感</div>
+        <div class="v">26 <small>条</small></div>
+        <div class="f"><span class="iw-delta-up">+8</span> 较上周 · 示例</div>
+      </div>
+      <div class="iw-stat">
+        <div class="k">待确认内容</div>
+        <div class="v">3 <small>条</small></div>
+        <div class="f">2 条停在「一起修改」</div>
+      </div>
+      <div class="iw-stat">
+        <div class="k">本周已发布</div>
+        <div class="v">6 <small>/ 9</small></div>
+        <div class="f"><span class="iw-delta-up">+2</span> 提前完成</div>
+      </div>
+      <div class="iw-stat">
+        <div class="k">渠道读数</div>
+        <div class="v" style="font-size:17px;font-weight:500;color:var(--iw-ink-3)">未归一</div>
+        <div class="f"><span class="iw-badge iw-badge--warn">24h 后回采</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>发布状态表</h2><span class="pv-count">5 ROWS</span></div>
+    <div class="pv-block pv-block--flush" style="overflow-x:auto">
+      <table class="iw-table">
+        <thead><tr><th>标题</th><th>渠道</th><th>状态</th><th>引擎</th><th>时间</th><th style="text-align:right">操作</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="t-title">AI 剪辑的第三次浪潮</span></td>
+            <td><span class="iw-platform iw-platform--bili">B站</span></td>
+            <td><span class="iw-badge iw-badge--ok">已发布</span></td>
+            <td><span class="iw-mono">deepseek-v3</span></td>
+            <td><span class="iw-mono">11-17 20:00</span></td>
+            <td style="text-align:right"><button class="iw-btn iw-btn-sm iw-btn-ghost">回执</button></td>
+          </tr>
+          <tr>
+            <td><span class="t-title">一个人做内容的第 100 天</span></td>
+            <td><span class="iw-platform iw-platform--xhs">小红书</span></td>
+            <td><span class="iw-badge iw-badge--ok">已发布</span></td>
+            <td><span class="iw-mono">deepseek-v3</span></td>
+            <td><span class="iw-mono">11-17 12:30</span></td>
+            <td style="text-align:right"><button class="iw-btn iw-btn-sm iw-btn-ghost">回执</button></td>
+          </tr>
+          <tr>
+            <td><span class="t-title">我的 3 个失败选题</span></td>
+            <td><span class="iw-platform iw-platform--wechat">公众号</span></td>
+            <td><span class="iw-badge iw-badge--warn">待审核</span></td>
+            <td><span class="iw-mono">doubao-pro</span></td>
+            <td><span class="iw-mono">11-18 09:10</span></td>
+            <td style="text-align:right"><button class="iw-btn iw-btn-sm iw-btn-secondary">去审核</button></td>
+          </tr>
+          <tr>
+            <td><span class="t-title">写作不是输出，是逼近</span></td>
+            <td><span class="iw-platform iw-platform--zhihu">知乎</span></td>
+            <td><span class="iw-badge iw-badge--accent">发布中</span></td>
+            <td><span class="iw-mono">deepseek-v3</span></td>
+            <td><span class="iw-mono">11-18 10:02</span></td>
+            <td style="text-align:right"><button class="iw-btn iw-btn-sm iw-btn-ghost">停止</button></td>
+          </tr>
+          <tr class="is-risk">
+            <td><span class="t-title">周四直播的复盘</span></td>
+            <td><span class="iw-platform iw-platform--douyin">抖音</span></td>
+            <td><span class="iw-badge iw-badge--risk">失败转人工</span></td>
+            <td><span class="iw-mono">doubao-pro</span></td>
+            <td><span class="iw-mono">11-18 08:44</span></td>
+            <td style="text-align:right"><button class="iw-btn iw-btn-sm iw-btn-primary">转人工</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="pv-note"><b>状态机</b>：待审核 → 已批准 → 发布中 → 已发布 / 失败转人工。没有回执就不能写「已发布」；读数缺失写「未归一」，不写 0。</p>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>时间线</h2><span class="pv-count">5 ACTORS</span></div>
+    <div class="pv-grid pv-grid--2">
+      <div class="pv-block">
+        <p class="pv-demo-label">内容工作区 · 逐步可回退</p>
+        <div class="iw-timeline">
+          <div class="iw-tl-row" data-actor="ui">
+            <span class="iw-tl-dot"></span>
+            <div class="iw-tl-body"><b>你</b> 在第 3 段补了一句具体数字<div class="iw-tl-meta">10:02 · UI · 可回退</div></div>
+          </div>
+          <div class="iw-tl-row" data-actor="chat">
+            <span class="iw-tl-dot"></span>
+            <div class="iw-tl-body"><b>写手</b> 把开头从背景改成了结论<div class="iw-tl-meta">10:03 · CHAT · diff +12 −18</div></div>
+          </div>
+          <div class="iw-tl-row" data-actor="mcp">
+            <span class="iw-tl-dot"></span>
+            <div class="iw-tl-body"><b>素材库</b> 取回 2 条引用与 1 张封面<div class="iw-tl-meta">10:03 · MCP · 3 items</div></div>
+          </div>
+          <div class="iw-tl-row" data-actor="publish">
+            <span class="iw-tl-dot"></span>
+            <div class="iw-tl-body"><b>发布器</b> 生成小红书渠道版并校验<div class="iw-tl-meta">10:04 · PUBLISH · 1 警告</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-block">
+        <p class="pv-demo-label">提示与空态</p>
+        <div class="iw-callout iw-callout--ok"><span>✓</span><div>5 个渠道版已通过校验。小红书标题 19/20 字，B站封面 16:9 已补齐。</div></div>
+        <div class="iw-callout iw-callout--warn" style="margin-top:8px"><span>⚠</span><div>引擎降级 · deepseek → doubao。生成质量可能下降，稍后可重试。</div></div>
+        <div class="iw-callout iw-callout--risk" style="margin-top:8px"><span>✗</span><div>抖音渠道失败：授权过期。需要重新登录后再发，其余渠道不受影响。</div></div>
+        <div class="iw-empty" style="margin-top:8px">没有符合条件的灵感。按 ⌘N 记一条，或换个类型。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>进度与节奏</h2><span class="pv-count">WEEK 46</span></div>
+    <div class="pv-block">
+      <div class="iw-row-between" style="align-items:flex-end;gap:24px;flex-wrap:wrap">
+        <div>
+          <div class="iw-meta">本周节奏 · 示例数据</div>
+          <div style="display:flex;align-items:flex-end;gap:9px;height:74px;margin-top:12px">
+            <div style="width:26px;height:34px;border-radius:6px;background:var(--iw-ink)"></div>
+            <div style="width:26px;height:52px;border-radius:6px;background:var(--iw-ink)"></div>
+            <div style="width:26px;height:22px;border-radius:6px;background:color-mix(in oklab,var(--iw-ink) 13%,var(--iw-bg))"></div>
+            <div style="width:26px;height:64px;border-radius:6px;background:var(--iw-ink)"></div>
+            <div style="width:26px;height:44px;border-radius:6px;background:var(--iw-ink)"></div>
+            <div style="width:26px;height:30px;border-radius:6px;background:color-mix(in oklab,var(--iw-ink) 13%,var(--iw-bg))"></div>
+            <div style="width:26px;height:0;border-radius:3px;background:var(--iw-line);border-top:2px dashed var(--iw-line)"></div>
+          </div>
+          <div class="iw-row" style="gap:9px;margin-top:7px">
+            <span class="iw-mono" style="width:26px;text-align:center;color:var(--iw-ink-4)">一</span>
+            <span class="iw-mono" style="width:26px;text-align:center;color:var(--iw-ink-4)">二</span>
+            <span class="iw-mono" style="width:26px;text-align:center;color:var(--iw-ink-4)">三</span>
+            <span class="iw-mono" style="width:26px;text-align:center;color:var(--iw-ink-4)">四</span>
+            <span class="iw-mono" style="width:26px;text-align:center;color:var(--iw-ink-4)">五</span>
+            <span class="iw-mono" style="width:26px;text-align:center;color:var(--iw-ink-4)">六</span>
+            <span class="iw-mono" style="width:26px;text-align:center;color:var(--iw-ink-4)">日</span>
+          </div>
+        </div>
+        <div style="min-width:220px">
+          <div class="iw-meta">本周已发</div>
+          <div style="font-size:44px;line-height:1;font-weight:600;letter-spacing:-0.03em;font-variant-numeric:tabular-nums">6<span style="font-size:14px;color:var(--iw-ink-3);font-weight:400"> / 9 条</span></div>
+          <div class="iw-body" style="font-size:12px;color:var(--iw-ink-3);margin-top:8px">周五 20:00 还空着；周六留白。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pv-foot">
+    <a href="components-buttons.html">← 按钮</a>
+    <a class="next" href="components-forms.html">表单与输入台 →</a>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>发布中心 · 灵感写手</title>
+<script>try{var t=localStorage.getItem("iw.theme");if(t==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .pstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .pstats .card { padding: 9px 11px; display: flex; align-items: center; gap: 9px; }
+  .pstats .v { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .pstats .k { font-size: 10.5px; color: var(--ink-3); }
+  .chan-legend .right { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
+  .chan-legend { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 0 0 10px; font-size: 10.5px; color: var(--ink-3); }
+  .chan-legend .lg { display: inline-flex; align-items: center; gap: 5px; }
+  .chan-legend .lg i { width: 6px; height: 6px; border-radius: 50%; }
+  .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: start; }
+  .col { background: var(--panel-2); border: 1px solid var(--line-soft); border-radius: 10px; display: flex; flex-direction: column; min-height: 200px; }
+  .col-hd { display: flex; align-items: center; gap: 7px; padding: 9px 10px; border-bottom: 1px solid var(--line-soft); }
+  .col-hd h2 { font-size: 11.5px; font-weight: 600; }
+  .col-hd .n { font-family: var(--font-mono); font-size: 9px; color: var(--ink-4); border: 1px solid var(--line); border-radius: 980px; padding: 1px 5px; }
+  .col-hd .r { margin-left: auto; font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-4); letter-spacing: .06em; }
+  .col-body { padding: 7px; display: grid; gap: 7px; }
+  .col--risk .col-hd h2 { color: var(--risk-ink); }
+  .pcard { background: var(--panel); border: 1px solid var(--line-soft); border-radius: 8px; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; transition: border-color var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard); }
+  .pcard:hover { border-color: var(--line); transform: translateY(-1px); }
+  .pcard[hidden] { display: none; }
+  .pcard-top { display: flex; align-items: center; gap: 5px; }
+  .pcard h3 { font-size: 12px; font-weight: 600; line-height: 1.5; letter-spacing: -0.005em; }
+  .pcard .sub { font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-4); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .pcard .foot { display: flex; align-items: center; gap: 6px; margin-top: 1px; }
+  .chan { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .03em; border: 1px solid var(--line); border-radius: 3px; padding: 1px 4px; color: var(--ink-3); }
+  .chan--e { border-color: color-mix(in oklab, var(--accent) 34%, var(--panel)); color: var(--link); }
+  .chan--h { border-color: color-mix(in oklab, var(--warn) 46%, var(--panel)); color: var(--warn-ink); }
+  .pcard .prog { height: 2px; margin-top: 2px; }
+  .pcard .prog i { background: var(--accent); transition: width 1s linear; }
+  .pcard--ready { border-color: color-mix(in oklab, var(--accent) 36%, var(--line-soft)); }
+  .pcard .bigready { width: 100%; justify-content: center; }
+  .metric { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; border-top: 1px solid var(--line-soft); padding-top: 6px; margin-top: 2px; }
+  .metric div { font-family: var(--font-mono); font-size: 8px; color: var(--ink-4); }
+  .metric b { display: block; font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; margin-top: 1px; font-weight: 500; }
+  .metric b.na { color: var(--ink-4); font-size: 9px; font-weight: 400; }
+  .gate { border: 1px solid var(--line-soft); border-radius: var(--radius-sm); overflow: hidden; margin-top: 10px; }
+  .gate-hd { display: flex; align-items: center; gap: 6px; padding: 7px 9px; background: var(--panel-2); border-bottom: 1px solid var(--line-soft); font-size: 11px; font-weight: 600; }
+  .gate-row { display: grid; grid-template-columns: 15px minmax(0,1fr) auto; gap: 7px; padding: 6px 9px; border-bottom: 1px solid var(--line-soft); font-size: 11px; }
+  .gate-row:last-child { border-bottom: 0; }
+  .gate-row small { display: block; color: var(--ink-4); font-size: 10px; margin-top: 1px; }
+  .gi { width: 14px; height: 14px; border-radius: 50%; display: grid; place-items: center; font-size: 8.5px; margin-top: 1px; }
+  .gi.ok { background: color-mix(in oklab, var(--success) 14%, var(--panel)); color: var(--ok-ink); }
+  .gi.warn { background: color-mix(in oklab, var(--warn) 20%, var(--panel)); color: var(--warn-ink); }
+  .preview { border: 1px solid var(--line-soft); border-radius: var(--radius-sm); overflow: hidden; }
+  .preview .pv-art { height: 146px; background: var(--panel-2); position: relative; }
+  .preview .pv-art .big { position: absolute; left: 14px; right: 14px; bottom: 11px; font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
+  .preview .pv-body { padding: 11px 12px; border-top: 1px solid var(--line-soft); }
+  .preview .pv-body h3 { font-size: 13px; font-weight: 600; line-height: 1.5; }
+  .preview .pv-body p { font-size: 11px; color: var(--ink-3); line-height: 1.7; margin-top: 4px; }
+  .kv { display: grid; grid-template-columns: 76px minmax(0,1fr); gap: 6px 10px; font-size: 11.5px; margin-top: 12px; }
+  .kv .k { color: var(--ink-4); font-family: var(--font-mono); font-size: 9px; letter-spacing: .04em; padding-top: 2px; }
+  .kv .v { color: var(--ink-2); }
+  .empty-col { border: 1px dashed var(--line); border-radius: 6px; padding: 16px 8px; text-align: center; font-size: 10px; color: var(--ink-4); }
+  @media (max-width: 1180px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 760px) { .board { grid-template-columns: minmax(0, 1fr); } .pstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .export-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 12px; padding: 11px 13px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel); }
+  .export-bar .eb-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .export-bar .eb-main b { font-size: 11px; font-weight: 600; }
+  .export-bar .eb-main .mono { font-size: 9px; color: var(--ink-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .export-bar .eb-side { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+  .export-bar .eb-meta { font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-4); white-space: nowrap; }
+  .dw-export { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding: 9px 10px; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); background: var(--well); }
+  .dw-export .p { margin-top: 2px; font-family: var(--font-mono); font-size: 9px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dw-export > div { min-width: 0; }
+</style>
+  <script src="assets/auth.js"></script>
+</head>
+<body data-page="publish" data-nav="publish" data-group="运营" data-title="发布" data-demo="1">
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="page">
+      <div class="page-inner">
+        <div class="page-head" data-od-id="publish-head">
+          <div>
+            <div class="eyebrow">运营 · 发布中心</div>
+            <h1>发布中心</h1>
+            <p class="lead">十个渠道，一套状态机。机器不碰登录态：能自动的走本地导出，半自动的等你在浏览器里确认，其余出包。</p>
+          </div>
+          <div class="page-head-actions">
+            <button class="btn btn-ghost btn-sm" type="button" data-open-timeline>发布记录</button>
+            <button class="btn btn-secondary btn-sm" type="button" data-rule>通道说明</button>
+            <button class="btn btn-primary btn-sm" type="button" data-review-first>开始审核</button>
+          </div>
+        </div>
+
+        <div class="pstats">
+          <div class="card"><span class="badge badge--warn" style="height:26px;width:26px;justify-content:center;padding:0">3</span><div><div class="v" data-cnt="review">3</div><div class="k">待审核 · 最早今天 20:00</div></div></div>
+          <div class="card"><span class="badge badge--accent" style="height:26px;width:26px;justify-content:center;padding:0">2</span><div><div class="v">2</div><div class="k">已批准 / 发布中</div></div></div>
+          <div class="card"><span class="badge badge--ok" style="height:26px;width:26px;justify-content:center;padding:0">9</span><div><div class="v">9</div><div class="k">本周已发布</div></div></div>
+          <div class="card"><span class="badge badge--risk" style="height:26px;width:26px;justify-content:center;padding:0">1</span><div><div class="v" style="color:var(--risk-ink)">1</div><div class="k">失败 / 待转人工</div></div></div>
+        </div>
+
+        <div class="chan-legend">
+          <span class="lg"><i style="background:var(--accent)"></i>本地导出 · 内置引擎</span>
+          <span class="lg"><i style="background:var(--warn)"></i>ego-lite 半自动 · 你点最后一下</span>
+          <span class="lg"><i style="background:var(--ink-4)"></i>人工出包 · 只给文件</span>
+          <span class="right row" style="gap:5px">
+            <span class="mono" style="color:var(--ink-4)">渠道</span>
+            <button class="chip is-on" type="button" data-f="all">全部</button>
+            <button class="chip" type="button" data-f="xhs">小红书</button>
+            <button class="chip" type="button" data-f="douyin">抖音</button>
+            <button class="chip" type="button" data-f="bili">B 站</button>
+            <button class="chip" type="button" data-f="sph">视频号</button>
+            <button class="chip" type="button" data-f="weibo">微博</button>
+            <button class="chip" type="button" data-f="wx">公众号</button>
+            <button class="chip" type="button" data-f="zhihu">知乎</button>
+            <button class="chip" type="button" data-f="juejin">掘金</button>
+            <button class="chip" type="button" data-f="x">推特 X</button>
+            <button class="chip" type="button" data-f="toutiao">今日头条</button>
+          </span>
+        </div>
+
+        <div class="board" data-od-id="publish-board">
+          <section class="col" data-col="review">
+            <div class="col-hd"><h2>待审核</h2><span class="n" data-n="review">3</span><span class="r">HUMAN GATE</span></div>
+            <div class="col-body">
+              <article class="pcard" data-job="j1" data-ch="xhs">
+                <div class="pcard-top"><span class="platform platform--xhs">小红书</span><span class="badge badge--warn" style="height:17px;padding:0 6px"><i class="bd"></i>待审核</span><span class="right mono" style="color:var(--ink-4)">#0148</span></div>
+                <h3>AI 编程工具的三条分水岭</h3>
+                <div class="sub"><span>今天 20:00</span><span class="dot-sep"></span><span class="chan chan--e">本地导出</span></div>
+                <div class="foot"><span class="hint" style="font-size:9.5px">校验 ✓ 4 / ⚠ 0 / ✗ 0</span><button class="btn btn-secondary btn-sm right" type="button" data-review="j1">审核</button></div>
+              </article>
+              <article class="pcard pcard--ready" data-job="j2" data-ch="bili">
+                <div class="pcard-top"><span class="platform platform--bili">B 站</span><span class="badge badge--warn" style="height:17px;padding:0 6px"><i class="bd"></i>待审核</span><span class="right mono" style="color:var(--ink-4)">#0145</span></div>
+                <h3>录一遍我的发布流水线</h3>
+                <div class="sub"><span>今天 21:30</span><span class="dot-sep"></span><span class="chan chan--h">ego-lite 半自动</span></div>
+                <div class="hint" style="font-size:9.5px">6 个分镜 · 封面 16:9 · 字幕已校对</div>
+                <button class="btn btn-secondary btn-sm bigready" type="button" data-review="j2">已备料，等你确认</button>
+              </article>
+              <article class="pcard" data-job="j3" data-ch="wx">
+                <div class="pcard-top"><span class="platform platform--wx">公众号</span><span class="badge badge--warn" style="height:17px;padding:0 6px"><i class="bd"></i>待审核</span><span class="right mono" style="color:var(--ink-4)">#0141</span></div>
+                <h3>Cursor 涨价后的替代清单</h3>
+                <div class="sub"><span>明天 09:00</span><span class="dot-sep"></span><span class="chan chan--e">本地导出</span></div>
+                <div class="foot"><span class="hint" style="font-size:9.5px;color:var(--warn-ink)">⚠ 1 项外链提示</span><button class="btn btn-secondary btn-sm right" type="button" data-review="j3">审核</button></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="col" data-col="running">
+            <div class="col-hd"><h2>已批准 / 发布中</h2><span class="n" data-n="running">2</span><span class="r">RUNNING</span></div>
+            <div class="col-body">
+              <article class="pcard" data-job="j4" data-ch="xhs">
+                <div class="pcard-top"><span class="platform platform--xhs">小红书</span><span class="badge badge--accent" style="height:17px;padding:0 6px"><i class="bd"></i>发布中</span><span class="right mono" style="color:var(--ink-4)">#0119</span></div>
+                <h3>我把写作流程拆成了五个步骤</h3>
+                <div class="prog"><i style="width:50%"></i></div>
+                <div class="sub"><span>本地导出 · 准备封面 2 / 4</span><span class="right">~22s</span></div>
+              </article>
+              <article class="pcard pcard--ready" data-job="j5" data-ch="x">
+                <div class="pcard-top"><span class="platform platform--x">推特 X</span><span class="badge badge--accent" style="height:17px;padding:0 6px"><i class="bd"></i>等你确认</span><span class="right mono" style="color:var(--ink-4)">#0121</span></div>
+                <h3>三条分水岭（英文长帖）</h3>
+                <div class="hint" style="font-size:9.5px">ego-lite 已打开编辑器并填好全部内容，浏览器停在预览页。</div>
+                <button class="btn btn-primary btn-sm bigready" type="button" data-ego="j5">已就绪，请在浏览器中确认发布</button>
+              </article>
+            </div>
+          </section>
+
+          <section class="col" data-col="done">
+            <div class="col-hd"><h2>已发布</h2><span class="n" data-n="done">9</span><span class="r">READBACK</span></div>
+            <div class="col-body">
+              <article class="pcard" data-job="j6" data-ch="wx">
+                <div class="pcard-top"><span class="platform platform--wx">公众号</span><span class="badge badge--ok" style="height:17px;padding:0 6px"><i class="bd"></i>已发布</span></div>
+                <h3>从 0 到 1 的第二周复盘</h3>
+                <div class="sub"><span>11-12 21:30</span><span class="dot-sep"></span><span>24h 回采</span></div>
+                <div class="metric">
+                  <div>阅读<b>1,842</b></div>
+                  <div>在看<b>63</b></div>
+                  <div>涨粉<b>+12</b></div>
+                </div>
+              </article>
+              <article class="pcard" data-job="j7" data-ch="zhihu">
+                <div class="pcard-top"><span class="platform platform--zhihu">知乎</span><span class="badge badge--ok" style="height:17px;padding:0 6px"><i class="bd"></i>已发布</span></div>
+                <h3>我把 Notion 换成了本地 Markdown</h3>
+                <div class="sub"><span>11-14 18:20</span><span class="dot-sep"></span><span>72h 回采</span></div>
+                <div class="metric">
+                  <div>阅读<b>12,408</b></div>
+                  <div>赞同<b>806</b></div>
+                  <div>收藏<b>2,190</b></div>
+                </div>
+              </article>
+              <article class="pcard" data-job="j8" data-ch="xhs">
+                <div class="pcard-top"><span class="platform platform--xhs">小红书</span><span class="badge badge--ok" style="height:17px;padding:0 6px"><i class="bd"></i>已发布</span></div>
+                <h3>图集：一周桌面变化</h3>
+                <div class="sub"><span>11-16 20:05</span><span class="dot-sep"></span><span>24h 未到</span></div>
+                <div class="metric">
+                  <div>阅读<b class="na">未回采</b></div>
+                  <div>赞<b class="na">未回采</b></div>
+                  <div>藏<b class="na">未回采</b></div>
+                </div>
+              </article>
+              <article class="pcard" data-job="j9" data-ch="bili">
+                <div class="pcard-top"><span class="platform platform--bili">B 站</span><span class="badge badge--ok" style="height:17px;padding:0 6px"><i class="bd"></i>已发布</span></div>
+                <h3>用 Claude Code 重构 10 年老项目</h3>
+                <div class="sub"><span>11-10 19:00</span><span class="dot-sep"></span><span>7d 回采</span></div>
+                <div class="metric">
+                  <div>播放<b>4.2 万</b></div>
+                  <div>点赞<b>3,120</b></div>
+                  <div>投币<b>1,408</b></div>
+                </div>
+              </article>
+              <article class="pcard" data-ch="douyin">
+                <div class="pcard-top"><span class="platform platform--douyin">抖音</span><span class="badge badge--ok" style="height:17px;padding:0 6px"><i class="bd"></i>已发布</span></div>
+                <h3>30 秒看懂 Agent 和聊天机器人差在哪</h3>
+                <div class="sub"><span>11-15 20:00</span><span class="dot-sep"></span><span>72h 回采</span></div>
+                <div class="metric"><div>播放<b>5.6 万</b></div><div>赞<b>1,204</b></div><div>评<b>320</b></div></div>
+              </article>
+              <article class="pcard" data-ch="sph">
+                <div class="pcard-top"><span class="platform platform--sph">视频号</span><span class="badge badge--ok" style="height:17px;padding:0 6px"><i class="bd"></i>已发布</span></div>
+                <h3>潮汐式工作法：两小时深潜，一小时靠岸</h3>
+                <div class="sub"><span>11-14 12:00</span><span class="dot-sep"></span><span>72h 回采</span></div>
+                <div class="metric"><div>播放<b>2.4 万</b></div><div>赞<b>418</b></div><div>评<b>96</b></div></div>
+              </article>
+              <article class="pcard" data-ch="weibo">
+                <div class="pcard-top"><span class="platform platform--weibo">微博</span><span class="badge badge--ok" style="height:17px;padding:0 6px"><i class="bd"></i>已发布</span></div>
+                <h3>三条分水岭（微博版）</h3>
+                <div class="sub"><span>11-13 18:10</span><span class="dot-sep"></span><span>7d 回采</span></div>
+                <div class="metric"><div>阅读<b>1.8 万</b></div><div>转发<b>264</b></div><div>评<b>58</b></div></div>
+              </article>
+              <article class="pcard" data-ch="juejin">
+                <div class="pcard-top"><span class="platform platform--juejin">掘金</span><span class="badge badge--ok" style="height:17px;padding:0 6px"><i class="bd"></i>已发布</span></div>
+                <h3>我把写作流程拆成了五个步骤</h3>
+                <div class="sub"><span>11-11 10:20</span><span class="dot-sep"></span><span>7d 回采</span></div>
+                <div class="metric"><div>阅读<b>9,240</b></div><div>赞<b>386</b></div><div>藏<b>1,102</b></div></div>
+              </article>
+              <article class="pcard" data-ch="toutiao">
+                <div class="pcard-top"><span class="platform platform--toutiao">今日头条</span><span class="badge badge--ok" style="height:17px;padding:0 6px"><i class="bd"></i>已发布</span></div>
+                <h3>Cursor 涨价后的替代清单（头条版）</h3>
+                <div class="sub"><span>11-10 09:00</span><span class="dot-sep"></span><span>7d 回采</span></div>
+                <div class="metric"><div>阅读<b>3.2 万</b></div><div>赞<b>512</b></div><div>评<b>84</b></div></div>
+              </article>
+              <div class="empty-col" data-empty="done" hidden>暂无已发布</div>
+            </div>
+          </section>
+
+          <section class="col col--risk" data-col="failed">
+            <div class="col-hd"><h2>失败 / 转人工</h2><span class="n" data-n="failed">1</span><span class="r">FALLBACK</span></div>
+            <div class="col-body">
+              <article class="pcard" data-job="j10" data-ch="bili">
+                <div class="pcard-top"><span class="platform platform--bili">B 站</span><span class="badge badge--risk" style="height:17px;padding:0 6px"><i class="bd"></i>失败</span><span class="right mono" style="color:var(--ink-4)">#0145</span></div>
+                <h3>录一遍我的发布流水线（B 站版）</h3>
+                <div class="hint" style="font-size:9.5px;color:var(--risk-ink)">封面尺寸不符：要求 16:9，实际 3:4（1080×1440）</div>
+                <div class="sub"><span>本地导出失败 422</span><span class="dot-sep"></span><span>不重试</span></div>
+                <div class="foot"><button class="btn btn-secondary btn-sm" type="button" data-manual="j10">转人工出包</button><button class="btn-link" type="button" data-why="封面 3:4 无法用于 B 站，已保留原图与出包目录，人工换封面后可重发。">原因</button></div>
+              </article>
+              <div class="empty-col">失败任务不会静默重试</div>
+            </div>
+          </section>
+        </div>
+
+        <div class="export-bar" data-export-bar>
+          <div class="eb-main">
+            <b>本地导出 · 4 个发布包</b>
+            <span class="mono">~/Documents/灵感写手/exports/2026-11-18</span>
+          </div>
+          <div class="eb-side">
+            <span class="eb-meta">今天 19:38 · 8.2 MB</span>
+            <button class="btn btn-secondary btn-sm" type="button" data-open-export>打开导出目录</button>
+          </div>
+        </div>
+
+        <p class="hint mt-3">读不到的数据写「未回采」，不写 0。24h / 72h / 7d 三档口径分开显示，不混在一列。</p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="scrim" data-scrim hidden></div>
+<aside class="drawer" data-drawer hidden aria-label="审核物料">
+  <div class="drawer-hd">
+    <h2 data-dw-title>审核</h2>
+    <span class="badge badge--warn" data-dw-badge><i class="bd"></i>待审核</span>
+    <div class="right"><button class="icon-btn" type="button" data-dw-close aria-label="关闭"><svg class="ic" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.4 3.4l9.2 9.2M12.6 3.4 3.4 12.6"/></svg></button></div>
+  </div>
+  <div class="drawer-bd">
+    <div class="preview">
+      <div class="pv-art art"><svg viewBox="0 0 480 146" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 36H480M0 73H480M0 110H480" stroke="currentColor" stroke-opacity=".09"/><circle cx="372" cy="60" r="58" fill="none" stroke="currentColor" stroke-opacity=".22"/><path d="M372 0v146" stroke="currentColor" stroke-opacity=".28"/><path d="M286 60h172" stroke="var(--accent)" stroke-width="1.6"/></svg><div class="big" data-dw-big>三条分水岭</div></div>
+      <div class="pv-body">
+        <h3 data-dw-name>AI 编程工具的三条分水岭</h3>
+        <p data-dw-excerpt>AI 编程工具真正的差别不在补全速度，而在敢不敢让它直接动仓库、以及改动能不能单步回退。</p>
+      </div>
+    </div>
+    <div class="kv">
+      <div class="k">CHANNEL</div><div class="v" data-dw-ch>小红书 · 图文</div>
+      <div class="k">SCHEDULE</div><div class="v" data-dw-time>今天 20:00</div>
+      <div class="k">ROUTE</div><div class="v" data-dw-route>本地导出 · 内置引擎</div>
+      <div class="k">ASSETS</div><div class="v" data-dw-assets>封面 1 · 配图 3 · 话题 4 · 首评 1</div>
+      <div class="k">ENGINE</div><div class="v">WorkBuddy · GLM-5.3 <span class="badge badge--ok badge--mono" style="margin-left:4px">无降级</span></div>
+    </div>
+    <div class="gate">
+      <div class="gate-hd">物料校验闸 <span class="mono" style="color:var(--ink-4);font-weight:400" data-dw-gate>4 项</span></div>
+      <div data-dw-checks></div>
+    </div>
+    <div class="dw-export" data-dw-exportwrap hidden>
+      <div>
+        <div style="font-size:10.5px;font-weight:600">导出目录</div>
+        <div class="p">~/Documents/灵感写手/exports/2026-11-18</div>
+      </div>
+      <button class="btn btn-secondary btn-sm" type="button" data-dw-export>打开目录</button>
+    </div>
+    <div class="callout mt-3" data-dw-note>
+      <svg class="ic" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v4M8 4.9v.2"/></svg>
+      <div>通过后会在本机直接导出并发布。发布动作、通道、结果都会写进时间线；失败不重试，直接转人工。</div>
+    </div>
+    <p class="hint mt-3">这是发布前最后一道人工闸。素材、标题、话题、首评都可在这里退回修改。</p>
+  </div>
+  <div class="drawer-ft">
+    <button class="btn btn-ghost btn-sm" type="button" data-dw-reject>退回修改</button>
+    <span class="right row" style="gap:8px">
+      <span class="mono" style="color:var(--ink-4)" data-dw-seq>#0148</span>
+      <button class="btn btn-primary btn-sm" type="button" data-dw-approve>通过并发布</button>
+    </span>
+  </div>
+</aside>
+
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  const { $, $$, toast, confirm, log, esc } = window.IW;
+
+  const JOBS = {
+    j1: { title: "AI 编程工具的三条分水岭", channel: "小红书 · 图文", ch: "xhs", time: "今天 20:00", route: "本地导出 · 内置引擎", type: "easel",
+      assets: "封面 1 · 配图 3 · 话题 4 · 首评 1", big: "三条分水岭",
+      checks: [["ok", "「AI 生成」字样", "正文 / 封面 / 配图说明 0 处"], ["ok", "标题字数", "18 / 20 字"], ["ok", "禁外链", "0 个站外链接"], ["ok", "话题与 CTA", "话题 4 · 文末指引 1"]] },
+    j2: { title: "录一遍我的发布流水线", channel: "B 站 · 视频", ch: "bili", time: "今天 21:30", route: "ego-lite 半自动 · 打开浏览器由你确认", type: "ego",
+      assets: "成片 1 · 封面 1 · 字幕 1 · 分镜 6", big: "发布流水线",
+      checks: [["ok", "封面比例", "16:9 · 1280×720"], ["ok", "字幕", "SRT 已校对 · 0 处占位"], ["warn", "简介外链", "1 个 GitHub 链接可点，B 站允许"], ["ok", "「AI 生成」声明", "简介末尾已声明"]] },
+    j3: { title: "Cursor 涨价后的替代清单", channel: "公众号 · 文章", ch: "wx", time: "明天 09:00", route: "本地导出 · 内置引擎", type: "easel",
+      assets: "封面 1 · 配图 2 · 摘要 1", big: "替代清单",
+      checks: [["ok", "标题", "13 / 64 字"], ["ok", "摘要", "54 / 120 字"], ["warn", "站外链接", "2 个链接不可点击，仅作文本保留"], ["ok", "原创声明", "已勾选"]] },
+    j4: { title: "我把写作流程拆成了五个步骤", channel: "小红书 · 图文", ch: "xhs", time: "今天 19:40", route: "本地导出 · 发布中", type: "easel",
+      assets: "封面 1 · 配图 4 · 话题 3", big: "五个步骤", checks: [] },
+    j5: { title: "三条分水岭（英文长帖）", channel: "推特 X · 长帖", ch: "x", time: "立即", route: "ego-lite 半自动 · 浏览器停在预览页", type: "ego",
+      assets: "长帖 1 · 配图 2", big: "Three divides",
+      checks: [["ok", "长度", "9 条 · 未超单条上限"], ["ok", "配图", "2 张 · 16:9"], ["ok", "链接", "1 个，已缩短"]] },
+    j10: { title: "录一遍我的发布流水线（B 站版）", channel: "B 站 · 视频", ch: "bili", time: "今天 21:30", route: "转人工出包 · 已保留原图与目录", type: "manual",
+      assets: "成片 1 · 封面（3:4，需换）· 字幕 1", big: "发布流水线",
+      checks: [["bad", "封面比例", "要求 16:9，实际 3:4（1080×1440）"], ["ok", "视频", "4:12 · h264 · 1080p"], ["ok", "字幕", "SRT 已校对"]] }
+  };
+
+  let current = null;
+  const scrim = $("[data-scrim]");
+  const drawer = $("[data-drawer]");
+
+  function openDrawer(id) {
+    const j = JOBS[id];
+    if (!j) return;
+    current = id;
+    $("[data-dw-title]").textContent = "审核 · " + j.channel.split(" · ")[0];
+    $("[data-dw-name]").textContent = j.title;
+    $("[data-dw-big]").textContent = j.big;
+    $("[data-dw-ch]").textContent = j.channel;
+    $("[data-dw-time]").textContent = j.time;
+    $("[data-dw-route]").textContent = j.route;
+    $("[data-dw-assets]").textContent = j.assets;
+    $("[data-dw-seq]").textContent = "#" + (id === "j10" ? "0145" : id === "j5" ? "0121" : id === "j2" ? "0145" : id === "j3" ? "0141" : "0148");
+    const btn = $("[data-dw-approve]");
+    if (j.type === "ego") { btn.textContent = "打开浏览器确认"; btn.className = "btn btn-primary btn-sm"; }
+    else if (j.type === "manual") { btn.textContent = "导出物料包"; btn.className = "btn btn-primary btn-sm"; }
+    else { btn.textContent = "通过并发布"; btn.className = "btn btn-primary btn-sm"; }
+    const checks = $("[data-dw-checks]");
+    if (!j.checks.length) {
+      checks.innerHTML = `<div class="gate-row"><span class="gi ok">✓</span><div>已在发布中，无需重复校验<small>状态变更请等回采或转人工</small></div><span class="mono" style="color:var(--ok-ink)">进行中</span></div>`;
+    } else {
+      checks.innerHTML = j.checks.map(([s, t, d]) => `
+        <div class="gate-row"><span class="gi ${s}">${s === "ok" ? "✓" : s === "warn" ? "!" : "✗"}</span>
+        <div>${esc(t)}<small>${esc(d)}</small></div>
+        <span class="mono" style="color:var(--${s === "ok" ? "ok" : s === "warn" ? "warn" : "risk"}-ink)">${s === "ok" ? "通过" : s === "warn" ? "提示" : "阻塞"}</span></div>`).join("");
+    }
+    $("[data-dw-gate]").textContent = j.checks.length + " 项";
+    $("[data-dw-exportwrap]").hidden = j.type === "ego";
+    scrim.hidden = false;
+    drawer.hidden = false;
+    $("[data-dw-reject]").textContent = j.type === "manual" ? "关闭" : "退回修改";
+  }
+
+  function closeDrawer() { scrim.hidden = true; drawer.hidden = true; current = null; }
+
+  $$("[data-review]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); openDrawer(b.dataset.review); }));
+  document.addEventListener("click", (ev) => {
+    const card = ev.target.closest(".pcard[data-job]");
+    if (card && !ev.target.closest("button")) openDrawer(card.dataset.job);
+  });
+  $("[data-dw-close]").addEventListener("click", closeDrawer);
+  scrim.addEventListener("click", closeDrawer);
+  $("[data-dw-reject]").addEventListener("click", async () => {
+    if (!current) return;
+    const j = JOBS[current];
+    if (j.type === "manual") { closeDrawer(); return; }
+    const ok = await confirm({ title: "退回修改？", body: `「${j.title}」会回到成稿工作区，排期保留。`, confirm: "退回" });
+    if (!ok) return;
+    log({ actor: "publish", label: "退回修改", diff: `${j.title} · ${j.channel}` });
+    toast("已退回，排期不变");
+    closeDrawer();
+  });
+
+  function countCols() {
+    $$("[data-col]").forEach((col) => {
+      const n = $$(".pcard", col).filter((c) => !c.hidden).length;
+      const badge = $(`[data-n="${col.dataset.col}"]`);
+      if (badge) badge.textContent = String(n);
+      const empty = $("[data-empty]", col);
+      if (empty) empty.hidden = n > 0;
+    });
+    const review = $$("[data-col='review'] .pcard").length;
+    $("[data-cnt='review']").textContent = String(review);
+  }
+
+  function approve() {
+    if (!current) return;
+    const j = JOBS[current];
+    const card = $(`.pcard[data-job="${current}"]`);
+    if (j.type === "manual") {
+      log({ actor: "publish", label: "导出物料包", diff: `${j.title} · 含 3:4 原封面` });
+      toast("已导出物料包，换封面后可重发");
+      closeDrawer();
+      return;
+    }
+    if (j.type === "ego") {
+      log({ actor: "publish", label: "打开浏览器确认", diff: `${j.title} · ego-lite · 停在预览页` });
+      toast("已打开浏览器，请在页面里点「发布」");
+      if (card) {
+        card.querySelector(".badge").className = "badge badge--accent";
+        card.querySelector(".badge").innerHTML = `<i class="bd"></i>等你确认`;
+      }
+      closeDrawer();
+      return;
+    }
+    closeDrawer();
+    const running = $("[data-col='running'] .col-body");
+    if (!card) { toast("已通过，进入发布队列"); return; }
+    card.querySelector(".badge").className = "badge badge--accent";
+    card.querySelector(".badge").innerHTML = `<i class="bd"></i>发布中`;
+    card.classList.remove("pcard--ready");
+    if (!card.querySelector(".prog")) {
+      card.querySelector(".sub").insertAdjacentHTML("beforebegin", `<div class="prog"><i style="width:8%"></i></div>`);
+    }
+    const prog = card.querySelector(".prog i");
+    const sub = card.querySelector(".sub");
+    sub.innerHTML = `<span>本地导出 · 准备素材 1 / 4</span><span class="right">~30s</span>`;
+    running.prepend(card);
+    countCols();
+    let step = 1;
+    const steps = ["准备封面", "写入正文与话题", "生成发布包", "导出完成"];
+    const timer = setInterval(() => {
+      step++;
+      if (step <= 4) {
+        prog.style.width = step * 25 + "%";
+        sub.innerHTML = `<span>本地导出 · ${steps[step - 1]} ${step} / 4</span><span class="right">~${(4 - step) * 8}s</span>`;
+      } else {
+        clearInterval(timer);
+        card.remove();
+        const done = $("[data-col='done'] .col-body");
+        done.insertAdjacentHTML("afterbegin", `
+          <article class="pcard" data-ch="${j.ch}">
+            <div class="pcard-top"><span class="platform platform--${j.ch}">${j.channel.split(" · ")[0]}</span><span class="badge badge--ok" style="height:17px;padding:0 6px"><i class="bd"></i>已发布</span></div>
+            <h3>${esc(j.title)}</h3>
+            <div class="sub"><span>刚刚</span><span class="dot-sep"></span><span>24h 未到</span></div>
+            <div class="metric"><div>阅读<b class="na">未回采</b></div><div>赞<b class="na">未回采</b></div><div>藏<b class="na">未回采</b></div></div>
+          </article>`);
+        countCols();
+        log({ actor: "publish", label: "发布成功", diff: `${j.title} · ${j.channel} · 本地导出` });
+        toast("已发布，24h 后回采读数");
+      }
+    }, 1100);
+    log({ actor: "publish", label: "通过并发布", diff: `${j.title} · ${j.channel} · 本地导出` });
+    toast("已通过，正在自动发布");
+  }
+  $("[data-dw-approve]").addEventListener("click", approve);
+
+  function openExportDir() {
+    toast("已在 Finder 打开导出目录（原型演示）");
+    log({ actor: "publish", label: "打开导出目录", diff: "本地导出 · 2026-11-18" });
+  }
+  $("[data-dw-export]").addEventListener("click", openExportDir);
+  $("[data-open-export]").addEventListener("click", openExportDir);
+
+  $("[data-ego]").addEventListener("click", (e) => {
+    e.stopPropagation();
+    log({ actor: "publish", label: "ego-lite 备料完成", diff: "推特 X · 停在预览页 · 等人工确认" });
+    toast("浏览器已停在预览页，点「发布」即可");
+  });
+
+  $$("[data-manual]").forEach((b) => b.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    const ok = await confirm({
+      title: "转人工出包？",
+      body: "会导出成片、字幕与原始封面到导出目录，并生成一份手动发布清单。不会尝试更换封面或重试。",
+      confirm: "出包"
+    });
+    if (!ok) return;
+    log({ actor: "publish", label: "转人工出包", diff: "B 站 · 物料包 + 清单 · 无重试" });
+    toast("物料包已导出，按清单手动发");
+  }));
+
+  $$("[data-why]").forEach((b) => b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toast(b.dataset.why, "warn");
+  }));
+
+  $("[data-rule]").addEventListener("click", () => {
+    toast("本地导出 / ego 半自动 / 人工出包：三条通道都不会读取或保存你的密码", "info");
+  });
+
+  $("[data-review-first]").addEventListener("click", () => {
+    const first = $("[data-col='review'] .pcard");
+    if (!first) { toast("没有待审核的任务"); return; }
+    openDrawer(first.dataset.job);
+  });
+
+  $$("[data-f]").forEach((chip) => chip.addEventListener("click", () => {
+    $$("[data-f]").forEach((c) => c.classList.toggle("is-on", c === chip));
+    const f = chip.dataset.f;
+    $$(".pcard[data-ch]").forEach((c) => { c.hidden = f !== "all" && c.dataset.ch !== f; });
+    countCols();
+  }));
+
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && current) closeDrawer(); });
+
+  countCols();
+})();
+</script>
+</body>
+</html>

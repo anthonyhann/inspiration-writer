@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圆角与层级 · 灵感写手设计体系</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="preview.css">
+<style>
+  /* 内嵌评审基线：外部样式尚未加载时，正文、链接与代码仍然可读 */
+  :root { color-scheme: light; }
+  body { margin: 0; background: #ffffff; color: #1d1d1f; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif; }
+  img, svg { max-width: 100%; }
+  a { color: #0066cc; }
+  code, pre, kbd { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+</head>
+<body class="pv">
+<header class="pv-top">
+  <div class="pv-wrap pv-top-in">
+    <a class="pv-brand" href="index.html"><img src="../assets/brand/mark.svg" alt="">灵感写手 · 设计体系</a>
+    <div class="pv-crumb"><span class="pv-crumb-long">评审卡</span><span class="sep"></span><b>04 / 11</b><span>圆角 / 层级</span></div>
+  </div>
+</header>
+
+<main class="pv-wrap pv-main">
+  <div class="pv-head">
+    <p class="pv-kicker">Radius &amp; Elevation · 先发丝线，后阴影</p>
+    <h1>圆角是纸的厚度，<br>不是气球。</h1>
+    <p class="pv-lead">工作台卡片 16–18px，输入框 8px，按钮是胶囊。超过 20px 的圆角只属于输入台与欢迎卡。层级用 1px 发丝线加 3% 阴影表达；只有会被抬起的东西（菜单、抽屉、拖拽、toast）才允许更重的投影。</p>
+  </div>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>圆角刻度</h2><span class="pv-count">7 STEPS</span></div>
+    <div class="pv-block">
+      <div class="pv-radius-grid">
+        <div class="pv-radius"><span class="shape" style="border-radius:4px"></span><b>4 · tag</b></div>
+        <div class="pv-radius"><span class="shape" style="border-radius:8px"></span><b>8 · input</b></div>
+        <div class="pv-radius"><span class="shape" style="border-radius:12px"></span><b>12 · cover</b></div>
+        <div class="pv-radius"><span class="shape" style="border-radius:16px"></span><b>16 · wall</b></div>
+        <div class="pv-radius"><span class="shape" style="border-radius:18px"></span><b>18 · panel</b></div>
+        <div class="pv-radius"><span class="shape" style="border-radius:20px"></span><b>20 · composer</b></div>
+        <div class="pv-radius"><span class="shape" style="border-radius:999px"></span><b>pill · button</b></div>
+      </div>
+      <p class="pv-note" style="margin-top:16px"><b>边界</b>：表格、工具条、分段控件停留在 8px；不要给数据密集区域套 20px 圆角，它会让行与行之间失去对齐感。</p>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>层级</h2><span class="pv-count">5 LEVELS</span></div>
+    <div class="pv-block">
+      <div class="pv-elev-grid">
+        <div class="pv-elev"><div style="box-shadow:none"></div><b>flat · 0</b></div>
+        <div class="pv-elev"><div style="box-shadow:var(--iw-elev-ring)"></div><b>ring · 1px</b></div>
+        <div class="pv-elev"><div style="box-shadow:var(--iw-elev-card)"></div><b>card · 3%</b></div>
+        <div class="pv-elev"><div style="box-shadow:var(--iw-elev-raised)"></div><b>raised · 6%</b></div>
+        <div class="pv-elev"><div style="box-shadow:var(--iw-elev-pop)"></div><b>pop · 16%</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>成套使用</h2><span class="pv-count">3 SURFACES</span></div>
+    <div class="pv-grid pv-grid--3">
+      <div class="pv-block" style="padding:14px">
+        <p class="pv-demo-label">工作台卡片</p>
+        <article class="iw-card">
+          <header class="iw-card-hd"><h3>灵感墙</h3><div class="right"><span class="iw-meta">6</span></div></header>
+          <div class="iw-card-bd">
+            <p class="iw-body" style="margin:0;font-size:12.5px">1px 边 + 3% 阴影。静止时几乎感觉不到它，移动时才浮起 2px。</p>
+          </div>
+        </article>
+      </div>
+      <div class="pv-block" style="padding:14px">
+        <p class="pv-demo-label">菜单</p>
+        <div class="iw-menu" style="box-shadow:var(--iw-elev-pop)">
+          <button><span class="iw-state-dot" data-state="草稿"></span>打开草稿<span class="iw-mono">↵</span></button>
+          <button><span class="iw-state-dot" data-state="待发"></span>送去排期<span class="iw-mono">⇧S</span></button>
+          <button><span class="iw-state-dot" data-state="已发"></span>查看回执<span class="iw-mono">↗</span></button>
+        </div>
+      </div>
+      <div class="pv-block" style="padding:14px">
+        <p class="pv-demo-label">浮起反馈</p>
+        <article class="iw-wall-card" style="margin:0;transform:translateY(-2px);box-shadow:0 18px 36px rgb(0 0 0 / 0.08)">
+          <div class="iw-cover iw-cover--3x2">
+            <svg viewBox="0 0 300 200" role="img" aria-label="黄昏网格封面">
+              <rect width="300" height="200" fill="#1d1d1f"/>
+              <circle cx="214" cy="76" r="46" fill="#f5f5f7" opacity=".12"/>
+              <circle cx="214" cy="76" r="26" fill="#f5f5f7" opacity=".22"/>
+              <path d="M0 148h300M0 166h300M0 184h300" stroke="#f5f5f7" stroke-opacity=".18"/>
+            </svg>
+          </div>
+          <div class="wc-bd">
+            <h3>悬停抬升 2px</h3>
+            <div class="wc-meta"><span>DRAFT</span><span class="dot"></span><span>11-17</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>焦点与动效</h2><span class="pv-count">ONE EASING</span></div>
+    <div class="pv-block">
+      <div class="pv-demo">
+        <label class="iw-field" style="min-width:240px">
+          <span class="iw-field-label">聚焦态（Tab 进入）</span>
+          <input class="iw-input" value="标题写得再准一点" style="border-color:var(--iw-accent);box-shadow:var(--iw-focus-ring)">
+        </label>
+        <span class="iw-btn iw-btn-primary">主按钮 34px</span>
+        <span class="iw-chip is-on">选中 chip</span>
+      </div>
+      <div class="pv-block--flush" style="margin-top:12px">
+        <table class="pv-token-table">
+          <thead><tr><th>Token</th><th>值</th><th>用途</th></tr></thead>
+          <tbody>
+            <tr><td>--iw-motion-fast</td><td>150ms</td><td>颜色、开关、菜单</td></tr>
+            <tr><td>--iw-motion-base</td><td>220ms</td><td>卡片、抽屉、模态</td></tr>
+            <tr><td>--iw-motion-slow</td><td>300ms</td><td>大面积展开</td></tr>
+            <tr><td>--iw-ease-standard</td><td>cubic-bezier(.28, 0, .22, 1)</td><td>全局唯一缓动</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pv-foot">
+    <a href="spacing-tokens.html">← 间距</a>
+    <a class="next" href="components-buttons.html">按钮与标记 →</a>
+  </footer>
+</main>
+</body>
+</html>

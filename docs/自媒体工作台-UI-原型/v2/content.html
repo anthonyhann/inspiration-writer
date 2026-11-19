@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内容 · 灵感写手</title>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .content-wrap { max-width: 1440px; margin: 0 auto; }
+  .c-head { display: flex; align-items: flex-end; gap: 24px; margin-bottom: 22px; }
+  .c-head h1 { font-family: var(--font-display); font-size: 46px; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+  .c-head .sub { margin-top: 10px; color: var(--ink-3); font-size: 13.5px; }
+  .c-head .sub b { color: var(--ink-2); font-weight: 600; }
+  .c-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .view-switch { display: inline-flex; background: var(--well); border-radius: 999px; padding: 3px; }
+  .view-switch button { height: 30px; padding: 0 12px; border: 0; background: transparent; border-radius: 999px; color: var(--ink-3); font-size: 11.5px; display: inline-flex; align-items: center; gap: 5px; }
+  .view-switch button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.06); font-weight: 600; }
+
+  .c-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .c-stat { padding: 14px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line-soft); }
+  .c-stat .k { font-family: var(--font-mono); font-size: 9px; color: var(--ink-4); letter-spacing: .06em; }
+  .c-stat .v { margin-top: 7px; font-size: 27px; font-weight: 750; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .c-stat .v small { font-size: 11px; font-weight: 500; color: var(--ink-3); letter-spacing: 0; margin-left: 4px; }
+  @media (max-width: 900px) { .c-stats { grid-template-columns: 1fr 1fr; } }
+
+  .c-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .c-toolbar .chip-row { overflow-x: auto; scrollbar-width: none; }
+  .c-toolbar .chip-row::-webkit-scrollbar { display: none; }
+
+  .board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  @media (max-width: 1240px) { .board { grid-template-columns: repeat(5, 248px); overflow-x: auto; padding-bottom: 12px; } }
+  .bcol { background: color-mix(in oklab, var(--panel) 56%, transparent); border: 1px solid var(--line-soft); border-radius: 16px; padding: 10px; min-height: 180px; transition: background var(--motion-fast), border-color var(--motion-fast); }
+  .bcol.is-over { background: color-mix(in oklab, var(--accent) 6%, var(--panel)); border-color: color-mix(in oklab, var(--accent) 45%, var(--line)); }
+  .bcol-hd { display: flex; align-items: center; gap: 6px; padding: 2px 4px 9px; }
+  .bcol-hd .lbl { font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
+  .bcol-hd .n { font-family: var(--font-mono); font-size: 9px; color: var(--ink-4); }
+  .bcol-hd .plus { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line-soft); background: var(--panel); color: var(--ink-3); display: grid; place-items: center; }
+  .bcol-hd .plus:hover { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+  .bcards { display: flex; flex-direction: column; gap: 8px; }
+  .bcard { background: var(--panel); border: 1px solid var(--line-soft); border-radius: 12px; overflow: hidden; cursor: grab; transition: transform var(--motion-fast) var(--ease-standard), box-shadow var(--motion-fast) var(--ease-standard); }
+  .bcard:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(0,0,0,.07); }
+  .bcard:active { cursor: grabbing; }
+  .bcard .b-art { height: 102px; }
+  .bcard .b-body { padding: 9px 10px 10px; }
+  .bcard h3 { font-size: 12.5px; line-height: 1.46; font-weight: 600; letter-spacing: -.01em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .bcard .b-meta { display: flex; align-items: center; gap: 5px; margin-top: 7px; font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-4); white-space: nowrap; overflow: hidden; }
+  .bcard .b-meta .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--ink-4); flex: none; }
+  .bcard .b-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .bcard .b-foot .mono { font-size: 8.5px; color: var(--ink-4); }
+  .bcard .b-open { font-size: 10.5px; color: var(--accent-active); opacity: 0; transition: opacity var(--motion-fast); }
+  .bcard:hover .b-open { opacity: 1; }
+  .bcard.is-dragging { opacity: .45; }
+
+  .c-table { border: 1px solid var(--line-soft); border-radius: 16px; overflow: hidden; background: var(--panel); }
+  .c-table table { width: 100%; border-collapse: collapse; }
+  .c-table th { font-family: var(--font-mono); font-size: 9px; letter-spacing: .06em; color: var(--ink-4); font-weight: 500; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line-soft); background: color-mix(in oklab, var(--surface-warm) 70%, var(--panel)); }
+  .c-table td { padding: 9px 12px; border-bottom: 1px solid var(--line-soft); font-size: 12px; color: var(--ink-2); vertical-align: middle; }
+  .c-table tr:last-child td { border-bottom: 0; }
+  .c-table tr { cursor: pointer; }
+  .c-table tr:hover td { background: color-mix(in oklab, var(--accent) 4%, var(--panel)); }
+  .c-table .tcell { display: flex; align-items: center; gap: 10px; }
+  .c-table .tthumb { width: 46px; height: 34px; border-radius: 6px; overflow: hidden; flex: none; background: var(--well); }
+  .c-table .tthumb .mono { display: grid; place-items: center; height: 100%; font-size: 8px; color: var(--ink-4); }
+  .c-table .tt b { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink); line-height: 1.45; }
+  .c-table .tt span { font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-4); }
+  .c-table .nowrap { white-space: nowrap; }
+  .c-table .status-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; padding: 3px 8px; border-radius: 999px; background: var(--well); color: var(--ink-2); white-space: nowrap; }
+  .c-table .status-pill .st-dot { width: 5px; height: 5px; }
+
+  .d-cover2 { margin: -20px -20px 16px; height: 210px; overflow: hidden; border-radius: 18px 18px 0 0; }
+  .d-cover2 svg { width: 100%; height: 100%; }
+  .d-h { font-size: 24px; line-height: 1.38; font-weight: 700; letter-spacing: -.025em; }
+  .d-p { margin-top: 10px; font-size: 13px; line-height: 1.8; color: var(--ink-2); }
+  .d-rows { margin-top: 16px; border-top: 1px solid var(--line-soft); }
+  .d-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); font-size: 11.5px; }
+  .d-row .k { font-family: var(--font-mono); font-size: 9px; color: var(--ink-4); }
+  .d-row .v { color: var(--ink-2); }
+  .d-actions { display: flex; gap: 8px; }
+  .d-actions .btn { flex: 1; }
+  @media (max-width: 720px) {
+    .c-head { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .c-actions { margin-left: 0; width: 100%; }
+    .c-toolbar { flex-wrap: wrap; }
+    .c-table { overflow-x: auto; }
+  }
+</style>
+  <script src="assets/auth.js"></script>
+</head>
+<body data-page="content" data-group="创作" data-title="内容" data-demo="1">
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="page">
+      <div class="content-wrap">
+        <header class="c-head" data-od-id="content-head">
+          <div>
+            <div class="eyebrow">创作 · 内容库</div>
+            <h1>内容</h1>
+            <p class="sub" id="c-sub">共 <b>14</b> 条 · <b>4</b> 个灵感待推进 · <b>3</b> 篇已成稿 · <b>3</b> 篇已发布</p>
+          </div>
+          <div class="c-actions">
+            <label class="search" aria-label="搜索内容">
+              <svg class="ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 13.7 13.7"/></svg>
+              <input id="c-search" type="search" placeholder="搜索标题、标签、平台">
+            </label>
+            <div class="view-switch" role="group" aria-label="视图">
+              <button type="button" data-view="board" aria-pressed="true">
+                <svg class="ic" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2.4" width="3.2" height="11.2" rx=".8"/><rect x="6.4" y="2.4" width="3.2" height="11.2" rx=".8"/><rect x="10.8" y="2.4" width="3.2" height="11.2" rx=".8"/></svg>
+                看板
+              </button>
+              <button type="button" data-view="table" aria-pressed="false">
+                <svg class="ic" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 3.2h12M2 8h12M2 12.8h12"/></svg>
+                表格
+              </button>
+            </div>
+            <a class="btn btn-primary btn-sm" href="index.html">记一条灵感</a>
+          </div>
+        </header>
+
+        <section class="c-stats" aria-label="内容概览">
+          <div class="c-stat"><div class="k">ALL ITEMS</div><div class="v" data-stat="all">14<small>条</small></div></div>
+          <div class="c-stat"><div class="k">待推进</div><div class="v" data-stat="idea">4<small>个灵感</small></div></div>
+          <div class="c-stat"><div class="k">本周要发</div><div class="v" data-stat="week">4<small>条</small></div></div>
+          <div class="c-stat"><div class="k">已发布</div><div class="v" data-stat="done">3<small>篇</small></div></div>
+        </section>
+
+        <div class="c-toolbar">
+          <div class="chip-row" data-filter role="group" aria-label="按状态筛选">
+            <button class="chip is-on" type="button" data-f="all">全部<span class="filter-count">14</span></button>
+            <button class="chip" type="button" data-f="灵感">灵感<span class="filter-count">4</span></button>
+            <button class="chip" type="button" data-f="大纲">大纲<span class="filter-count">2</span></button>
+            <button class="chip" type="button" data-f="草稿">草稿<span class="filter-count">3</span></button>
+            <button class="chip" type="button" data-f="待发">待发<span class="filter-count">2</span></button>
+            <button class="chip" type="button" data-f="已发">已发<span class="filter-count">3</span></button>
+          </div>
+          <span class="mono" style="margin-left:auto;color:var(--ink-4);font-size:9px">拖拽卡片可改状态 · 示例数据</span>
+        </div>
+
+        <div class="board" id="board" data-od-id="content-board"></div>
+        <div class="c-table" id="c-table" hidden data-od-id="content-table"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  const { $, $$, toast, confirm, log, store, icon, cover, esc } = window.IW;
+  const COLS = [
+    { s: "灵感", label: "灵感" },
+    { s: "大纲", label: "大纲" },
+    { s: "草稿", label: "草稿" },
+    { s: "待发", label: "待发布" },
+    { s: "已发", label: "已发布" }
+  ];
+  const SEED = [
+    { id: "c1", title: "好的选题不是想出来的，是被你反复抱怨出来的。", status: "灵感", type: "金句", source: "读书笔记", art: null, plat: null, when: "—", ts: "今天" },
+    { id: "c2", title: "普通人第一次用 AI 做能赚钱的东西，到底卡在哪", status: "草稿", type: "图片", source: "路上想到", art: "mesh", plat: "公众号", when: "11 月 23 日 20:00", ts: "今天" },
+    { id: "c3", title: "老城立面：被时间改写的设计系统", status: "灵感", type: "图片", source: "街拍", art: "grid", plat: null, when: "—", ts: "昨天" },
+    { id: "c4", title: "评论区间得最多的 5 个问题", status: "大纲", type: "文字", source: "评论区", art: null, plat: "视频号", when: "11 月 24 日 20:00", ts: "昨天" },
+    { id: "c5", title: "你不是缺灵感，你是缺一个存放灵感的地方。", status: "灵感", type: "金句", source: "随手记", art: null, plat: null, when: "—", ts: "2 天前" },
+    { id: "c6", title: "慢写：把一个念头养成一篇长文", status: "待发", type: "文字", source: "封面实验", art: "type", plat: "公众号", when: "11 月 18 日 09:00", ts: "2 天前" },
+    { id: "c7", title: "留白的勇气：三个删掉一半功能后变好的产品", status: "灵感", type: "图片", source: "产品观察", art: "glass", plat: null, when: "—", ts: "3 天前" },
+    { id: "c8", title: "一个人的公司第 300 天：沙漠里的三次转向", status: "已发", type: "视频", source: "公众号", art: "dusk", plat: "公众号", when: "11 月 12 日 21:30", ts: "5 天前" },
+    { id: "c9", title: "潮汐式工作法：两小时深潜，一小时靠岸", status: "草稿", type: "视频", source: "B 站", art: "waves", plat: "B站", when: "11 月 21 日 12:00", ts: "6 天前" },
+    { id: "c10", title: "三十秒看懂：Agent 和聊天机器人差在哪", status: "待发", type: "视频", source: "抖音", art: "dots", plat: "抖音", when: "11 月 19 日 20:00", ts: "7 天前" },
+    { id: "c11", title: "一份给独立开发者的定价地图", status: "灵感", type: "图片", source: "网页", art: "contour", plat: null, when: "—", ts: "8 天前" },
+    { id: "c12", title: "增长的台阶：从 0 到 1 万粉的真实阶段", status: "草稿", type: "图片", source: "公众号", art: "mono", plat: "今日头条", when: "11 月 25 日 20:00", ts: "9 天前" },
+    { id: "c13", title: "山水里的信息层级", status: "已发", type: "图片", source: "展览笔记", art: "contour", plat: "公众号", when: "11 月 08 日 20:00", ts: "11 月 8 日" },
+    { id: "c14", title: "夜班巴士上写完的第一个产品", status: "已发", type: "视频", source: "抖音", art: "dusk", plat: "抖音", when: "11 月 05 日 22:10", ts: "11 月 5 日" }
+  ];
+  const saved = store.get("contentsV2", null);
+  let items = Array.isArray(saved) && saved.length ? saved : SEED.map((x) => ({ ...x, sample: true }));
+  let filter = "all";
+  let view = "board";
+
+  const platClass = { "公众号": "wx", "小红书": "xhs", "B站": "bili", "抖音": "douyin", "视频号": "sph", "微博": "weibo", "X": "x", "知乎": "zhihu", "掘金": "juejin", "今日头条": "toutiao" };
+  function save() { store.set("contentsV2", items); }
+  function statusDot(s) { return `<span class="st-dot" data-s="${esc(s)}"></span>`; }
+
+  function cardHTML(it) {
+    return `<article class="bcard" draggable="true" data-id="${it.id}" data-status="${esc(it.status)}" data-od-id="content-${it.id}">
+      <div class="b-art cover cover--16x9">${it.art ? cover(it.art) : `<span class="mono" style="display:grid;place-items:center;height:100%;font-size:8px;color:var(--ink-4)">TEXT</span>`}</div>
+      <div class="b-body">
+        <h3>${esc(it.title)}</h3>
+        <div class="b-meta">${it.plat ? `<span class="platform platform--${platClass[it.plat] || "wx"}">${esc(it.plat)}</span><span class="dot"></span>` : ""}<span>${esc(it.when)}</span></div>
+        <div class="b-foot"><span class="mono">${esc(it.type)} · ${esc(it.source)}</span><span class="b-open">打开</span></div>
+      </div>
+    </article>`;
+  }
+
+  function renderBoard() {
+    const q = ($("#c-search").value || "").trim().toLowerCase();
+    const visible = items.filter((it) => (filter === "all" || it.status === filter) && (!q || (it.title + it.source + it.type).toLowerCase().includes(q)));
+    $("#board").innerHTML = COLS.map((col) => {
+      const list = visible.filter((it) => it.status === col.s);
+      return `<section class="bcol" data-col="${col.s}" aria-label="${col.label}">
+        <div class="bcol-hd">${statusDot(col.s)}<span class="lbl">${col.label}</span><span class="n">${list.length}</span><button class="plus" type="button" data-add="${col.s}" aria-label="记一条新内容">${icon("plus", 11)}</button></div>
+        <div class="bcards">${list.map(cardHTML).join("") || `<div class="hint" style="padding:10px 6px;font-size:10px">拖到这里</div>`}</div>
+      </section>`;
+    }).join("");
+  }
+
+  function renderTable() {
+    const q = ($("#c-search").value || "").trim().toLowerCase();
+    const visible = items.filter((it) => (filter === "all" || it.status === filter) && (!q || (it.title + it.source + it.type).toLowerCase().includes(q)));
+    $("#c-table").innerHTML = `<table>
+      <thead><tr><th style="width:36px"></th><th>内容</th><th style="width:88px">状态</th><th style="width:84px">平台</th><th style="width:148px">排期</th><th style="width:88px">记录于</th></tr></thead>
+      <tbody>${visible.map((it) => `<tr data-id="${it.id}">
+        <td><div class="tthumb">${it.art ? cover(it.art) : `<span class="mono">文</span>`}</div></td>
+        <td><div class="tt"><b>${esc(it.title)}</b><span>${esc(it.type)} · ${esc(it.source)}</span></div></td>
+        <td><span class="status-pill">${statusDot(it.status)}${esc(it.status)}</span></td>
+        <td class="nowrap">${it.plat ? `<span class="platform platform--${platClass[it.plat] || "wx"}">${esc(it.plat)}</span>` : "—"}</td>
+        <td class="nowrap mono" style="font-size:10px;color:var(--ink-3)">${esc(it.when)}</td>
+        <td class="nowrap" style="color:var(--ink-4);font-size:11px">${esc(it.ts)}</td>
+      </tr>`).join("")}</tbody>
+    </table>`;
+  }
+
+  function counts() {
+    const c = { all: items.length };
+    COLS.forEach((col) => { c[col.s] = items.filter((it) => it.status === col.s).length; });
+    return c;
+  }
+  function render() {
+    if (view === "board") { $("#board").hidden = false; $("#c-table").hidden = true; renderBoard(); }
+    else { $("#board").hidden = true; $("#c-table").hidden = false; renderTable(); }
+    const c = counts();
+    $$("[data-filter] .chip").forEach((chip) => { const n = chip.querySelector(".filter-count"); if (n) n.textContent = String(c[chip.dataset.f] || 0); });
+    $("[data-stat=all]").innerHTML = `${c.all}<small>条</small>`;
+    $("[data-stat=idea]").innerHTML = `${c["灵感"]}<small>个灵感</small>`;
+    $("[data-stat=week]").innerHTML = `${c["待发"] + c["草稿"]}<small>条</small>`;
+    $("[data-stat=done]").innerHTML = `${c["已发"]}<small>篇</small>`;
+    $("#c-sub").innerHTML = `共 <b>${c.all}</b> 条 · <b>${c["灵感"]}</b> 个灵感待推进 · <b>${c["草稿"]}</b> 篇已成稿 · <b>${c["已发"]}</b> 篇已发布`;
+  }
+
+  $$("[data-filter] .chip").forEach((chip) => {
+    chip.addEventListener("click", () => { $$("[data-filter] .chip").forEach((c) => c.classList.toggle("is-on", c === chip)); filter = chip.dataset.f; render(); });
+  });
+  $("#c-search").addEventListener("input", render);
+  $$("[data-view]").forEach((b) => b.addEventListener("click", () => {
+    view = b.dataset.view;
+    $$("[data-view]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  }));
+
+  function openDetail(id) {
+    const it = items.find((x) => x.id === id);
+    if (!it) return;
+    const wrap = document.createElement("div");
+    wrap.className = "overlay-root";
+    wrap.innerHTML = `<div class="scrim" data-close></div>
+      <aside class="drawer" role="dialog" aria-modal="true" aria-label="内容详情" style="width:440px">
+        <div class="drawer-hd" style="padding-bottom:6px"><div class="row" style="gap:7px">${statusDot(it.status)}<span class="mono" style="font-size:9px;color:var(--ink-4)">${esc(it.status)} · ${esc(it.type)}</span></div><button class="icon-btn" type="button" data-close aria-label="关闭">${icon("x", 15)}</button></div>
+        <div class="drawer-bd" style="padding-top:0">
+          ${it.art ? `<div class="d-cover2 cover cover--16x9">${cover(it.art)}</div>` : `<div style="height:14px"></div>`}
+          <h2 class="d-h">${esc(it.title)}</h2>
+          <p class="d-p">${esc(it.status === "灵感" ? "还没有成稿。可以先交给助手拆大纲，或者拖到「草稿」开始写。" : "内容已进入「" + it.status + "」。物料、渠道校验与发布读数在写稿台和发布中心处理。")}</p>
+          <div class="d-rows">
+            <div class="d-row"><span class="k">平台</span><span class="v">${it.plat ? `<span class="platform platform--${platClass[it.plat] || "wx"}">${esc(it.plat)}</span>` : "未指定"}</span></div>
+            <div class="d-row"><span class="k">排期</span><span class="v">${esc(it.when)}</span></div>
+            <div class="d-row"><span class="k">来源</span><span class="v">${esc(it.source)}</span></div>
+            <div class="d-row"><span class="k">记录于</span><span class="v">${esc(it.ts)}</span></div>
+          </div>
+          <div style="margin-top:14px"><label class="field"><span>移动到</span><select class="select" data-move>${COLS.map((c) => `<option value="${c.s}"${c.s === it.status ? " selected" : ""}>${c.label}</option>`).join("")}</select></label></div>
+        </div>
+        <div class="drawer-ft"><div class="d-actions"><button class="btn btn-secondary" type="button" data-schedule>排期</button><a class="btn btn-primary" href="studio.html">打开成稿</a></div></div>
+      </aside>`;
+    document.body.appendChild(wrap);
+    wrap.addEventListener("click", (ev) => {
+      if (ev.target.closest("[data-close]")) { wrap.remove(); return; }
+      if (ev.target.closest("[data-schedule]")) { log({ actor: "publish", label: "排期", diff: `${it.title} · 11-20 20:00（示例）` }); toast("已排到 11-20 20:00"); wrap.remove(); }
+    });
+    $("[data-move]", wrap).addEventListener("change", (ev) => {
+      it.status = ev.target.value;
+      save(); render();
+      log({ actor: "ui", label: "移动内容", diff: `${it.title} → ${it.status}` });
+      toast(`已移到「${it.status}」`);
+      wrap.remove();
+    });
+  }
+
+  $("#board").addEventListener("click", (ev) => {
+    const add = ev.target.closest("[data-add]");
+    if (add) { location.href = "index.html"; return; }
+    const card = ev.target.closest(".bcard");
+    if (card) openDetail(card.dataset.id);
+  });
+  $("#c-table").addEventListener("click", (ev) => { const tr = ev.target.closest("tr[data-id]"); if (tr) openDetail(tr.dataset.id); });
+
+  let dragId = null;
+  $("#board").addEventListener("dragstart", (ev) => {
+    const card = ev.target.closest(".bcard");
+    if (!card) return;
+    dragId = card.dataset.id;
+    card.classList.add("is-dragging");
+    ev.dataTransfer.effectAllowed = "move";
+  });
+  $("#board").addEventListener("dragend", (ev) => { const card = ev.target.closest(".bcard"); if (card) card.classList.remove("is-dragging"); });
+  const board = $("#board");
+  board.addEventListener("dragover", (ev) => {
+    const col = ev.target.closest(".bcol");
+    if (!col) return;
+    ev.preventDefault();
+    ev.dataTransfer.dropEffect = "move";
+    $$(".bcol").forEach((x) => x.classList.toggle("is-over", x === col));
+  });
+  board.addEventListener("dragleave", (ev) => {
+    if (!board.contains(ev.relatedTarget)) $$(".bcol").forEach((x) => x.classList.remove("is-over"));
+  });
+  board.addEventListener("drop", (ev) => {
+    const col = ev.target.closest(".bcol");
+    if (!col) return;
+    ev.preventDefault();
+    $$(".bcol").forEach((x) => x.classList.remove("is-over"));
+    const it = items.find((x) => x.id === dragId);
+    if (!it || it.status === col.dataset.col) return;
+    const from = it.status;
+    it.status = col.dataset.col;
+    save(); render();
+    log({ actor: "ui", label: "拖动改状态", diff: `${it.title} · ${from} → ${it.status}` });
+    toast(`已从「${from}」移到「${it.status}」`);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

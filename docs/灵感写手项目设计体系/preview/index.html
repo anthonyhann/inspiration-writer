@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>灵感写手设计体系 · 评审索引</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="preview.css">
+<style>
+  /* 内嵌评审基线：外部样式尚未加载时，正文、链接与代码仍然可读 */
+  :root { color-scheme: light; }
+  body { margin: 0; background: #ffffff; color: #1d1d1f; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif; }
+  img, svg { max-width: 100%; }
+  a { color: #0066cc; }
+  code, pre, kbd { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+</head>
+<body class="pv">
+<header class="pv-top">
+  <div class="pv-wrap pv-top-in">
+    <a class="pv-brand" href="index.html"><img src="../assets/brand/mark.svg" alt="">灵感写手 · 设计体系</a>
+    <div class="pv-crumb"><span class="pv-crumb-long">评审索引</span><span class="sep"></span><b>11 CARDS</b><span>v1.0</span></div>
+  </div>
+</header>
+
+<main class="pv-wrap pv-main">
+  <section class="pv-index-hero">
+    <div>
+      <p class="pv-kicker">Design System Review · 自媒体工作台</p>
+      <h1>一间安静的<br>编辑部工作台。</h1>
+      <p>从 11 个真实页面、48KB CSS 与 42 枚图标中提炼。纸白画布、墨黑行动、一处蓝、发丝结构、超大刊头、极小等宽注脚。先看下面 11 张卡，再打开可点击的应用 Kit。</p>
+      <div class="pv-row" style="gap:10px;margin-top:20px;flex-wrap:wrap">
+        <a class="iw-btn iw-btn-primary" href="../ui_kits/app/index.html">打开应用 Kit <span aria-hidden="true">→</span></a>
+        <a class="iw-btn iw-btn-secondary" href="../kit.html">组件总览</a>
+        <a class="iw-btn iw-btn-ghost" href="../DESIGN.md">阅读 DESIGN.md</a>
+      </div>
+    </div>
+    <div class="pv-index-aside">
+      <img src="../assets/brand/wordmark.svg" alt="灵感写手字标" style="width:190px;height:auto;display:block;margin-bottom:8px">
+      <div class="pv-index-meta"><span>来源项目</span><b>自媒体工作台 UI 原型</b></div>
+      <div class="pv-index-meta"><span>页面 / 图标</span><b>11 · 42</b></div>
+      <div class="pv-index-meta"><span>方向</span><b>编辑式工作台</b></div>
+      <div class="pv-index-meta"><span>主题</span><b>Light / Dark 成对</b></div>
+    </div>
+  </section>
+
+  <div class="pv-card-grid">
+    <a class="pv-index-card" href="colors-primary.html">
+      <span class="num">01</span>
+      <span class="kicker">Color</span>
+      <h3>颜色</h3>
+      <p>纸白、墨黑、一处蓝。渠道色只做 6px 点，状态色永远配文字。</p>
+      <div class="pv-thumb">
+        <span class="sw" style="background:#fff;border:1px solid #e8e8ed"></span>
+        <span class="sw" style="background:#f5f5f7"></span>
+        <span class="sw" style="background:#1d1d1f"></span>
+        <span class="sw" style="background:#0071e3"></span>
+        <span class="sw" style="background:#16a34a"></span>
+      </div>
+    </a>
+
+    <a class="pv-index-card" href="typography-specimens.html">
+      <span class="num">02</span>
+      <span class="kicker">Typography</span>
+      <h3>字体与字阶</h3>
+      <p>刊头 46px，正文 14px，注脚 9.5px mono。中间层很少，尺度差就是编辑感。</p>
+      <div class="pv-thumb">
+        <span class="type" style="font-family:var(--iw-font-title)">写下去</span>
+        <span class="bar" style="flex:1;height:5px"></span>
+        <span class="bar" style="width:28px;height:5px"></span>
+      </div>
+    </a>
+
+    <a class="pv-index-card" href="spacing-tokens.html">
+      <span class="num">03</span>
+      <span class="kicker">Spacing</span>
+      <h3>间距与节奏</h3>
+      <p>4px 基准，允许 6 / 10 / 14px 半步。卡内 14–18，卡间 10–14。</p>
+      <div class="pv-thumb" style="display:grid;align-content:center;gap:5px">
+        <span class="bar" style="width:26%"></span>
+        <span class="bar" style="width:52%"></span>
+        <span class="bar" style="width:78%"></span>
+        <span class="bar" style="width:100%"></span>
+      </div>
+    </a>
+
+    <a class="pv-index-card" href="radius-shadows.html">
+      <span class="num">04</span>
+      <span class="kicker">Radius / Elevation</span>
+      <h3>圆角与层级</h3>
+      <p>输入 8，墙卡 16，面板 18，输入台 20。层级先发丝线，后 3% 阴影。</p>
+      <div class="pv-thumb" style="gap:8px">
+        <span class="sw" style="height:48px;border-radius:6px;background:#fff;border:1px solid #eae8e3"></span>
+        <span class="sw" style="height:48px;border-radius:12px;background:#fff;border:1px solid #eae8e3"></span>
+        <span class="sw" style="height:48px;border-radius:20px;background:#fff;border:1px solid #eae8e3"></span>
+      </div>
+    </a>
+
+    <a class="pv-index-card" href="components-buttons.html">
+      <span class="num">05</span>
+      <span class="kicker">Components</span>
+      <h3>按钮与标记</h3>
+      <p>主按钮墨黑胶囊，一屏一个。Chip 27，Badge 21，Tag 4px 圆角。</p>
+      <div class="pv-thumb" style="gap:7px">
+        <span class="sw" style="flex:0 0 auto;width:64px;height:26px;border-radius:999px;background:#1d1d1f"></span>
+        <span class="sw" style="flex:0 0 auto;width:48px;height:26px;border-radius:999px;background:#fff;border:1px solid #d2d2d7"></span>
+        <span class="sw" style="flex:0 0 auto;width:40px;height:20px;border-radius:999px;background:#f5f5f7"></span>
+        <span class="sw" style="flex:0 0 auto;width:30px;height:20px;border-radius:4px;background:#1d1d1f"></span>
+      </div>
+    </a>
+
+    <a class="pv-index-card" href="components-data.html">
+      <span class="num">06</span>
+      <span class="kicker">Data</span>
+      <h3>数据组件</h3>
+      <p>统计条先回答数字，表格逐条追踪，时间线说明谁动了什么。</p>
+      <div class="pv-thumb" style="display:grid;align-content:center;gap:5px;padding:14px 12px">
+        <span class="sheet" style="flex:none;height:auto;display:grid;gap:5px;padding:8px;border:1px solid #e8e8ed;border-radius:7px;background:#fff">
+          <span class="bar" style="width:46%"></span>
+          <span class="bar" style="width:90%"></span>
+          <span class="bar" style="width:74%"></span>
+        </span>
+        <span class="bar" style="width:36%;height:9px;background:#1d1d1f"></span>
+      </div>
+    </a>
+
+    <a class="pv-index-card" href="components-forms.html">
+      <span class="num">07</span>
+      <span class="kicker">Forms</span>
+      <h3>表单与输入台</h3>
+      <p>首页唯一的强控件：20px 圆角输入台，五个内容类型，一个圆形发送键。</p>
+      <div class="pv-thumb" style="display:grid;align-content:center;padding:12px">
+        <span style="display:block;height:44px;border:1px solid #d2d2d7;border-radius:14px;background:#fff;position:relative">
+          <span style="position:absolute;left:10px;top:8px;display:flex;gap:4px"><i style="width:18px;height:4px;border-radius:2px;background:#1d1d1f;display:block"></i><i style="width:18px;height:4px;border-radius:2px;background:#d2d2d7;display:block"></i><i style="width:18px;height:4px;border-radius:2px;background:#d2d2d7;display:block"></i></span>
+          <span style="position:absolute;right:6px;bottom:6px;width:24px;height:24px;border-radius:50%;background:#1d1d1f"></span>
+        </span>
+      </div>
+    </a>
+
+    <a class="pv-index-card" href="brand-assets.html">
+      <span class="num">08</span>
+      <span class="kicker">Brand</span>
+      <h3>品牌资产</h3>
+      <p>一个「灵」字，一块蓝。标记、应用图标、字标与 42 枚图标。</p>
+      <div class="pv-thumb" style="justify-content:space-around;gap:14px">
+        <img src="../assets/brand/mark.svg" alt="" style="width:48px;height:48px;border-radius:13px;display:block">
+        <img src="../assets/brand/mark.svg" alt="" style="width:26px;height:26px;border-radius:8px;display:block;opacity:.85">
+        <img src="../assets/brand/mark.svg" alt="" style="width:18px;height:18px;border-radius:6px;display:block;opacity:.6">
+      </div>
+    </a>
+
+    <a class="pv-index-card" href="brand-voice.html">
+      <span class="num">09</span>
+      <span class="kicker">Voice</span>
+      <h3>声音与文案</h3>
+      <p>像同事说话，不像系统通知。短、准、允许「慢慢来」，不喊「10 倍效率」。</p>
+      <div class="pv-thumb" style="display:block;padding:14px">
+        <div style="font-family:var(--iw-font-serif);font-size:15px;line-height:1.55">「先写下来，<br>再决定它值不值得。」</div>
+        <div style="font-family:var(--iw-font-mono);font-size:8px;color:#6e6e73;margin-top:7px">QUOTE · 09</div>
+      </div>
+    </a>
+
+    <a class="pv-index-card" href="surfaces-applied.html">
+      <span class="num">10</span>
+      <span class="kicker">Applied</span>
+      <h3>应用面</h3>
+      <p>用本包组件重搭的首页片段，与真实源页面 iframe 并置对照。</p>
+      <div class="pv-thumb" style="padding:0;display:block;background:#f5f5f7">
+        <div style="display:flex;height:82px">
+          <div style="flex:1;padding:9px 10px;display:grid;gap:5px;align-content:start">
+            <span class="bar" style="width:58%;height:8px;background:#1d1d1f"></span>
+            <span class="bar" style="width:82%"></span>
+            <span style="display:block;height:20px;border:1px solid #d2d2d7;background:#fff;border-radius:6px"></span>
+            <span style="display:flex;gap:4px"><i style="width:24px;height:12px;border-radius:3px;background:#fff;border:1px solid #e8e8ed;display:block"></i><i style="width:24px;height:12px;border-radius:3px;background:#fff;border:1px solid #e8e8ed;display:block"></i><i style="width:24px;height:12px;border-radius:3px;background:#fff;border:1px solid #e8e8ed;display:block"></i></span>
+          </div>
+          <div style="width:42px;background:#fff;border-left:1px solid #e8e8ed;padding:9px 6px;display:grid;gap:4px;align-content:start">
+            <span class="bar" style="height:5px"></span>
+            <span class="bar" style="width:70%;height:5px"></span>
+            <span class="bar" style="width:85%;height:5px"></span>
+          </div>
+        </div>
+      </div>
+    </a>
+
+    <a class="pv-index-card" href="theme-parity.html">
+      <span class="num">11</span>
+      <span class="kicker">Theme</span>
+      <h3>明暗对照</h3>
+      <p>深色不是调暗：页面底 1d1d1f，卡片纯黑，蓝色提亮到 2997ff。</p>
+      <div class="pv-thumb" style="padding:0;overflow:hidden">
+        <div style="display:flex;width:100%;height:74px">
+          <div style="flex:1;background:#fff;padding:10px;display:grid;gap:5px;align-content:start">
+            <span class="bar" style="width:52%;height:6px;background:#1d1d1f"></span>
+            <span class="bar" style="width:80%;height:4px"></span>
+            <span class="bar" style="width:64%;height:4px"></span>
+            <span style="width:30px;height:12px;border-radius:4px;background:#1d1d1f;display:block;margin-top:2px"></span>
+          </div>
+          <div style="flex:1;background:#1d1d1f;padding:10px;display:grid;gap:5px;align-content:start">
+            <span class="bar" style="width:52%;height:6px;background:#f5f5f7"></span>
+            <span class="bar" style="width:80%;height:4px;background:#3a3a3c"></span>
+            <span class="bar" style="width:64%;height:4px;background:#3a3a3c"></span>
+            <span style="width:30px;height:12px;border-radius:4px;background:#f5f5f7;display:block;margin-top:2px"></span>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="pv-index-foot">
+    <span>灵感写手 · 设计体系 v1.0</span>
+    <span>来源：自媒体工作台 UI 原型 · 11 页 / 42 图标</span>
+    <a href="../README.md">README</a>
+    <a href="../PROVENANCE.md">来源记录</a>
+    <a href="../COMPONENTS.md">组件契约</a>
+    <a href="../IMPLEMENTATION.md">接入说明</a>
+    <a href="../INTEGRATIONS.md">服务边界</a>
+    <a href="../kit.html">组件总览</a>
+    <a href="../ui_kits/app/index.html" style="margin-left:auto">应用 Kit →</a>
+  </div>
+</main>
+</body>
+</html>

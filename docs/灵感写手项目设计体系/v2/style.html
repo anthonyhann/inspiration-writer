@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>风格 · 灵感写手</title>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .sty-wrap { max-width: 1360px; margin: 0 auto; }
+  .sty-hero { border: 1px solid var(--line-soft); border-radius: 24px; background: linear-gradient(112deg, color-mix(in oklab, var(--accent) 7%, var(--panel)), color-mix(in oklab, var(--warn) 5%, var(--panel)) 58%, var(--panel)); padding: 28px 30px 24px; position: relative; overflow: hidden; }
+  .sty-hero::after { content: ""; position: absolute; right: -40px; bottom: -100px; width: 260px; height: 260px; border-radius: 50%; border: 1px solid color-mix(in oklab, var(--accent) 18%, transparent); pointer-events: none; }
+  .sty-say { font-family: var(--font-display); font-size: clamp(28px, 3vw, 42px); line-height: 1.4; font-weight: 700; letter-spacing: -.04em; display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px; }
+  .sty-say .soft { color: var(--ink-3); font-weight: 600; }
+  .sty-ava { width: 54px; height: 54px; border-radius: 50%; overflow: hidden; border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--line); flex: none; }
+  .sty-ava svg { width: 100%; height: 100%; display: block; }
+  .sty-sub { margin-top: 8px; font-size: 12px; color: var(--ink-3); }
+  .sty-actions { display: flex; align-items: center; gap: 8px; margin-top: 20px; position: relative; z-index: 1; }
+  .sty-actions .mono { margin-left: auto; font-size: 9px; color: var(--ink-4); }
+
+  .sty-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 18px 0 4px; scrollbar-width: none; }
+  .sty-tabs::-webkit-scrollbar { display: none; }
+  .sty-tab { flex: none; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid transparent; background: transparent; color: var(--ink-3); font-size: 11px; }
+  .sty-tab:hover { background: var(--well); color: var(--ink); }
+  .sty-tab.is-on { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+
+  .sty-group { margin-top: 18px; }
+  .sty-group-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .sty-group-hd b { font-size: 12px; font-weight: 650; }
+  .sty-group-hd .mono { font-size: 9px; color: var(--ink-4); }
+  .persona-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 900px) { .persona-grid { grid-template-columns: 1fr; } }
+  .pcard { background: var(--panel); border: 1px solid var(--line-soft); border-radius: 16px; padding: 14px 15px 13px; transition: border-color var(--motion-fast), box-shadow var(--motion-fast), transform var(--motion-fast); }
+  .pcard:hover { border-color: color-mix(in oklab, var(--ink) 22%, var(--line-soft)); box-shadow: 0 8px 24px rgba(20,20,19,.05); transform: translateY(-1px); }
+  .pcard.is-current { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+  .p-top { display: flex; align-items: center; gap: 9px; }
+  .p-ava { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; flex: none; background: var(--well); }
+  .p-ava svg { width: 100%; height: 100%; display: block; }
+  .p-name b { display: block; font-size: 12px; font-weight: 650; }
+  .p-name .mono { font-size: 8.5px; color: var(--ink-4); }
+  .p-edit { margin-left: auto; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-soft); color: var(--ink-3); display: grid; place-items: center; }
+  .p-edit:hover { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+  .p-desc { margin-top: 10px; font-size: 11.5px; line-height: 1.7; color: var(--ink-3); }
+  .p-quote { margin-top: 10px; padding-left: 10px; border-left: 2px solid var(--line); font-size: 10.5px; line-height: 1.7; color: var(--ink-4); }
+  .p-foot { display: flex; align-items: center; gap: 7px; margin-top: 11px; }
+  .p-foot .btn { height: 27px; padding: 0 10px; font-size: 10.5px; }
+  .p-badge { margin-left: auto; font-family: var(--font-mono); font-size: 8px; letter-spacing: .05em; color: var(--ink-3); display: inline-flex; align-items: center; gap: 5px; }
+  .p-badge::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+
+  .ch-sec { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line-soft); }
+  .ch-sec-hd { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+  .ch-sec-hd b { font-size: 12.5px; }
+  .ch-sec-hd span { font-size: 10.5px; color: var(--ink-4); }
+  .ch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 1100px) { .ch-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .ch-grid { grid-template-columns: 1fr; } }
+  .ch-card { border: 1px solid var(--line-soft); border-radius: 14px; background: var(--panel); padding: 12px 13px; }
+  .ch-card .row { margin-bottom: 8px; }
+  .ch-card ul { display: flex; flex-direction: column; gap: 5px; }
+  .ch-card li { font-size: 10.5px; line-height: 1.55; color: var(--ink-3); padding-left: 10px; position: relative; }
+  .ch-card li::before { content: "·"; position: absolute; left: 0; color: var(--ink-4); }
+  .ch-card .link-quiet { margin-top: 9px; font-size: 10px; padding: 0; }
+
+  .sty-drawer .kv { border-top: 1px solid var(--line-soft); }
+  .sty-drawer .kv:first-child { border-top: 0; }
+  .sty-drawer .kv dt { font-size: 10px; color: var(--ink-4); }
+  .sty-drawer .kv dd { font-size: 11.5px; line-height: 1.6; color: var(--ink-2); }
+  .sty-drawer textarea { min-height: 60px; }
+  .sty-drawer .field + .field { margin-top: 10px; }
+</style>
+  <script src="assets/auth.js"></script>
+</head>
+<body data-page="style" data-group="创作" data-title="风格" data-demo="1">
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="page">
+      <div class="sty-wrap">
+        <section class="sty-hero" data-od-id="style-hero">
+          <h1 class="sty-say">
+            <span class="soft">现在按</span>
+            <span class="sty-ava" data-hero-ava></span>
+            <span data-hero-name>旅行博主</span>
+            <span class="soft">的风格写。</span>
+          </h1>
+          <p class="sty-sub">风格只影响开头、句式、结构和结尾，不会复制原文；生成时还会叠加渠道特性卡与事实卡。</p>
+          <div class="sty-actions">
+            <a class="btn btn-primary" href="studio.html" data-use-current>用这个风格写</a>
+            <button class="btn btn-secondary" type="button" data-grab>抓我的账号</button>
+            <button class="btn btn-ghost" type="button" data-paste>贴内容</button>
+            <button class="btn btn-ghost" type="button" data-link>贴链接</button>
+            <span class="mono" data-stat>已学 11 个风格 · 最近使用 旅行博主</span>
+          </div>
+        </section>
+
+        <div class="sty-tabs" data-cats></div>
+        <div id="groups"></div>
+
+        <section class="ch-sec" data-od-id="style-channels">
+          <div class="ch-sec-hd">
+            <b>渠道特性卡</b>
+            <span>写稿时会自动叠加；缺卡回落「通用中文社媒」，不会假装懂平台</span>
+          </div>
+          <div class="ch-grid">
+            <article class="ch-card"><div class="row"><span class="platform platform--xhs">小红书</span><span class="badge badge--mono">标题 ≤ 20 字</span></div><ul><li>开头先给结果，不铺垫</li><li>正文禁外链，CTA 放评论区</li><li>必须保留「AI 生成」标识</li><li>首图 3:4，不压字</li></ul><button class="btn-link link-quiet" type="button" data-ch="小红书">编辑规则</button></article>
+            <article class="ch-card"><div class="row"><span class="platform platform--douyin">抖音</span><span class="badge badge--mono">前 3 秒</span></div><ul><li>前三秒给结论，不自我介绍</li><li>标题短，信息密度高</li><li>竖版 9:16，字幕必带</li><li>话题放句尾，不超过 5 个</li></ul><button class="btn-link link-quiet" type="button" data-ch="抖音">编辑规则</button></article>
+            <article class="ch-card"><div class="row"><span class="platform platform--bili">B 站</span><span class="badge badge--mono">分 P</span></div><ul><li>先报时长与信息密度</li><li>分镜表按 6 格拆</li><li>简介区放时间戳</li><li>封面 16:9，字在安全区</li></ul><button class="btn-link link-quiet" type="button" data-ch="B 站">编辑规则</button></article>
+            <article class="ch-card"><div class="row"><span class="platform platform--sph">视频号</span><span class="badge badge--mono">3:4 封面</span></div><ul><li>熟人推荐，开头别喊</li><li>标题 16 字内，先给价值</li><li>3:4 封面，主体居中</li><li>外链不可点，引导看主页</li></ul><button class="btn-link link-quiet" type="button" data-ch="视频号">编辑规则</button></article>
+            <article class="ch-card"><div class="row"><span class="platform platform--weibo">微博</span><span class="badge badge--mono">140 字</span></div><ul><li>首句就是观点</li><li>140 字内，话题放句尾</li><li>九宫格优先，单图 16:9</li><li>转发语不重复正文</li></ul><button class="btn-link link-quiet" type="button" data-ch="微博">编辑规则</button></article>
+            <article class="ch-card"><div class="row"><span class="platform platform--wx">公众号</span><span class="badge badge--mono">长文</span></div><ul><li>标题可以长，摘要要短</li><li>正文允许外链，但要标来源</li><li>封面 2.35:1，首图不压字</li><li>原创声明按实际情况勾选</li></ul><button class="btn-link link-quiet" type="button" data-ch="公众号">编辑规则</button></article>
+            <article class="ch-card"><div class="row"><span class="platform platform--zhihu">知乎</span><span class="badge badge--mono">问答</span></div><ul><li>先回答问题，再给论据</li><li>标题可长，摘要要短</li><li>外链可点，但要标来源</li><li>「AI 生成」声明放文末</li></ul><button class="btn-link link-quiet" type="button" data-ch="知乎">编辑规则</button></article>
+            <article class="ch-card"><div class="row"><span class="platform platform--juejin">掘金</span><span class="badge badge--mono">技术长文</span></div><ul><li>标题带技术关键词</li><li>先给可运行结论，再讲过程</li><li>代码块标语言与版本</li><li>外链可点，失效要标</li></ul><button class="btn-link link-quiet" type="button" data-ch="掘金">编辑规则</button></article>
+            <article class="ch-card"><div class="row"><span class="platform platform--x">推特 X</span><span class="badge badge--mono">Thread</span></div><ul><li>首句独立成立</li><li>每条不超过 2 行</li><li>Thread 编号，配图 16:9</li><li>链接放末条，不打断阅读</li></ul><button class="btn-link link-quiet" type="button" data-ch="推特 X">编辑规则</button></article>
+            <article class="ch-card"><div class="row"><span class="platform platform--toutiao">今日头条</span><span class="badge badge--mono">3:2 封面</span></div><ul><li>标题直给信息，不做悬念</li><li>前 200 字决定推荐</li><li>封面 3:2，字不压主体</li><li>外链不可点，来源写正文</li></ul><button class="btn-link link-quiet" type="button" data-ch="今日头条">编辑规则</button></article>
+          </div>          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  const { $, $$, toast, log, cover, icon, esc, store } = window.IW;
+  const CATS = ["全部", "科技数码", "旅行探店", "Vlog 生活", "观点认知", "干货教程", "种草测评", "情感故事", "热点资讯"];
+  const STYLES = [
+    { id: "ai", name: "AI 科技博主", cat: "科技数码", art: "mesh", desc: "把复杂的技术讲成一个能听懂的比喻，再告诉你跟你有什么关系。", quote: "说白了，它不是变聪明了，是终于记得住你刚才说过什么了。", tone: "克制、解释型", avoid: "术语堆叠、宏大叙事" },
+    { id: "digi", name: "数码测评博主", cat: "科技数码", art: "grid", desc: "不念参数，只讲用了两周之后，哪里真香、哪里想退货。", quote: "实测一天两充，厂商写的三十小时，大概只在说明书里成立。", tone: "直接、体验优先", avoid: "参数朗读、云评测" },
+    { id: "travel", name: "旅行博主", cat: "旅行探店", art: "waves", desc: "不列攻略清单，带你站到那个地方，再把真正有用的细节交给你。", quote: "那天早上六点的码头没有游客，只有卸鱼的声音和一碗烫嘴的粉。", tone: "慢、感官、具体", avoid: "攻略体、打卡清单" },
+    { id: "food", name: "美食探店博主", cat: "旅行探店", art: "riso", desc: "一口下去是什么感觉，值不值这个价，排多久，全都说清楚。", quote: "这一口是焦脆的，咬开之后油香才慢慢出来。", tone: "口语、诚实", avoid: "夸张形容词、统一好评" },
+    { id: "vlog", name: "Vlog 日常博主", cat: "Vlog 生活", art: "dusk", desc: "像朋友带着镜头过一天，琐碎、有趣，结尾留一点小感受。", quote: "今天本来只想下楼拿个快递，结果在楼下坐了一个小时。", tone: "松弛、第一人称", avoid: "流水账、鸡汤结尾" },
+    { id: "home", name: "独居家居博主", cat: "Vlog 生活", art: "paper", desc: "把普通的房间和日子拍得舒服，也把花了多少钱老实告诉你。", quote: "下午四点，光刚好走到这张桌子上。", tone: "安静、细节", avoid: "样板间、隐形消费" },
+    { id: "view", name: "观点博主", cat: "观点认知", art: "type", desc: "先给判断，再给三条理由；不绕弯子，也不替读者做决定。", quote: "工具没有让人变懒，它只是把偷懒的代价提前了。", tone: "短句、判断明确", avoid: "两边都对、空泛总结" },
+    { id: "how", name: "干货教程博主", cat: "干货教程", art: "contour", desc: "把步骤拆到能照着做，每一步都写清楚前置条件和失败点。", quote: "先别急着装插件，先把这一步的权限开对。", tone: "指令式、可执行", avoid: "只给结论、省略前置" },
+    { id: "seed", name: "种草测评博主", cat: "种草测评", art: "dots", desc: "先说适合谁，再说缺点；优点用场景证明，不用形容词堆。", quote: "如果你只买一件，我会选这件；但它不适合每天通勤。", tone: "场景、取舍", avoid: "无脑吹、隐藏缺点" },
+    { id: "story", name: "情感故事博主", cat: "情感故事", art: "glass", desc: "从一个具体动作进入情绪，不解释感受，让读者自己走到那里。", quote: "她把伞往我这边偏了偏，自己半边肩膀全湿了。", tone: "克制、画面感", avoid: "直接抒情、总结道理" },
+    { id: "news", name: "热点资讯博主", cat: "热点资讯", art: "bars", desc: "先核实，再表态；把事实、推断和立场分开写。", quote: "目前能确认的是这三件事，剩下的还在等第二个来源。", tone: "冷静、分层", avoid: "抢发、事实与观点混写" }
+  ];
+  const CH = {
+    "小红书": { desc: "标题 ≤ 20 字，正文禁外链；开头先给结果，CTA 放评论区。", rules: ["标题 ≤ 20 字", "正文禁外链", "保留「AI 生成」标识", "首图 3:4，不压字"] },
+    "公众号": { desc: "允许长标题与外链；摘要要短，封面 2.35:1。", rules: ["标题可长，摘要 ≤ 54 字", "外链标来源", "封面 2.35:1", "首图不叠字"] },
+    "B 站": { desc: "先报时长与信息密度；分镜按 6 格拆，简介放时间戳。", rules: ["开头 15 秒给结论", "分镜 6 格", "简介放时间戳", "封面 16:9"] },
+    "推特 X": { desc: "首句独立成立；每条不超过 2 行，图片 16:9。", rules: ["首句独立成立", "每条 ≤ 2 行", "Thread 编号", "图片 16:9"] },
+    "抖音": { desc: "前三秒给结论；标题短、信息密度高，竖版 9:16。", rules: ["前 3 秒给结论", "标题 ≤ 30 字", "竖版 9:16 + 字幕", "话题 ≤ 5 个"] },
+    "视频号": { desc: "熟人推荐；开头别喊，3:4 封面，外链不可点。", rules: ["标题 ≤ 16 字", "开头别喊", "封面 3:4", "外链不可点"] },
+    "微博": { desc: "首句就是观点；140 字内，话题放句尾，九宫格优先。", rules: ["首句即观点", "正文 ≤ 140 字", "话题放句尾", "九宫格优先"] },
+    "知乎": { desc: "先回答问题，再给论据；外链可点但要标来源。", rules: ["先答后论", "摘要 ≤ 120 字", "外链标来源", "文末 AI 声明"] },
+    "掘金": { desc: "标题带技术关键词；先给可运行结论，再讲过程。", rules: ["标题带技术词", "代码块标语言", "结论先行", "外链失效要标"] },
+    "今日头条": { desc: "标题直给信息；前 200 字决定推荐，封面 3:2。", rules: ["标题 ≤ 30 字", "前 200 字给信息", "封面 3:2", "外链不可点"] }
+  };
+  let cat = "全部";
+  let active = store.get("styleV2", "travel");
+  if (active && !STYLES.some((s) => s.id === active)) active = "travel";
+
+  function persona(p) {
+    const cur = p.id === active;
+    return `<article class="pcard ${cur ? "is-current" : ""}" data-id="${p.id}">
+      <div class="p-top"><span class="p-ava">${cover(p.art)}</span><span class="p-name"><b>${esc(p.name)}</b><span class="mono">${esc(p.cat)}</span></span><button class="p-edit" type="button" data-edit="${p.id}" aria-label="编辑 ${esc(p.name)}">${icon("pen", 11)}</button></div>
+      <p class="p-desc">${esc(p.desc)}</p>
+      <p class="p-quote">${esc(p.quote)}</p>
+      <div class="p-foot">${cur ? `<span class="badge badge--line">正在使用</span><button class="btn btn-ghost" type="button" data-off>不用了</button>` : `<button class="btn btn-secondary" type="button" data-on="${p.id}">用这个写</button>`}<span class="p-badge">${cur ? "当前" : "已学"}</span></div>
+    </article>`;
+  }
+
+  function render() {
+    const list = cat === "全部" ? STYLES : STYLES.filter((s) => s.cat === cat);
+    const groups = [];
+    list.forEach((p) => { if (!groups.includes(p.cat)) groups.push(p.cat); });
+    $("#groups").innerHTML = groups.map((g) => {
+      const items = list.filter((p) => p.cat === g);
+      return `<section class="sty-group"><div class="sty-group-hd"><b>${esc(g)}</b><span class="mono">${items.length} 个风格</span></div><div class="persona-grid">${items.map(persona).join("")}</div></section>`;
+    }).join("");
+    $$("[data-cat]").forEach((b) => b.classList.toggle("is-on", b.dataset.cat === cat));
+    const cur = STYLES.find((p) => p.id === active) || { id: "", name: "通用中文社媒", art: "paper" };
+    $("[data-hero-ava]").innerHTML = cover(cur.art);
+    $("[data-hero-name]").textContent = cur.name;
+    $("[data-stat]").textContent = cur.id ? `已学 ${STYLES.length} 个风格 · 最近使用 ${cur.name}` : `已学 ${STYLES.length} 个风格 · 未选风格`;
+    $("[data-use-current]").setAttribute("href", cur.id ? "studio.html?style=" + cur.id : "studio.html");
+    $$("[data-on]").forEach((b) => b.addEventListener("click", () => setActive(b.dataset.on)));
+    $$("[data-off]").forEach((b) => b.addEventListener("click", () => {
+      const name = cur.name;
+      active = ""; store.set("styleV2", ""); render();
+      toast("已取消当前风格，下一稿会用通用中文社媒");
+      log({ actor: "ui", label: "取消风格", diff: name + " · 回落通用中文社媒" });
+    }));
+    $$("[data-edit]").forEach((b) => b.addEventListener("click", () => openEdit(b.dataset.edit)));
+  }
+
+  function setActive(id) {
+    active = id; store.set("styleV2", id); render();
+    const p = STYLES.find((x) => x.id === id);
+    log({ actor: "ui", label: "切换写作风格", diff: p.name + " · 下一稿生效" });
+    toast(`下一稿按「${p.name}」写`);
+  }
+
+  $("[data-cats]").innerHTML = CATS.map((c) => `<button class="sty-tab ${c === "全部" ? "is-on" : ""}" type="button" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+  $$("[data-cat]").forEach((b) => b.addEventListener("click", () => { cat = b.dataset.cat; render(); }));
+
+  function overlay(inner) {
+    const wrap = document.createElement("div");
+    wrap.className = "overlay-root";
+    wrap.innerHTML = `<div class="scrim" data-close></div>${inner}`;
+    document.body.appendChild(wrap);
+    wrap.addEventListener("click", (ev) => { if (ev.target.closest("[data-close]")) wrap.remove(); });
+    return wrap;
+  }
+
+  function openEdit(id) {
+    const p = STYLES.find((x) => x.id === id);
+    const w = overlay(`<aside class="drawer sty-drawer" role="dialog" aria-modal="true" aria-label="编辑风格" style="width:440px">
+      <div class="drawer-hd"><div><div class="mono" style="color:var(--ink-4)">风格卡 · ${esc(p.cat)}</div><h2 style="font-size:17px;margin-top:3px">${esc(p.name)}</h2></div><button class="icon-btn" type="button" data-close aria-label="关闭">${icon("x", 15)}</button></div>
+      <div class="drawer-bd">
+        <div class="callout">${icon("info", 14)}<div>这些字段会在生成时一起送进模型。改完只影响下一稿，不会回写已发布内容。</div></div>
+        <dl class="kv mt-3"><dt>语气</dt><dd>${esc(p.tone)}</dd><dt>句式</dt><dd>短句为主，允许一处长句收束；段落不超过 4 行。</dd><dt>开头</dt><dd>先给一个具体场景或判断，不铺垫背景。</dd><dt>结构</dt><dd>场景 → 冲突 → 观察 → 一句收束；不用「首先/其次」。</dd><dt>叙事人称</dt><dd>第一人称，偶尔转向读者。</dd><dt>衔接</dt><dd>用动作或时间推进，不用「接下来」。</dd><dt>常用词</dt><dd>具体、值得、代价、现场、细节</dd><dt>避雷</dt><dd>${esc(p.avoid)}</dd></dl>
+        <div class="field mt-3"><label>原文摘录</label><textarea class="textarea">${esc(p.quote)}</textarea><div class="field-help">用于学习节奏，不会整句复用。</div></div>
+      </div>
+      <div class="drawer-ft"><button class="btn btn-secondary" type="button" data-close>取消</button><button class="btn btn-primary" type="button" data-save>保存字段</button></div>
+    </aside>`);
+    w.querySelector("[data-save]").addEventListener("click", () => {
+      w.remove();
+      log({ actor: "ui", label: "编辑风格字段", diff: p.name + " · 8 个字段已更新" });
+      toast("风格卡已保存，下一稿生效");
+    });
+  }
+
+  function chEditor(name) {
+    const c = CH[name];
+    const w = overlay(`<aside class="drawer sty-drawer" role="dialog" aria-modal="true" aria-label="编辑渠道规则" style="width:420px">
+      <div class="drawer-hd"><div><div class="mono" style="color:var(--ink-4)">渠道特性卡</div><h2 style="font-size:17px;margin-top:3px">${esc(name)}</h2></div><button class="icon-btn" type="button" data-close aria-label="关闭">${icon("x", 15)}</button></div>
+      <div class="drawer-bd"><p style="font-size:11.5px;line-height:1.7;color:var(--ink-3)">${esc(c.desc)}</p><div class="stack mt-3">${c.rules.map((r, i) => `<label class="field"><span>规则 ${i + 1}</span><input class="input" value="${esc(r)}"></label>`).join("")}</div><div class="callout mt-3">${icon("alert", 14)}<div>缺这张卡时，生成会回落「通用中文社媒」，并在结果上标出来源。</div></div></div>
+      <div class="drawer-ft"><button class="btn btn-secondary" type="button" data-close>取消</button><button class="btn btn-primary" type="button" data-save>保存</button></div>
+    </aside>`);
+    w.querySelector("[data-save]").addEventListener("click", () => {
+      w.remove();
+      log({ actor: "ui", label: "编辑渠道卡", diff: name + " · 4 条规则" });
+      toast(`${name}的规则已保存`);
+    });
+  }
+
+  $$("[data-ch]").forEach((b) => b.addEventListener("click", () => chEditor(b.dataset.ch)));
+
+  $("[data-grab]").addEventListener("click", (ev) => {
+    const btn = ev.currentTarget;
+    btn.disabled = true; btn.textContent = "读取中…";
+    setTimeout(() => {
+      btn.disabled = false; btn.textContent = "抓我的账号";
+      log({ actor: "mcp", label: "抓取账号风格", diff: "12 篇公开内容 · 提取 8 个特征" });
+      toast("已读取 12 篇，提取 8 个特征；可在卡片里微调");
+    }, 900);
+  });
+
+  function pasteModal(mode) {
+    const isLink = mode === "link";
+    const w = overlay(`<div class="modal" role="dialog" aria-modal="true"><h2>${isLink ? "贴链接" : "贴内容"}</h2><p>${isLink ? "只读取公开页面正文；不会登录，也不会抓取评论。" : "把一段你满意的文字贴进来，提取开头、句式和节奏。"}</p>${isLink ? `<input class="input mt-3" placeholder="https://example.com/article" value="https://example.com/article">` : `<textarea class="textarea mt-3" style="min-height:130px" placeholder="粘贴一段文字…">那天早上六点的码头没有游客，只有卸鱼的声音和一碗烫嘴的粉。</textarea>`}<div class="modal-ft"><button class="btn btn-secondary" type="button" data-close>取消</button><button class="btn btn-primary" type="button" data-ok>提取风格</button></div></div>`);
+    w.querySelector("[data-ok]").addEventListener("click", () => {
+      w.remove();
+      log({ actor: "mcp", label: isLink ? "从链接提取风格" : "从内容提取风格", diff: "1 个来源 · 3 条特征" });
+      toast("已提取 3 条特征，保存为一个新风格？");
+    });
+  }
+  $("[data-paste]").addEventListener("click", () => pasteModal("text"));
+  $("[data-link]").addEventListener("click", () => pasteModal("link"));
+
+  render();
+})();
+</script>
+</body>
+</html>

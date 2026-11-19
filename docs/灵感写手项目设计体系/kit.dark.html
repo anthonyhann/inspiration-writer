@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>灵感写手 · 组件总览 Kit · 深色</title>
+<meta name="description" content="灵感写手设计体系的组件覆盖页：按钮、表单、卡片、表格、图表、墙卡、步骤条、时间线与排版令牌。深色版本。">
+<script>
+  (function () {
+    var root = document.documentElement;
+    root.classList.add('js');
+
+    function revealSections() {
+      var sections = document.querySelectorAll('.kg-section');
+      var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false;
+
+      if (reduce || !('IntersectionObserver' in window)) return;
+
+      // Batch layout reads first, then apply the reveal attribute.
+      var viewport = window.innerHeight || root.clientHeight;
+      var pending = [];
+      for (var i = 0; i < sections.length; i++) {
+        if (sections[i].getBoundingClientRect().top >= viewport + 24) pending.push(sections[i]);
+      }
+      if (!pending.length) return;
+
+      var remaining = pending.length;
+      var io = new IntersectionObserver(function (entries) {
+        for (var k = 0; k < entries.length; k++) {
+          if (!entries[k].isIntersecting) continue;
+          entries[k].target.classList.add('is-in');
+          io.unobserve(entries[k].target);
+          remaining -= 1;
+        }
+        if (remaining <= 0) io.disconnect();
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+
+      for (var j = 0; j < pending.length; j++) {
+        pending[j].setAttribute('data-reveal', '');
+        io.observe(pending[j]);
+      }
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', revealSections);
+    else revealSections();
+  })();
+</script>
+<link rel="stylesheet" href="colors_and_type.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  /* 组件总览 · 版式；组件本身全部来自 components.css */
+  body.kg { margin: 0; background: var(--iw-bg); color: var(--iw-ink); font-family: var(--iw-font-ui); font-size: var(--iw-text-sm); line-height: var(--iw-leading-ui); -webkit-font-smoothing: antialiased; }
+  .kg-top { position: sticky; top: 0; z-index: var(--iw-z-sticky); border-bottom: 1px solid var(--iw-line); background: var(--iw-bg); }
+  .kg-top-in { max-width: 1180px; margin: 0 auto; padding: 0 28px; height: 60px; display: flex; align-items: center; gap: 16px; }
+  .kg-brand { display: inline-flex; align-items: center; gap: 9px; color: var(--iw-ink); font-size: 13px; font-weight: var(--iw-weight-semibold); text-decoration: none; }
+  .kg-brand img { width: 22px; height: 22px; display: block; }
+  .kg-brand span { color: var(--iw-meta); font-family: var(--iw-font-mono); font-size: 9px; font-weight: 400; letter-spacing: 0.08em; }
+  .kg-nav { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+  .kg-nav a { padding: 6px 9px; border-radius: var(--iw-radius-sm); color: var(--iw-ink-3); font-size: 12px; text-decoration: none; }
+  .kg-nav a:hover, .kg-nav a[aria-current="page"] { background: var(--iw-well); color: var(--iw-ink); }
+  .kg-wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px 84px; }
+
+  /* 报头 */
+  .kg-hero { display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 64px; align-items: end; padding: 56px 0 42px; }
+  .kg-kicker { margin: 0 0 18px; color: var(--iw-meta); font-family: var(--iw-font-mono); font-size: 10px; letter-spacing: 0.04em; }
+  .kg-hero h1 { margin: 0; font-family: var(--iw-font-display); font-size: clamp(40px, 4.8vw, 58px); line-height: 1.26; letter-spacing: 0; font-weight: var(--iw-weight-display); }
+  .kg-hero p { max-width: 56ch; margin: 18px 0 0; color: var(--iw-ink-3); font-size: 14px; line-height: 1.75; text-wrap: pretty; }
+  .kg-hero p a { color: var(--iw-link); text-decoration: none; border-bottom: 1px solid color-mix(in oklab, var(--iw-link) 34%, transparent); }
+  .kg-meta { padding: 0; border-top: 1px solid var(--iw-line); }
+  .kg-meta div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--iw-line-soft); }
+  .kg-meta span { color: var(--iw-meta); font-family: var(--iw-font-mono); font-size: 9px; letter-spacing: 0.06em; }
+  .kg-meta b { color: var(--iw-ink-2); font-family: var(--iw-font-mono); font-size: 10px; font-weight: 500; text-align: right; }
+
+  /* 分区：仅用发丝线，不再给每个区块套卡 */
+  .kg-section { padding: 30px 0 8px; border-top: 1px solid var(--iw-line); }
+  .kg-sec-head { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding-bottom: 14px; }
+  .kg-sec-num { color: var(--iw-meta); font-family: var(--iw-font-mono); font-size: 9.5px; letter-spacing: 0.05em; }
+  .kg-sec-head h2 { margin: 0; font-size: 18px; line-height: 1.35; letter-spacing: 0; font-weight: var(--iw-weight-semibold); }
+  .kg-sec-head em { color: var(--iw-meta); font-style: normal; font-size: 11px; text-align: right; }
+  .kg-label { margin: 0 0 10px; color: var(--iw-meta); font-family: var(--iw-font-mono); font-size: 9px; line-height: 1.6; letter-spacing: 0.06em; }
+  .kg-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .kg-stack { display: grid; gap: 10px; }
+  .kg-note { margin: 10px 0 0; color: var(--iw-meta); font-size: 11px; line-height: 1.65; text-wrap: pretty; }
+
+  /* 01 排版 */
+  .kg-type-spread { display: grid; grid-template-columns: minmax(0, 7fr) minmax(220px, 3fr); gap: 56px; align-items: start; }
+  .kg-type-main { min-width: 0; }
+  .kg-type-80 { margin: 0; font-family: var(--iw-font-display); font-size: 80px; line-height: 1.2; letter-spacing: 0; font-weight: var(--iw-weight-display); }
+  .kg-type-44 { margin: 10px 0 0; font-family: var(--iw-font-display); font-size: 44px; line-height: 1.3; letter-spacing: 0; font-weight: var(--iw-weight-bold); }
+  .kg-type-21 { margin: 16px 0 0; font-family: var(--iw-font-serif); font-size: 21px; line-height: 1.6; }
+  .kg-type-body { margin: 14px 0 0; color: var(--iw-ink-2); font-size: 14px; line-height: 1.7; }
+  .kg-type-meta { margin: 12px 0 0; color: var(--iw-meta); font-family: var(--iw-font-mono); font-size: 9.5px; letter-spacing: 0.02em; }
+  .kg-type-notes { border-left: 1px solid var(--iw-line); padding-left: 28px; }
+  .kg-type-note-row { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--iw-line-soft); }
+  .kg-type-note-row span { color: var(--iw-meta); font-family: var(--iw-font-mono); font-size: 9px; letter-spacing: 0.05em; }
+  .kg-type-note-row b { color: var(--iw-ink-2); font-size: 11px; font-weight: 500; text-align: right; }
+  .kg-token-band { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 56px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--iw-line-soft); }
+  .kg-scale { display: grid; gap: 0; }
+  .kg-scale div { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--iw-line-soft); }
+  .kg-scale div:first-child { border-top: 0; }
+  .kg-scale b { width: 38px; color: var(--iw-meta); font-family: var(--iw-font-mono); font-size: 9px; font-weight: 400; }
+  .kg-scale i { height: 5px; background: var(--iw-ink); opacity: .14; }
+  .kg-scale span { margin-left: auto; color: var(--iw-ink-3); font-family: var(--iw-font-mono); font-size: 9px; }
+  .kg-radii { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px; }
+  .kg-radii div { display: grid; gap: 5px; justify-items: center; color: var(--iw-meta); font-family: var(--iw-font-mono); font-size: 9px; }
+  .kg-radii i { display: block; width: 44px; height: 44px; border: 1px solid var(--iw-border-control); background: var(--iw-panel-2); }
+
+  /* 02-04 货架 / 账本 / 双栏 */
+  .kg-shelf, .kg-ledger { border-top: 1px solid var(--iw-line-soft); }
+  .kg-shelf-row, .kg-ledger-row { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 24px; padding: 16px 0; border-bottom: 1px solid var(--iw-line-soft); align-items: start; }
+  .kg-shelf-row:last-child, .kg-ledger-row:last-child { border-bottom: 0; }
+  .kg-shelf-row > .kg-label, .kg-ledger-row > .kg-label { margin: 0; padding-top: 7px; }
+  .kg-channels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 14px; }
+  .kg-split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; padding-top: 6px; }
+  .kg-split-2 > div + div { border-left: 1px solid var(--iw-line); padding-left: 56px; }
+
+  /* 05 反馈组件 */
+  .kg-feedback { display: grid; grid-template-columns: 1.15fr .85fr; gap: 24px; align-items: start; padding-top: 6px; }
+  .kg-feedback-side { display: grid; gap: 12px; }
+
+  /* 06 表格与图表 */
+  .kg-table-frame { border-top: 1px solid var(--iw-line); border-bottom: 1px solid var(--iw-line); overflow-x: auto; }
+  .kg-table-frame .iw-table { min-width: 760px; }
+  .kg-chart-frame { display: grid; grid-template-columns: 1.4fr .6fr; gap: 0 56px; padding-top: 20px; }
+  .kg-chart-frame > div + div { border-left: 1px solid var(--iw-line); padding-left: 56px; }
+  .kg-chart-frame .iw-chart-bars { height: 148px; }
+  .kg-meter-list { display: grid; gap: 14px; }
+  .kg-meter-row { display: grid; gap: 6px; }
+  .kg-meter-head { display: flex; align-items: baseline; justify-content: space-between; color: var(--iw-meta); font-family: var(--iw-font-mono); font-size: 9.5px; }
+
+  /* 07 墙卡 */
+  .kg-wall { display: grid; grid-template-columns: 1.15fr .8fr .8fr; gap: 14px; align-items: start; }
+  .kg-cover { display: block; width: 100%; height: 100%; }
+
+  /* 08 流程 */
+  .kg-stepper-wrap { border-top: 1px solid var(--iw-line-soft); border-bottom: 1px solid var(--iw-line-soft); }
+  .kg-flow-grid { display: grid; grid-template-columns: 1.4fr .6fr; gap: 0 56px; padding-top: 20px; }
+  .kg-flow-grid > div + div { border-left: 1px solid var(--iw-line); padding-left: 56px; }
+  .kg-state-list { display: grid; gap: 8px; }
+
+  /* 09 浮层 */
+  .kg-stage { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 56px; align-items: start; padding: 28px; background: var(--iw-surface-warm); border-top: 1px solid var(--iw-line-soft); border-bottom: 1px solid var(--iw-line-soft); }
+  .kg-stage .kg-label { margin-bottom: 12px; }
+  .kg-stage-toast { align-self: center; }
+  .kg-stage-toast .iw-toast { margin-top: 2px; }
+
+  /* 10 输入台 */
+  .kg-composer-split { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, .55fr); gap: 0 56px; padding-top: 6px; align-items: start; }
+  .kg-composer-split > div + div { border-left: 1px solid var(--iw-line); padding-left: 56px; }
+  .kg-empty-title { display: block; color: var(--iw-ink); font-weight: var(--iw-weight-semibold); }
+  .kg-empty-sub { display: block; margin-top: 4px; }
+
+  .kg-foot { max-width: 1180px; margin: 0 auto; padding: 20px 28px 48px; border-top: 1px solid var(--iw-line); color: var(--iw-meta); font-family: var(--iw-font-mono); font-size: 9px; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  .kg-foot a { color: var(--iw-link); text-decoration: none; }
+  .kg-foot span:last-child { margin-left: auto; }
+
+  /* Motion · arrival + section reveal. Transform/opacity only; one easing family. */
+  @keyframes kg-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  @keyframes kg-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .js .kg-top { animation: kg-drop var(--iw-motion-base) var(--iw-ease-standard) both; will-change: transform, opacity; }
+  .js .kg-hero > div:first-child > * { animation: kg-rise var(--iw-motion-base) var(--iw-ease-standard) both; will-change: transform, opacity; }
+  .js .kg-hero > div:first-child > :nth-child(2) { animation-delay: 20ms; }
+  .js .kg-hero > div:first-child > :nth-child(3) { animation-delay: 45ms; }
+  .js .kg-meta { animation: kg-rise var(--iw-motion-base) var(--iw-ease-standard) 95ms both; will-change: transform, opacity; }
+  .js .kg-section[data-reveal] {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity var(--iw-motion-base) var(--iw-ease-standard),
+                transform var(--iw-motion-base) var(--iw-ease-standard);
+  }
+  .js .kg-section[data-reveal].is-in,
+  .js .kg-section:focus-within { opacity: 1; transform: none; }
+
+  @media (max-width: 980px) {
+    .kg-hero { grid-template-columns: 1fr; gap: 28px; padding-top: 40px; }
+    .kg-type-spread, .kg-token-band { grid-template-columns: 1fr; gap: 26px; }
+    .kg-type-notes { border-left: 0; border-top: 1px solid var(--iw-line); padding-left: 0; padding-top: 18px; }
+    .kg-split-2, .kg-flow-grid, .kg-composer-split, .kg-chart-frame { grid-template-columns: 1fr; gap: 0; }
+    .kg-split-2 > div + div, .kg-flow-grid > div + div, .kg-composer-split > div + div, .kg-chart-frame > div + div { border-left: 0; border-top: 1px solid var(--iw-line); padding-left: 0; padding-top: 24px; margin-top: 24px; }
+    .kg-feedback, .kg-stage { grid-template-columns: 1fr; }
+    .kg-stage { gap: 28px; }
+    .kg-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kg-channels { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .kg-wrap { padding: 0 18px 64px; }
+    .kg-top-in { padding: 0 18px; gap: 10px; }
+    .kg-nav { gap: 2px; }
+    .kg-nav a { padding: 5px 6px; }
+    .kg-brand span { display: none; }
+    .kg-hero { padding-top: 32px; }
+    .kg-hero h1 { font-size: 40px; }
+    .kg-type-80 { font-size: 56px; }
+    .kg-type-44 { font-size: 32px; }
+    .kg-sec-head { grid-template-columns: 24px minmax(0, 1fr); }
+    .kg-sec-head em { grid-column: 2; text-align: left; margin-top: 2px; }
+    .kg-shelf-row, .kg-ledger-row { grid-template-columns: 1fr; gap: 10px; }
+    .kg-shelf-row > .kg-label, .kg-ledger-row > .kg-label { padding-top: 0; }
+    .kg-channels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kg-wall { grid-template-columns: 1fr; }
+    .kg-stage { padding: 22px 18px; }
+  }
+  @media (max-width: 520px) {
+    .kg-nav a:first-child { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+    .js .kg-section, .js .kg-hero > div:first-child > *, .js .kg-meta, .js .kg-top { opacity: 1 !important; transform: none !important; will-change: auto !important; }
+  }
+  @media print {
+    .kg-top { position: static; }
+    .kg-nav { display: none; }
+    .js .kg-section, .js .kg-hero > div:first-child > *, .js .kg-meta, .js .kg-top { opacity: 1 !important; transform: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body class="kg">
+<header class="kg-top">
+  <div class="kg-top-in">
+    <a class="kg-brand" href="preview/index.html"><img src="assets/brand/mark.svg" alt="灵感写手">灵感写手 <span>COMPONENT KIT</span></a>
+    <nav class="kg-nav" aria-label="组件总览导航">
+      <a href="preview/index.html">评审索引</a>
+      <a href="ui_kits/app/index.html">应用 Kit</a>
+      <a href="kit.html">浅色</a>
+      <a href="kit.dark.html" aria-current="page">深色</a>
+    </nav>
+  </div>
+</header>
+
+<main class="kg-wrap">
+  <section class="kg-hero">
+    <div>
+      <p class="kg-kicker">灵感写手 / 内部评审</p>
+      <h1>把工作台拆开，<br>逐件看。</h1>
+      <p>按钮、表单、卡片、表格、图表、墙卡与流程零件，全部来自同一套 CSS 与令牌，没有演示专用的假组件。浅色成对版本见 <a href="kit.html">kit.html</a>。</p>
+    </div>
+    <div class="kg-meta" aria-label="组件元数据">
+      <div><span>Components</span><b>10 groups</b></div>
+      <div><span>Icons</span><b>42 · 16 grid</b></div>
+      <div><span>Theme</span><b>Dark</b></div>
+      <div><span>Source</span><b>v2/assets/app.css</b></div>
+    </div>
+  </section>
+
+  <section class="kg-section">
+    <div class="kg-sec-head"><span class="kg-sec-num">01</span><h2>排版与令牌</h2><em>80 / 44 / 21 / 14 / 9.5</em></div>
+    <div class="kg-type-spread">
+      <div class="kg-type-main">
+        <p class="kg-label">DISPLAY / 80 · CJK LEADING 1.2</p>
+        <p class="kg-type-80">慢慢来。</p>
+        <p class="kg-type-44">今天有 6 个灵感等你成稿。</p>
+        <p class="kg-type-21">「先记下来，剩下的交给工作台。」</p>
+        <p class="kg-type-body">正文 14px / 1.7。数字与金额使用 tabular-nums；中文正文不加负字距。读不到的数据写「未归一」，不写 0。</p>
+        <p class="kg-type-meta">2026.11.18 · 周二，连续记录 14 天</p>
+      </div>
+      <aside class="kg-type-notes" aria-label="字体规则">
+        <div class="kg-type-note-row"><span>DISPLAY</span><b>SF Pro Display + 苹方</b></div>
+        <div class="kg-type-note-row"><span>TEXT</span><b>SF Pro Text + 苹方</b></div>
+        <div class="kg-type-note-row"><span>MONO</span><b>SF Mono · tabular-nums</b></div>
+        <div class="kg-type-note-row"><span>SERIF</span><b>Songti SC · 金句 / 封面</b></div>
+        <p class="kg-note">中文标题行高 1.2-1.3，不做负字距；等宽字只写机器事实。</p>
+      </aside>
+    </div>
+    <div class="kg-token-band">
+      <div>
+        <p class="kg-label">SPACE / 4PX BASE + 2PX MICRO</p>
+        <div class="kg-scale">
+          <div><b>2</b><i style="width:4px"></i><span>micro</span></div>
+          <div><b>4</b><i style="width:8px"></i><span>space-1</span></div>
+          <div><b>6</b><i style="width:12px"></i><span>space-1-5</span></div>
+          <div><b>8</b><i style="width:16px"></i><span>space-2</span></div>
+          <div><b>12</b><i style="width:24px"></i><span>space-3</span></div>
+          <div><b>14</b><i style="width:28px"></i><span>space-3-5</span></div>
+          <div><b>20</b><i style="width:40px"></i><span>space-5</span></div>
+          <div><b>32</b><i style="width:64px"></i><span>space-8</span></div>
+        </div>
+      </div>
+      <div>
+        <p class="kg-label">RADIUS / ROLE-BASED</p>
+        <div class="kg-radii" aria-label="圆角样本">
+          <div><i style="border-radius:4px"></i>4</div>
+          <div><i style="border-radius:8px"></i>8</div>
+          <div><i style="border-radius:12px"></i>12</div>
+          <div><i style="border-radius:16px"></i>16</div>
+          <div><i style="border-radius:18px"></i>18</div>
+          <div><i style="border-radius:20px"></i>20</div>
+          <div><i style="border-radius:999px"></i>pill</div>
+        </div>
+        <p class="kg-note">4 / 8 / 12 / 16 / 18 / 20 / pill；按角色归并，不按页面临时拍脑袋。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="kg-section">
+    <div class="kg-sec-head"><span class="kg-sec-num">02</span><h2>按钮</h2><em>H 34 · 每屏一个 Primary</em></div>
+    <div class="kg-shelf">
+      <div class="kg-shelf-row">
+        <p class="kg-label">VARIANTS<br>34PX DEFAULT</p>
+        <div class="kg-row">
+          <button class="iw-btn iw-btn-primary" type="button">记一条灵感</button>
+          <button class="iw-btn iw-btn-secondary" type="button">换个类型</button>
+          <button class="iw-btn iw-btn-ghost" type="button">跳过</button>
+          <button class="iw-btn iw-btn-danger" type="button">删除草稿</button>
+          <button class="iw-btn iw-btn-link" type="button">查看回执 →</button>
+        </div>
+      </div>
+      <div class="kg-shelf-row">
+        <p class="kg-label">SIZES<br>28 / 34 / 40</p>
+        <div class="kg-row">
+          <button class="iw-btn iw-btn-sm iw-btn-secondary" type="button">小 · 筛选</button>
+          <button class="iw-btn iw-btn-primary" type="button">默认 · 保存</button>
+          <button class="iw-btn iw-btn-lg iw-btn-primary" type="button">大 · 确认交付</button>
+          <button class="iw-btn iw-btn-primary" type="button" disabled>发布中</button>
+        </div>
+      </div>
+      <div class="kg-shelf-row">
+        <p class="kg-label">ICON BUTTONS<br>32 VISUAL / 44 TARGET</p>
+        <div>
+          <div class="kg-row">
+            <button class="iw-icon-btn" type="button" aria-label="搜索"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 13.7 13.7"/></svg></button>
+            <button class="iw-icon-btn" type="button" aria-label="新增"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+            <button class="iw-icon-btn is-on" type="button" aria-label="网格视图" aria-pressed="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><rect x="2" y="2" width="4.6" height="4.6" rx="1"/><rect x="9.4" y="2" width="4.6" height="4.6" rx="1"/><rect x="2" y="9.4" width="4.6" height="4.6" rx="1"/><rect x="9.4" y="9.4" width="4.6" height="4.6" rx="1"/></svg></button>
+            <span class="iw-badge iw-badge--mono iw-badge--line">32 · 44</span>
+          </div>
+          <p class="kg-note">主按钮是墨黑，不是蓝色。蓝色只做链接、焦点、选中与进度。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kg-section">
+    <div class="kg-sec-head"><span class="kg-sec-num">03</span><h2>Chip / Badge / 渠道</h2><em>点 + 文字，不靠颜色单打</em></div>
+    <div class="kg-ledger">
+      <div class="kg-ledger-row">
+        <p class="kg-label">CHIPS / 27PX</p>
+        <div class="kg-row">
+          <button class="iw-chip is-on" type="button">全部 <span class="iw-mono">26</span></button>
+          <button class="iw-chip" type="button">观点 <span class="iw-mono">9</span></button>
+          <button class="iw-chip" type="button">金句 <span class="iw-mono">7</span></button>
+          <button class="iw-chip" type="button">教程 <span class="iw-mono">6</span></button>
+        </div>
+      </div>
+      <div class="kg-ledger-row">
+        <p class="kg-label">BADGES / 21PX</p>
+        <div>
+          <div class="kg-row">
+            <span class="iw-badge iw-badge--ok">已发布</span>
+            <span class="iw-badge iw-badge--warn">待审核</span>
+            <span class="iw-badge iw-badge--risk">失败转人工</span>
+            <span class="iw-badge iw-badge--accent">发布中</span>
+            <span class="iw-badge iw-badge--ink">本周</span>
+          </div>
+          <div class="kg-row" style="margin-top:9px">
+            <span class="iw-tag">MP4</span>
+            <span class="iw-tag">URL</span>
+            <span class="iw-tag iw-tag--accent">母稿</span>
+            <span class="iw-engine">ENGINE deepseek-v3</span>
+            <span class="iw-engine is-degraded">降级 · doubao</span>
+          </div>
+        </div>
+      </div>
+      <div class="kg-ledger-row">
+        <p class="kg-label">CHANNEL DOTS / 6PX</p>
+        <div>
+          <div class="kg-channels">
+            <span class="iw-platform iw-platform--xhs">小红书</span>
+            <span class="iw-platform iw-platform--douyin">抖音</span>
+            <span class="iw-platform iw-platform--bili">B站</span>
+            <span class="iw-platform iw-platform--wechat">公众号</span>
+            <span class="iw-platform iw-platform--weibo">微博</span>
+            <span class="iw-platform iw-platform--zhihu">知乎</span>
+            <span class="iw-platform iw-platform--juejin">掘金</span>
+            <span class="iw-platform iw-platform--x">X</span>
+            <span class="iw-platform iw-platform--toutiao">头条</span>
+            <span class="iw-platform iw-platform--sph">视频号</span>
+          </div>
+          <p class="kg-note">平台色只出现在 6px 点上，不做卡片底色，也不做标题。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kg-section">
+    <div class="kg-sec-head"><span class="kg-sec-num">04</span><h2>表单</h2><em>控件边界 ≥ 3:1</em></div>
+    <div class="kg-split-2">
+      <div>
+        <p class="kg-label">INPUT / TEXTAREA / SELECT</p>
+        <div class="kg-stack">
+          <label class="iw-field"><span class="iw-field-label">标题</span><input class="iw-input" value="周四直播的复盘"></label>
+          <label class="iw-field"><span class="iw-field-label">备注（可选）</span><textarea class="iw-textarea" rows="3" placeholder="例如：等品牌方确认后再发"></textarea></label>
+          <label class="iw-field"><span class="iw-field-label">处理方式</span><select class="iw-select"><option>重新授权后重试</option><option>改为手动发布</option><option>取消本次发布</option></select></label>
+        </div>
+      </div>
+      <div>
+        <p class="kg-label">SEARCH / SEGMENT / SWITCH / CHECK</p>
+        <div class="kg-stack">
+          <label class="iw-search"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 13.7 13.7"/></svg><input placeholder="搜索母稿或渠道"></label>
+          <div class="iw-seg" role="group" aria-label="视图">
+            <button type="button" aria-pressed="true">墙</button>
+            <button type="button" aria-pressed="false">列表</button>
+            <button type="button" aria-pressed="false">日历</button>
+          </div>
+          <div class="kg-row">
+            <button class="iw-switch" type="button" role="switch" aria-checked="true" aria-label="自动排期"></button>
+            <span class="iw-meta">自动排期</span>
+            <button class="iw-switch" type="button" role="switch" aria-checked="false" aria-label="发布提醒"></button>
+            <span class="iw-meta">发布提醒</span>
+          </div>
+          <label class="iw-check"><input type="checkbox" checked>同步到内容时间线</label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kg-section">
+    <div class="kg-sec-head"><span class="kg-sec-num">05</span><h2>卡片 / 统计 / 提示</h2><em>发丝线优先</em></div>
+    <div class="kg-feedback">
+      <div class="iw-card">
+        <div class="iw-card-hd"><h3>本周节奏</h3><span class="iw-meta">示例</span><div class="right"><span class="iw-badge iw-badge--ok">正常</span></div></div>
+        <div class="iw-card-bd"><p class="kg-type-body">5 条排期，2 条停在「一起修改」。周五 20:00 仍空着。</p></div>
+      </div>
+      <div class="kg-feedback-side">
+        <div class="iw-stat">
+          <div class="k">本周已发</div>
+          <div class="v">5<small>条</small></div>
+          <div class="f"><span class="iw-delta-up">+2</span> 较上周 · 示例</div>
+        </div>
+        <div class="iw-callout iw-callout--warn"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2 14.4 13.4H1.6Z"/><path d="M8 6.4v3.1M8 11.6v.1"/></svg><span>抖音授权 24h 后到期，先处理再排期。</span></div>
+        <div class="iw-callout iw-callout--ok"><span>公众号母稿已确认，10 个渠道版可用。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kg-section">
+    <div class="kg-sec-head"><span class="kg-sec-num">06</span><h2>表格与图表</h2><em>风险行 4% · 图表只编码</em></div>
+    <div class="kg-table-frame">
+      <table class="iw-table">
+        <thead><tr><th>内容</th><th>渠道</th><th>状态</th><th>引擎</th><th>时间</th><th></th></tr></thead>
+        <tbody>
+          <tr><td><span class="t-title">周四直播的复盘</span></td><td><span class="iw-platform iw-platform--xhs">小红书</span></td><td><span class="iw-badge iw-badge--ok">已发布</span></td><td><span class="iw-mono">deepseek-v3</span></td><td><span class="iw-mono">11-18 09:20</span></td><td style="text-align:right"><button class="iw-btn iw-btn-sm iw-btn-ghost" type="button">回执</button></td></tr>
+          <tr><td><span class="t-title">三条内容节奏</span></td><td><span class="iw-platform iw-platform--wechat">公众号</span></td><td><span class="iw-badge iw-badge--warn">待审核</span></td><td><span class="iw-mono">doubao-pro</span></td><td><span class="iw-mono">11-18 09:10</span></td><td style="text-align:right"><button class="iw-btn iw-btn-sm iw-btn-secondary" type="button">去审核</button></td></tr>
+          <tr class="is-risk"><td><span class="t-title">直播切片 · 30 秒</span></td><td><span class="iw-platform iw-platform--douyin">抖音</span></td><td><span class="iw-badge iw-badge--risk">失败转人工</span></td><td><span class="iw-mono">doubao-pro</span></td><td><span class="iw-mono">11-18 08:44</span></td><td style="text-align:right"><button class="iw-btn iw-btn-sm iw-btn-primary" type="button">转人工</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="kg-chart-frame">
+      <div>
+        <p class="kg-label">BARS / 7 DAYS</p>
+        <div class="iw-chart-bars" role="img" aria-label="近 7 天发布量：12 日 2 条，13 日 1 条，14 日 0 条，15 日 1 条，16 日 2 条，17 日 0 条，18 日 0 条">
+          <div class="iw-chart-bar"><b>2</b><i style="height:68%"></i><span>12</span></div>
+          <div class="iw-chart-bar"><b>1</b><i style="height:34%"></i><span>13</span></div>
+          <div class="iw-chart-bar is-zero"><b>0</b><i style="height:3%"></i><span>14</span></div>
+          <div class="iw-chart-bar"><b>1</b><i style="height:34%"></i><span>15</span></div>
+          <div class="iw-chart-bar"><b>2</b><i style="height:68%"></i><span>16</span></div>
+          <div class="iw-chart-bar is-zero"><b>0</b><i style="height:3%"></i><span>17</span></div>
+          <div class="iw-chart-bar is-zero"><b>0</b><i style="height:3%"></i><span>18</span></div>
+        </div>
+        <div class="iw-chart-legend">
+          <span><i></i>已发布</span>
+          <span class="is-muted"><i></i>无发布</span>
+          <span style="margin-left:auto">示例数据 · 不含转发</span>
+        </div>
+      </div>
+      <div>
+        <p class="kg-label">METERS / CHANNEL READINESS</p>
+        <div class="kg-meter-list">
+          <div class="kg-meter-row"><div class="kg-meter-head"><span>小红书</span><span>6 / 8</span></div><div class="iw-meter"><i style="width:75%"></i></div></div>
+          <div class="kg-meter-row"><div class="kg-meter-head"><span>公众号</span><span>4 / 8</span></div><div class="iw-meter"><i style="width:50%"></i></div></div>
+          <div class="kg-meter-row"><div class="kg-meter-head"><span>抖音</span><span>2 / 8</span></div><div class="iw-meter iw-meter--accent"><i style="width:25%"></i></div></div>
+        </div>
+        <p class="kg-note">柱图回答趋势，meter 回答单渠道完成度；都不使用第二套颜色。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="kg-section">
+    <div class="kg-sec-head"><span class="kg-sec-num">07</span><h2>墙卡与封面</h2><em>内容才用插画</em></div>
+    <div class="kg-wall">
+      <a class="iw-wall-card" href="ui_kits/app/index.html#ideas">
+        <div class="iw-cover iw-cover--4x3">
+          <svg class="kg-cover" viewBox="0 0 400 300" role="img" aria-label="封面示例：慢">
+            <rect width="400" height="300" style="fill:var(--iw-surface-warm)"/>
+            <path d="M40 40h320M40 260h320M300 40v220" style="stroke:var(--iw-border-soft)"/>
+            <text x="40" y="70" font-family="'SF Mono',Menlo,monospace" font-size="9" letter-spacing="1.4" style="fill:var(--iw-meta)">NOTE 006 / 2026</text>
+            <text x="34" y="205" font-family="'Songti SC','Noto Serif SC',serif" font-size="132" style="fill:var(--iw-ink)">慢</text>
+            <text x="40" y="240" font-family="'SF Mono',Menlo,monospace" font-size="9" letter-spacing="1.2" style="fill:var(--iw-meta)">一篇母稿 / 十个渠道版</text>
+          </svg>
+        </div>
+        <div class="wc-bd"><div class="wc-kicker"><span class="iw-state-dot" data-state="草稿"></span>观点 · 4 分钟</div><h3>为什么「慢慢来」反而是内容产能的杠杆</h3><p>把节奏写进工作台，而不是写进意志力。</p><div class="wc-meta"><span>11-18</span><span class="dot"></span><span>母稿</span></div></div>
+      </a>
+      <a class="iw-wall-card iw-wall-card--quote" href="ui_kits/app/index.html#ideas">
+        <div class="wc-bd"><div class="wc-kicker">金句 · 摘录</div><h3>「先记下来，剩下的交给工作台。」</h3><p>金句卡无封面，用宋体做节奏停顿。</p><div class="wc-meta"><span>灵感</span><span class="dot"></span><span>收藏</span></div></div>
+      </a>
+      <a class="iw-wall-card iw-wall-card--type" href="ui_kits/app/index.html#ideas">
+        <div class="wc-bd"><div class="wc-kicker" style="color:inherit;opacity:.62">深色字卡 · 一屏 ≤ 2 张</div><h3>发布不是终点，回执才是。</h3><p>把「已发」留给有回执的状态。</p><div class="wc-meta" style="color:inherit;opacity:.62"><span>11-17</span><span class="dot" style="background:currentColor"></span><span>已发</span></div></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="kg-section">
+    <div class="kg-sec-head"><span class="kg-sec-num">08</span><h2>步骤条与时间线</h2><em>当前步墨黑</em></div>
+    <div class="kg-stepper-wrap">
+      <div class="iw-stepper" aria-label="五步成稿">
+        <button class="iw-step is-done" type="button"><span class="n">1</span>说清想法</button><span class="iw-step-sep"></span>
+        <button class="iw-step is-done" type="button"><span class="n">2</span>整理</button><span class="iw-step-sep"></span>
+        <button class="iw-step" type="button" aria-current="step"><span class="n">3</span>助理动手</button><span class="iw-step-sep"></span>
+        <button class="iw-step" type="button"><span class="n">4</span>一起修改</button><span class="iw-step-sep"></span>
+        <button class="iw-step" type="button"><span class="n">5</span>确认交付</button>
+      </div>
+    </div>
+    <div class="kg-flow-grid">
+      <div>
+        <p class="kg-label">AUDIT TIMELINE</p>
+        <div class="iw-timeline">
+          <div class="iw-tl-row" data-actor="ui"><span class="iw-tl-dot"></span><div class="iw-tl-body"><b>你</b> 在第 3 段补了一句具体数字<div class="iw-tl-meta">10:02 · UI · 可回退</div></div></div>
+          <div class="iw-tl-row" data-actor="mcp"><span class="iw-tl-dot"></span><div class="iw-tl-body"><b>素材库</b> 取回 2 条引用与 1 张封面<div class="iw-tl-meta">10:03 · MCP · 3 items</div></div></div>
+        </div>
+      </div>
+      <div>
+        <p class="kg-label">STATE DOTS / 5-6PX</p>
+        <div class="kg-state-list">
+          <span class="iw-platform"><span class="iw-state-dot" data-state="灵感"></span>灵感 · 未归一</span>
+          <span class="iw-platform"><span class="iw-state-dot" data-state="大纲"></span>大纲 · 待整理</span>
+          <span class="iw-platform"><span class="iw-state-dot" data-state="草稿"></span>草稿 · 一起修改</span>
+          <span class="iw-platform"><span class="iw-state-dot" data-state="待发"></span>待发 · 已排期</span>
+          <span class="iw-platform"><span class="iw-state-dot" data-state="已发"></span>已发 · 有回执</span>
+        </div>
+        <p class="kg-note">颜色只做辅助；每行都有文字状态。深色下同一组点使用成对值。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="kg-section">
+    <div class="kg-sec-head"><span class="kg-sec-num">09</span><h2>浮层零件</h2><em>浮层才用 pop 阴影</em></div>
+    <div class="kg-stage">
+      <div>
+        <p class="kg-label">MENU / 218PX</p>
+        <div class="iw-menu" style="max-width:218px">
+          <button type="button">重命名</button>
+          <button type="button">复制渠道版</button>
+          <button type="button" aria-current="page">移到本周 <span class="iw-mono">⌘↵</span></button>
+          <button type="button">删除草稿</button>
+        </div>
+        <p class="kg-note">菜单项 8/10 内边距，当前项用 well 底而非彩色。</p>
+      </div>
+      <div class="kg-stage-toast">
+        <p class="kg-label">TOAST / BOTTOM CENTER</p>
+        <span class="iw-toast">已保存到本周节奏</span>
+        <p class="kg-note">Toast 是墨黑 pill + 纸白字，role="status"；不使用蓝色成功条。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="kg-section">
+    <div class="kg-sec-head"><span class="kg-sec-num">10</span><h2>输入台与空态</h2><em>首页签名组件</em></div>
+    <div class="kg-composer-split">
+      <div>
+        <p class="kg-label">COMPOSER / 900 MAX</p>
+        <div class="iw-composer" style="max-width:none">
+          <div class="iw-composer-top" role="tablist" aria-label="记录类型">
+            <button class="iw-composer-tab" type="button" role="tab" aria-selected="true">文字</button>
+            <button class="iw-composer-tab" type="button" role="tab" aria-selected="false">金句</button>
+            <button class="iw-composer-tab" type="button" role="tab" aria-selected="false">链接</button>
+          </div>
+          <div class="iw-composer-row">
+            <textarea rows="2" placeholder="记下一个灵感，或贴一个链接" aria-label="记下一个灵感"></textarea>
+            <button class="iw-composer-send" type="button" aria-label="发送"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12.5V3.5M4.2 7.2 8 3.4l3.8 3.8"/></svg></button>
+          </div>
+          <div class="iw-composer-foot">
+            <span class="iw-composer-hint">⌘↵ 发送 · 可拖入图片</span>
+            <button class="iw-chip is-on" type="button">观点</button>
+          </div>
+        </div>
+        <p class="kg-note">输入台最大 900px、20px 圆角；聚焦时才出现蓝边与淡环，主发送键仍为墨黑。</p>
+      </div>
+      <div>
+        <p class="kg-label">EMPTY STATE</p>
+        <div class="iw-empty">
+          <b class="kg-empty-title">没有符合条件的灵感。</b>
+          <span class="kg-empty-sub">按 ⌘N 记一条，或换个类型。</span>
+          <button class="iw-btn iw-btn-secondary iw-btn-sm" type="button" style="margin-top:12px">清空筛选</button>
+        </div>
+        <p class="kg-note">空态保留下一步动作，不用插图填空。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="kg-foot">
+  <span>灵感写手 · Component Kit</span>
+  <a href="preview/index.html">评审索引</a>
+  <a href="DESIGN.md">DESIGN.md</a>
+  <a href="COMPONENTS.md">COMPONENTS.md</a>
+  <a href="IMPLEMENTATION.md">IMPLEMENTATION.md</a>
+  <a href="INTEGRATIONS.md">INTEGRATIONS.md</a>
+  <a href="brand.json">brand.json</a>
+  <a href="theme.json">theme.json</a>
+  <a href="variables.css">variables.css</a>
+  <span>Dark</span>
+</footer>
+</body>
+</html>

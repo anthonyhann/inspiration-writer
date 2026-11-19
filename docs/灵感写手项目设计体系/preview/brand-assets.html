@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>品牌资产 · 灵感写手设计体系</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="preview.css">
+<style>
+  /* 内嵌评审基线：外部样式尚未加载时，正文、链接与代码仍然可读 */
+  :root { color-scheme: light; }
+  body { margin: 0; background: #ffffff; color: #1d1d1f; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif; }
+  img, svg { max-width: 100%; }
+  a { color: #0066cc; }
+  code, pre, kbd { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+</head>
+<body class="pv">
+<header class="pv-top">
+  <div class="pv-wrap pv-top-in">
+    <a class="pv-brand" href="index.html"><img src="../assets/brand/mark.svg" alt="">灵感写手 · 设计体系</a>
+    <div class="pv-crumb"><span class="pv-crumb-long">评审卡</span><span class="sep"></span><b>08 / 11</b><span>品牌</span></div>
+  </div>
+</header>
+
+<main class="pv-wrap pv-main">
+  <div class="pv-head">
+    <p class="pv-kicker">Brand · 一个「灵」字，一块蓝</p>
+    <h1>标记只有一个字。</h1>
+    <p class="pv-lead">源工程没有独立的 logo 文件，唯一的品牌标记是侧栏上那枚 28px 蓝底圆角方块：<code>.rail-mark</code>，白色「灵」。本包把它重建为可缩放矢量，并派生应用图标与字标。没有第二个图形、没有吉祥物、没有摄影。</p>
+  </div>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>资产</h2><span class="pv-count">3 FILES</span></div>
+    <div class="pv-grid pv-grid--3">
+      <div class="pv-asset">
+        <img class="pv-asset-mark" src="../assets/brand/mark.svg" alt="灵感写手标记：蓝底圆角方块，白色「灵」字">
+        <b>标记 · mark.svg</b>
+        <span>28 × 28 · R9 · #0071E3</span>
+      </div>
+      <div class="pv-asset">
+        <img class="pv-asset-icon" src="../assets/brand/app-icon.svg" alt="灵感写手应用图标：蓝色渐变底，白色「灵」字">
+        <b>应用图标 · app-icon.svg</b>
+        <span>512 × 512 · R112</span>
+      </div>
+      <div class="pv-asset">
+        <img class="pv-asset-word" src="../assets/brand/wordmark.svg" alt="灵感写手字标：标记 + 中文名 + INSPIRATION WRITER">
+        <b>字标 · wordmark.svg</b>
+        <span>220 × 40 · 单行横向</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>使用场景</h2><span class="pv-count">LIGHT × DARK</span></div>
+    <div class="pv-grid pv-grid--2">
+      <div class="pv-block" style="background:var(--iw-bg)">
+        <p class="pv-demo-label">浅色顶栏</p>
+        <div class="pv-row" style="height:58px;padding:0 14px;border:1px solid var(--iw-border-soft);border-radius:12px;background:var(--iw-bg)">
+          <img src="../assets/brand/mark.svg" alt="" style="width:26px;height:26px;border-radius:8px">
+          <span style="font-size:14px;font-weight:600;letter-spacing:-0.01em">灵感写手</span>
+          <span class="iw-mono" style="margin-left:auto;color:var(--iw-ink-4)">浅色</span>
+        </div>
+        <p class="pv-hint" style="margin:12px 0 0">标记 + 中文名；字距 -0.01em；不加大写英文。</p>
+      </div>
+      <div class="pv-block" style="background:#000;border-color:#262629">
+        <p class="pv-demo-label" style="color:#86868b">深色侧栏</p>
+        <div class="pv-row" style="height:58px;padding:0 14px;border:1px solid #262629;border-radius:12px;background:#000">
+          <img src="../assets/brand/mark.svg" alt="" style="width:26px;height:26px;border-radius:8px">
+          <span style="font-size:14px;font-weight:600;letter-spacing:-0.01em;color:#f5f5f7">灵感写手</span>
+          <span class="iw-mono" style="margin-left:auto;color:#86868b">深色</span>
+        </div>
+        <p class="pv-hint" style="margin:12px 0 0;color:#86868b">黑侧栏是唯一允许文字降到 #86868b 的地方（约 5.0:1）。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>净空与最小尺寸</h2></div>
+    <div class="pv-grid pv-grid--2">
+      <div class="pv-block">
+        <div style="display:grid;place-items:center;padding:26px;border:1px dashed var(--iw-line);border-radius:12px;background:var(--iw-surface-warm)">
+          <div style="padding:18px;border:1px dashed color-mix(in oklab,var(--iw-accent) 40%,transparent);border-radius:10px">
+            <img src="../assets/brand/mark.svg" alt="" style="width:56px;height:56px;border-radius:16px;display:block">
+          </div>
+        </div>
+        <p class="pv-hint" style="margin:12px 0 0">净空 ≥ 标记高度的 1/4（本例 56px 标记，四周 18px）。</p>
+      </div>
+      <div class="pv-block">
+        <div class="pv-row" style="gap:22px;align-items:flex-end">
+          <div style="display:grid;gap:7px;justify-items:center"><img src="../assets/brand/mark.svg" alt="" style="width:40px;height:40px;border-radius:12px"><span class="iw-mono" style="color:var(--iw-ink-4)">40</span></div>
+          <div style="display:grid;gap:7px;justify-items:center"><img src="../assets/brand/mark.svg" alt="" style="width:28px;height:28px;border-radius:9px"><span class="iw-mono" style="color:var(--iw-ink-4)">28 默认</span></div>
+          <div style="display:grid;gap:7px;justify-items:center"><img src="../assets/brand/mark.svg" alt="" style="width:20px;height:20px;border-radius:6px"><span class="iw-mono" style="color:var(--iw-ink-4)">20 最小</span></div>
+          <div style="display:grid;gap:7px;justify-items:center"><img src="../assets/brand/mark.svg" alt="" style="width:16px;height:16px;border-radius:5px;opacity:.45"><span class="iw-mono" style="color:var(--iw-ink-4)">16 ✕</span></div>
+        </div>
+        <p class="pv-hint" style="margin:16px 0 0">桌面最小 20px；16px 以下「灵」字结构糊掉，改用纯色方块或省略标记。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>图标语言</h2><span class="pv-count">42 · 16 GRID · 1.35</span></div>
+    <div class="pv-block">
+      <div class="pv-grid pv-grid--5" style="gap:14px">
+        <div class="pv-row" style="gap:8px"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="var(--iw-ink-2)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8 9.5 6.5 14.2 8 9.5 9.5 8 14.2 6.5 9.5 1.8 8 6.5 6.5Z"/></svg><span class="iw-mono">spark</span></div>
+        <div class="pv-row" style="gap:8px"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="var(--iw-ink-2)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 4.2h4.1l1.3 1.6h7V13H1.8Z"/><path d="M1.8 7.2h12.4"/></svg><span class="iw-mono">folder</span></div>
+        <div class="pv-row" style="gap:8px"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="var(--iw-ink-2)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="2.2" width="12.4" height="11.6" rx="1.4"/><path d="M1.8 6.4h12.4M6.4 6.4v7.4"/></svg><span class="iw-mono">layout</span></div>
+        <div class="pv-row" style="gap:8px"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="var(--iw-ink-2)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M11.2 2.2 13.8 4.8 5.4 13.2 1.9 13.9 2.6 10.4Z"/><path d="M9.6 3.8 12.2 6.4"/></svg><span class="iw-mono">pen</span></div>
+        <div class="pv-row" style="gap:8px"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="var(--iw-ink-2)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="3.2" width="12.4" height="11" rx="1.4"/><path d="M1.8 6.6h12.4M5.2 1.8v2.8M10.8 1.8v2.8"/></svg><span class="iw-mono">calendar</span></div>
+        <div class="pv-row" style="gap:8px"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="var(--iw-ink-2)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2 2.2 7.2 7 9.2 9.1 14Z"/><path d="M7 9.2 14 2"/></svg><span class="iw-mono">send</span></div>
+        <div class="pv-row" style="gap:8px"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="var(--iw-ink-2)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14V8.4M5.9 14V4.2M9.8 14V6.6M13.7 14V1.9"/></svg><span class="iw-mono">chart</span></div>
+        <div class="pv-row" style="gap:8px"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="var(--iw-ink-2)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><circle cx="1.8" cy="12.2" r="4.2"/><path d="M1.8 12.2V1.8M1.8 12.2h10.4"/></svg><span class="iw-mono">radar</span></div>
+        <div class="pv-row" style="gap:8px"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="var(--iw-ink-2)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="2.8" width="12.4" height="10.4" rx="1.4"/><path d="M4.6 6.4 6.4 8l-1.8 1.6M8.2 9.9h3.1"/></svg><span class="iw-mono">terminal</span></div>
+        <div class="pv-row" style="gap:8px"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="var(--iw-ink-2)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5.4" r="2.5"/><path d="M3.1 13.6c.8-2.5 2.7-3.6 4.9-3.6s4.1 1.1 4.9 3.6"/></svg><span class="iw-mono">user</span></div>
+      </div>
+      <p class="pv-note"><b>完整集合</b>：<code>build/icons.svg</code>（42 个 symbol，16 网格，1.35 描边，round cap/join）与 <code>build/icons.json</code>（路径数据）。只允许这一套；不要混入填充图标或第二套线宽。</p>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>规则</h2></div>
+    <div class="pv-dodont">
+      <div class="do"><b>DO</b><ul><li>蓝底白字，圆角随尺寸缩放（28px → R9）。</li><li>标记旁写「灵感写手」，字距 -0.01em。</li><li>深色环境用同一枚标记，不反色。</li><li>需要单色时使用纯白「灵」+ 透明底。</li></ul></div>
+      <div class="dont"><b>DON'T</b><ul><li>不要给「灵」加描边、阴影、渐变字。</li><li>不要把标记拉成椭圆或旋转。</li><li>不要用其他颜色替换品牌蓝。</li><li>不要把 29 张参考截图当作品牌素材。</li></ul></div>
+    </div>
+  </section>
+
+  <footer class="pv-foot">
+    <a href="components-forms.html">← 表单</a>
+    <a class="next" href="brand-voice.html">声音与文案 →</a>
+  </footer>
+</main>
+</body>
+</html>

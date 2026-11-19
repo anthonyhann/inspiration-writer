@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>账号 · 灵感写手</title>
+<script>try{var t=localStorage.getItem("iw.theme");if(t==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .acc-stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-bottom: 12px; }
+  .acc-stats .card { padding: 10px 11px; }
+  .acc-stats .k { font-size: 10.5px; color: var(--ink-3); }
+  .acc-stats .v { font-size: 21px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .acc-stats .v small { font-size: 10px; font-weight: 400; color: var(--ink-4); margin-left: 4px; letter-spacing: 0; }
+  .acc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .acc { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel); display: flex; flex-direction: column; }
+  .acc-hd { padding: 10px 11px 8px; display: flex; align-items: flex-start; gap: 8px; border-bottom: 1px solid var(--line-soft); }
+  .acc-ava { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-mono); font-size: 10px; font-weight: 500; color: var(--panel); background: var(--ink); flex: none; }
+  .acc-id { min-width: 0; flex: 1; }
+  .acc-id b { display: block; font-size: 11.5px; font-weight: 600; }
+  .acc-id span { display: block; font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-4); margin-top: 1px; }
+  .acc-bd { padding: 9px 11px 10px; flex: 1; }
+  .acc-kv { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+  .acc-kv .k { font-size: 9px; color: var(--ink-4); }
+  .acc-kv .v { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 1px; }
+  .acc-kv .v small { font-size: 9px; font-weight: 400; color: var(--ink-4); }
+  .acc-cal { font-family: var(--font-mono); font-size: 7.5px; color: var(--ink-4); margin-top: 6px; line-height: 1.5; }
+  .acc-prof { font-family: var(--font-mono); font-size: 8px; color: var(--ink-3); background: var(--well); border: 1px solid var(--line-soft); border-radius: 3px; padding: 2px 4px; margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .acc-ft { padding: 6px 8px; display: flex; align-items: center; gap: 9px; border-top: 1px solid var(--line-soft); }
+  .acc-ft .btn-link { font-size: 9.5px; }
+  .acc.is-stale { border-color: color-mix(in oklab, var(--warn-ink), transparent 60%); }
+  .acc.is-dead { border-color: color-mix(in oklab, var(--risk-ink), transparent 55%); }
+  .acc-log { overflow: hidden; }
+  .acc-log .table { font-size: 10px; }
+  .acc-log .table th { font-size: 8.5px; }
+  .acc-log .table td { padding: 6px 10px; }
+  .acc-log .table td:first-child { padding-left: 12px; }
+  .add-sum { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+  .way-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
+  .way-card { appearance: none; text-align: left; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel); color: var(--ink); padding: 9px 10px; cursor: pointer; display: grid; gap: 2px; font: inherit; transition: border-color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard); }
+  .way-card:hover { border-color: var(--meta); background: var(--well); }
+  .way-card.is-on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: color-mix(in oklab, var(--accent) 5%, var(--panel)); }
+  .way-card[data-way="qr"] { grid-column: 1 / -1; }
+  .way-card b { font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+  .way-card span { font-size: 9.5px; line-height: 1.45; color: var(--ink-3); }
+  .way-card .tag { font-family: var(--font-mono); font-size: 7.5px; font-weight: 500; letter-spacing: .04em; color: var(--accent-active); background: color-mix(in oklab, var(--accent) 9%, var(--panel)); border-radius: 3px; padding: 1px 4px; }
+  .qr-modal { width: min(360px, calc(100vw - 36px)); padding: 22px 22px 18px; text-align: center; position: relative; }
+  .qr-modal h2 { font-size: 17px; margin: 0; letter-spacing: -.02em; }
+  .qr-sub { margin: 6px 0 0; font-size: 11px; line-height: 1.55; color: var(--ink-3); }
+  .qr-stage { min-height: 226px; display: grid; place-items: center; margin: 10px 0 2px; }
+  .qr-spin { display: grid; justify-items: center; gap: 9px; font-size: 10.5px; color: var(--ink-3); }
+  .qr-spinner { width: 20px; height: 20px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: qrspin .9s linear infinite; }
+  @keyframes qrspin { to { transform: rotate(360deg); } }
+  .qr-code-box { width: 188px; height: 188px; padding: 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); position: relative; }
+  .qr-code-box svg { display: block; width: 100%; height: 100%; }
+  .qr-badge { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); background: var(--accent); color: var(--accent-on); font-family: var(--font-mono); font-size: 8px; font-weight: 600; letter-spacing: .04em; padding: 2px 4px; border-radius: 3px; }
+  .qr-cap { margin-top: 8px; font-size: 9px; color: var(--ink-4); }
+  .qr-ft { display: flex; justify-content: center; gap: 7px; margin-top: 10px; }
+  .qr-close { position: absolute; top: 10px; right: 10px; }
+  @media (max-width: 1160px) { .acc-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  @media (max-width: 760px) { .acc-grid { grid-template-columns: minmax(0,1fr); } .acc-stats { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+</style>
+  <script src="assets/auth.js"></script>
+</head>
+<body data-page="accounts" data-nav="accounts" data-group="资产" data-title="账号" data-demo="1">
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="page">
+      <div class="page-inner">
+        <div class="page-head" data-od-id="accounts-head">
+          <div>
+            <div class="eyebrow">资产 · 账号</div>
+            <h1>账号</h1>
+            <p class="lead">优先扫码登录；Cookie 与 ego-lite 只作补充。登录态只留在本机，读不到的字段就空着，不假装有数。</p>
+          </div>
+          <div class="page-head-actions">
+            <button class="btn btn-ghost btn-sm" type="button" data-check-all>校验全部登录态</button>
+            <button class="btn btn-primary btn-sm" type="button" data-add data-od-id="accounts-add">扫码添加账号</button>
+          </div>
+        </div>
+
+        <div class="acc-stats">
+          <div class="card"><div class="k">已绑定</div><div class="v" data-stat-bound>10<small>个账号 · 10 个平台</small></div></div>
+          <div class="card"><div class="k">登录态正常</div><div class="v" data-stat-ok>6<small>个</small></div></div>
+          <div class="card"><div class="k">即将过期</div><div class="v" data-stat-warn style="color:var(--warn-ink)">3<small>个 · 7 天内</small></div></div>
+          <div class="card"><div class="k">采集记录</div><div class="v">5<small>条 · 今日</small></div></div>
+        </div>
+
+        <div class="callout callout--warn mb-3" role="status">
+          <span class="ic" data-ico="alert"></span>
+          <div><strong>3 个账号的登录态将在 7 天内过期，1 个已失效。</strong>过期不影响已发布内容，但会影响新发布和读数回采。重新登录只在本机进行，凭据不会写进项目文件。</div>
+          <button class="btn btn-secondary btn-sm" type="button" data-login-stale>去处理</button>
+        </div>
+
+        <div class="acc-grid" data-acc-grid>
+          <article class="acc" data-acc data-plat="wx" data-state="ok">
+            <div class="acc-hd">
+              <div class="acc-ava">WX</div>
+              <div class="acc-id"><b>灵感写手 · 公众号</b><span>gh_8f21c4</span></div>
+              <span class="badge badge--ok"><i class="bd"></i>正常</span>
+            </div>
+            <div class="acc-bd">
+              <div class="acc-kv">
+                <div><div class="k">总粉丝</div><div class="v">4,218</div></div>
+                <div><div class="k">本周发布</div><div class="v">2<small> / 3</small></div></div>
+              </div>
+              <div class="acc-cal">读数口径：公众号后台 · 昨日更新</div>
+              <div class="acc-prof">profile: ~/.iw/profiles/wx-main</div>
+            </div>
+            <div class="acc-ft"><button class="btn-link" type="button" data-do="check">校验</button><button class="btn-link" type="button" data-do="relogin">扫码重登</button><span class="grow"></span><button class="btn-link" type="button" data-do="out">退出</button></div>
+          </article>
+
+          <article class="acc" data-acc data-plat="xhs" data-state="warn">
+            <div class="acc-hd">
+              <div class="acc-ava">RED</div>
+              <div class="acc-id"><b>韩 · 小红书</b><span>xhs_hanqiang</span></div>
+              <span class="badge badge--warn"><i class="bd"></i>6 天后过期</span>
+            </div>
+            <div class="acc-bd">
+              <div class="acc-kv">
+                <div><div class="k">粉丝</div><div class="v">1,204</div></div>
+                <div><div class="k">本周发布</div><div class="v">1<small> / 4</small></div></div>
+              </div>
+              <div class="acc-cal">读数口径：创作中心 · 曝光与阅读分列</div>
+              <div class="acc-prof">profile: ~/.iw/profiles/xhs-han</div>
+            </div>
+            <div class="acc-ft"><button class="btn-link" type="button" data-do="check">校验</button><button class="btn-link" type="button" data-do="relogin">扫码续期</button><span class="grow"></span><button class="btn-link" type="button" data-do="out">退出</button></div>
+          </article>
+
+          <article class="acc" data-acc data-plat="bili" data-state="ok">
+            <div class="acc-hd">
+              <div class="acc-ava">B</div>
+              <div class="acc-id"><b>灵感写手 B 站</b><span>uid 3841027</span></div>
+              <span class="badge badge--ok"><i class="bd"></i>正常</span>
+            </div>
+            <div class="acc-bd">
+              <div class="acc-kv">
+                <div><div class="k">粉丝</div><div class="v">9,860</div></div>
+                <div><div class="k">本周发布</div><div class="v">1<small> / 1</small></div></div>
+              </div>
+              <div class="acc-cal">读数口径：播放量 · 完播率单列</div>
+              <div class="acc-prof">profile: ~/.iw/profiles/bili-main</div>
+            </div>
+            <div class="acc-ft"><button class="btn-link" type="button" data-do="check">校验</button><button class="btn-link" type="button" data-do="relogin">扫码重登</button><span class="grow"></span><button class="btn-link" type="button" data-do="out">退出</button></div>
+          </article>
+
+          <article class="acc is-dead" data-acc data-plat="x" data-state="dead">
+            <div class="acc-hd">
+              <div class="acc-ava">X</div>
+              <div class="acc-id"><b>@hanqiang_dev</b><span>x.com/hanqiang_dev</span></div>
+              <span class="badge badge--risk"><i class="bd"></i>失效</span>
+            </div>
+            <div class="acc-bd">
+              <div class="acc-kv">
+                <div><div class="k">粉丝</div><div class="v" style="color:var(--ink-4)">未读到</div></div>
+                <div><div class="k">本周发布</div><div class="v">1<small> / 2</small></div></div>
+              </div>
+              <div class="acc-cal">读数口径：展示 / 互动 · 接口未返回</div>
+              <div class="acc-prof">profile: ~/.iw/profiles/x-main</div>
+            </div>
+            <div class="acc-ft"><button class="btn-link" type="button" data-do="relogin">扫码重登</button><span class="grow"></span><button class="btn-link" type="button" data-do="out">移除</button></div>
+          </article>
+
+          <article class="acc is-stale" data-acc data-plat="zhihu" data-state="warn">
+            <div class="acc-hd">
+              <div class="acc-ava">知</div>
+              <div class="acc-id"><b>韩的知乎</b><span>zhihu.com/people/han</span></div>
+              <span class="badge badge--warn"><i class="bd"></i>3 天后过期</span>
+            </div>
+            <div class="acc-bd">
+              <div class="acc-kv">
+                <div><div class="k">关注者</div><div class="v">682</div></div>
+                <div><div class="k">本周发布</div><div class="v">0<small> / 1</small></div></div>
+              </div>
+              <div class="acc-cal">读数口径：阅读数 · 7d 未回采</div>
+              <div class="acc-prof">profile: ~/.iw/profiles/zhihu-han</div>
+            </div>
+            <div class="acc-ft"><button class="btn-link" type="button" data-do="check">校验</button><button class="btn-link" type="button" data-do="relogin">扫码续期</button><span class="grow"></span><button class="btn-link" type="button" data-do="out">退出</button></div>
+          </article>
+
+          <article class="acc" data-acc data-plat="juejin" data-state="ok">
+            <div class="acc-hd">
+              <div class="acc-ava">掘</div>
+              <div class="acc-id"><b>灵感写手 · 掘金</b><span>juejin.cn/user/2841</span></div>
+              <span class="badge badge--ok"><i class="bd"></i>正常</span>
+            </div>
+            <div class="acc-bd">
+              <div class="acc-kv">
+                <div><div class="k">关注者</div><div class="v">1,940</div></div>
+                <div><div class="k">本周发布</div><div class="v">0<small> / 1</small></div></div>
+              </div>
+              <div class="acc-cal">读数口径：阅读数 · 今日 09:12 更新</div>
+              <div class="acc-prof">profile: ~/Library/Application Support/ego-lite/juejin</div>
+            </div>
+            <div class="acc-ft"><button class="btn-link" type="button" data-do="check">校验</button><button class="btn-link" type="button" data-do="relogin">扫码重登</button><span class="grow"></span><button class="btn-link" type="button" data-do="out">退出</button></div>
+          </article>
+
+          <article class="acc" data-acc data-plat="douyin" data-state="ok">
+            <div class="acc-hd">
+              <div class="acc-ava">抖</div>
+              <div class="acc-id"><b>灵感写手 · 抖音</b><span>抖音号 8842103</span></div>
+              <span class="badge badge--ok"><i class="bd"></i>正常</span>
+            </div>
+            <div class="acc-bd">
+              <div class="acc-kv">
+                <div><div class="k">粉丝</div><div class="v">3,402</div></div>
+                <div><div class="k">本周发布</div><div class="v">1<small> / 2</small></div></div>
+              </div>
+              <div class="acc-cal">读数口径：播放量 · 昨日更新</div>
+              <div class="acc-prof">profile: ~/Library/Application Support/ego-lite/douyin</div>
+            </div>
+            <div class="acc-ft"><button class="btn-link" type="button" data-do="check">校验</button><button class="btn-link" type="button" data-do="relogin">扫码重登</button><span class="grow"></span><button class="btn-link" type="button" data-do="out">退出</button></div>
+          </article>
+
+          <article class="acc" data-acc data-plat="sph" data-state="ok">
+            <div class="acc-hd"><div class="acc-ava">视</div><div class="acc-id"><b>灵感写手 · 视频号</b><span>sph_8f21c4</span></div><span class="badge badge--ok"><i class="bd"></i>正常</span></div>
+            <div class="acc-bd"><div class="acc-kv"><div><div class="k">关注者</div><div class="v">2,806</div></div><div><div class="k">本周发布</div><div class="v">1<small> / 2</small></div></div></div><div class="acc-cal">读数口径：播放量 · 昨日更新</div><div class="acc-prof">profile: ~/Library/Application Support/ego-lite/sph</div></div>
+            <div class="acc-ft"><button class="btn-link" type="button" data-do="check">校验</button><button class="btn-link" type="button" data-do="relogin">扫码重登</button><span class="grow"></span><button class="btn-link" type="button" data-do="out">退出</button></div>
+          </article>
+
+          <article class="acc is-stale" data-acc data-plat="weibo" data-state="warn">
+            <div class="acc-hd"><div class="acc-ava">微</div><div class="acc-id"><b>灵感写手 · 微博</b><span>weibo.com/u/7420</span></div><span class="badge badge--warn"><i class="bd"></i>5 天后过期</span></div>
+            <div class="acc-bd"><div class="acc-kv"><div><div class="k">粉丝</div><div class="v">5,631</div></div><div><div class="k">本周发布</div><div class="v">0<small> / 2</small></div></div></div><div class="acc-cal">读数口径：阅读 / 转发 · 昨日更新</div><div class="acc-prof">profile: ~/.iw/profiles/weibo-main</div></div>
+            <div class="acc-ft"><button class="btn-link" type="button" data-do="check">校验</button><button class="btn-link" type="button" data-do="relogin">扫码续期</button><span class="grow"></span><button class="btn-link" type="button" data-do="out">退出</button></div>
+          </article>
+
+          <article class="acc" data-acc data-plat="toutiao" data-state="ok">
+            <div class="acc-hd"><div class="acc-ava">头</div><div class="acc-id"><b>灵感写手 · 今日头条</b><span>toutiao_88421</span></div><span class="badge badge--ok"><i class="bd"></i>正常</span></div>
+            <div class="acc-bd"><div class="acc-kv"><div><div class="k">粉丝</div><div class="v">3,118</div></div><div><div class="k">本周发布</div><div class="v">1<small> / 1</small></div></div></div><div class="acc-cal">读数口径：阅读量 · 今日 08:40 更新</div><div class="acc-prof">profile: ~/.iw/profiles/toutiao-main</div></div>
+            <div class="acc-ft"><button class="btn-link" type="button" data-do="check">校验</button><button class="btn-link" type="button" data-do="relogin">扫码重登</button><span class="grow"></span><button class="btn-link" type="button" data-do="out">退出</button></div>
+          </article>
+        </div>
+
+        <div class="split--2 mt-3" style="align-items:start">
+          <section class="card acc-log" data-od-id="accounts-log">
+            <div class="card-hd"><h2>采数记录</h2><span class="badge badge--line badge--mono">最近 5 条</span><span class="right hint">只记录结果，不存凭据</span></div>
+            <table class="table">
+              <thead><tr><th>时间</th><th>账号</th><th>动作</th><th>口径</th><th>结果</th><th style="width:60px">耗时</th></tr></thead>
+              <tbody>
+                <tr><td class="num">15:41</td><td><span class="platform platform--xhs">小红书</span></td><td>回采 24h</td><td class="hint">曝光 / 阅读</td><td><span class="badge badge--ok">成功</span></td><td class="num">1.2s</td></tr>
+                <tr><td class="num">15:38</td><td><span class="platform platform--xhs">小红书</span></td><td>回采 72h</td><td class="hint">曝光 / 阅读</td><td><span class="badge badge--risk">风控暂停</span></td><td class="num">0.8s</td></tr>
+                <tr><td class="num">15:12</td><td><span class="platform platform--wx">公众号</span></td><td>回采 7d</td><td class="hint">阅读数</td><td><span class="badge badge--ok">成功</span></td><td class="num">2.4s</td></tr>
+                <tr><td class="num">14:50</td><td><span class="platform platform--bili">B 站</span></td><td>登录态校验</td><td class="hint">Cookie 有效期</td><td><span class="badge badge--ok">正常</span></td><td class="num">0.6s</td></tr>
+                <tr><td class="num">14:32</td><td><span class="platform platform--x">推特 X</span></td><td>回采 24h</td><td class="hint">展示 / 互动</td><td><span class="badge badge--warn">unavailable</span></td><td class="num">5.1s</td></tr>
+              </tbody>
+            </table>
+            <div class="card-bd" style="border-top:1px solid var(--line-soft);padding-top:8px">
+              <p class="hint">风控 ≠ 登录失效：源被限流时暂停该源，账号本身仍然有效。X 的接口未返回时写 unavailable，不写 0。</p>
+            </div>
+          </section>
+
+          <section class="card" data-od-id="accounts-profile">
+            <div class="card-hd"><h2>ego-lite 独立 profile</h2><span class="badge badge--line badge--mono">本机</span></div>
+            <div class="card-bd">
+              <p style="font-size:10.5px;line-height:1.65;color:var(--ink-3)">半自动发布用独立的浏览器 profile，与日常浏览器隔离。账号密码、Cookie 只留在本机目录，项目文件里只保存路径与标识。</p>
+              <div class="acc-prof" style="margin-top:8px">~/Library/Application Support/ego-lite/</div>
+              <div class="rule" style="margin:9px 0"></div>
+              <div class="stack" style="gap:6px">
+                <div class="row-between"><span class="hint">profile 数量</span><span class="mono" style="font-size:9.5px">3 个</span></div>
+                <div class="row-between"><span class="hint">上次同步</span><span class="mono" style="font-size:9.5px">今天 15:38</span></div>
+                <div class="row-between"><span class="hint">占用空间</span><span class="mono" style="font-size:9.5px">412 MB</span></div>
+              </div>
+              <button class="btn btn-secondary btn-sm btn-block mt-3" type="button" data-open-dir>在访达中打开目录</button>
+            </div>
+          </section>
+        </div>
+
+        <p class="hint mt-3">本页为原型示例数据。真实环境的粉丝与发布数为本机回采结果，不同口径不合并计算。</p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="scrim" data-scrim hidden></div>
+<div class="modal" data-modal hidden role="dialog" aria-modal="true" aria-labelledby="add-t">
+  <div class="modal-hd"><h2 id="add-t">添加账号</h2><button class="icon-btn" type="button" data-close aria-label="关闭"><span data-ico="x"></span></button></div>
+  <div class="modal-bd">
+    <div class="field"><label for="add-plat">平台</label>
+      <select class="select" id="add-plat">
+        <option value="wx">公众号</option><option value="xhs">小红书</option><option value="bili">B 站</option>
+        <option value="douyin">抖音</option><option value="zhihu">知乎</option><option value="juejin">掘金</option>
+        <option value="x">推特 X</option><option value="sph">视频号</option><option value="weibo">微博</option><option value="toutiao">今日头条</option>
+      </select>
+    </div>
+    <div class="field"><label>登录方式</label>
+      <div class="way-grid">
+        <button class="way-card is-on" type="button" data-way="qr">
+          <b>扫码登录 <span class="tag">推荐</span></b>
+          <span>用手机扫码，最接近平台真实登录；不用把密码或 Cookie 交给工具。</span>
+        </button>
+        <button class="way-card" type="button" data-way="cookie">
+          <b>粘贴 Cookie</b>
+          <span>补充方式。只存本机，适合扫码不可用的平台。</span>
+        </button>
+        <button class="way-card" type="button" data-way="ego">
+          <b>ego-lite</b>
+          <span>补充方式。打开独立浏览器 profile，登录完回来校验。</span>
+        </button>
+      </div>
+      <div class="field-help">二维码优先；Cookie 与 ego-lite 只在扫码不可用时使用。</div>
+    </div>
+    <div class="field" data-handle-wrap hidden><label for="add-handle">账号标识</label><input class="input" id="add-handle" placeholder="例如 gh_8f21c4"><div class="field-help">Cookie / ego 需填本机标识。</div></div>
+    <div class="field" data-cookie-wrap hidden>
+      <label for="add-cookie">Cookie</label>
+      <textarea class="input" id="add-cookie" rows="3" placeholder="粘贴 Cookie，只存本机"></textarea>
+      <div class="field-help">不会写进时间线、导出文件或项目文件。</div>
+    </div>
+  </div>
+  <div class="modal-ft">
+    <span class="hint">凭据不会出现在时间线或导出文件里</span>
+    <button class="btn btn-ghost btn-sm" type="button" data-close>取消</button>
+    <button class="btn btn-primary btn-sm" type="button" data-add-ok>生成登录二维码</button>
+  </div>
+</div>
+<div class="scrim" data-qr-scrim hidden></div>
+<div class="modal qr-modal" data-qr-modal hidden role="dialog" aria-modal="true" aria-labelledby="qr-t">
+  <button class="icon-btn qr-close" type="button" data-qr-close aria-label="关闭扫码登录">×</button>
+  <h2 id="qr-t" data-qr-title>扫码登录</h2>
+  <p class="qr-sub" data-qr-sub>启动中 — 正在启动浏览器并准备二维码…</p>
+  <div class="qr-stage">
+    <div class="qr-spin" data-qr-loading><span class="qr-spinner"></span><span>准备二维码…</span></div>
+    <div data-qr-ready hidden>
+      <div class="qr-code-box"><div data-qr-code></div><span class="qr-badge" data-qr-badge>示例</span></div>
+      <div class="qr-cap">原型示例 · 不会真的登录</div>
+    </div>
+  </div>
+  <div class="qr-ft">
+    <button class="btn btn-ghost btn-sm" type="button" data-qr-close>关闭</button>
+    <button class="btn btn-primary btn-sm" type="button" data-qr-done hidden>模拟扫码完成</button>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  const { $, $$, toast, confirm, log, icon, esc } = window.IW;
+
+  $$("[data-ico]").forEach((n) => { n.innerHTML = icon(n.dataset.ico, 14); });
+
+  const modal = $("[data-modal]"), scrim = $("[data-scrim]");
+  const qrModal = $("[data-qr-modal]"), qrScrim = $("[data-qr-scrim]");
+  let qrCtx = null, qrTimer = 0;
+
+  function currentWay() { return ($("[data-way].is-on") || { dataset: {} }).dataset.way || "qr"; }
+  const handleHints = {
+    wx: "例如 gh_8f21c4",
+    xhs: "例如 xhs_hanqiang",
+    bili: "例如 uid 3841027",
+    douyin: "例如 抖音号 8842103",
+    zhihu: "例如 zhihu.com/people/han",
+    juejin: "例如 juejin.cn/user/2841",
+    x: "例如 @hanqiang_dev",
+    sph: "例如 sph_8f21c4",
+    weibo: "例如 weibo.com/u/7420",
+    toutiao: "例如 toutiao_88421"
+  };
+  function syncHandleHint() {
+    const p = $("#add-plat").value;
+    $("#add-handle").placeholder = handleHints[p] || "例如 gh_8f21c4";
+  }
+  function syncWay() {
+    const way = currentWay();
+    $("[data-handle-wrap]").hidden = way === "qr";
+    $("[data-cookie-wrap]").hidden = way !== "cookie";
+    $("[data-add-ok]").textContent = way === "qr" ? "生成登录二维码" : way === "cookie" ? "用 Cookie 绑定" : "用 ego-lite 绑定";
+  }
+  function openModal() {
+    $$("[data-way]").forEach((x) => x.classList.toggle("is-on", x.dataset.way === "qr"));
+    $("#add-plat").value = "wx";
+    $("#add-handle").value = "";
+    $("#add-cookie").value = "";
+    syncHandleHint();
+    syncWay();
+    modal.hidden = false; scrim.hidden = false;
+    $("#add-plat").focus();
+  }
+  function closeModal() { modal.hidden = true; scrim.hidden = true; }
+
+  function syncStats() {
+    const cards = $$("[data-acc]");
+    const n = cards.length;
+    const ok = cards.filter((c) => c.dataset.state === "ok").length;
+    const dead = cards.filter((c) => c.dataset.state === "dead").length;
+    const plats = new Set(cards.map((c) => c.dataset.plat));
+    $("[data-stat-bound]").innerHTML = n + `<small>个账号 · ${plats.size} 个平台</small>`;
+    $("[data-stat-ok]").innerHTML = ok + "<small>个</small>";
+    $("[data-stat-warn]").innerHTML = (n - ok - dead) + "<small>个 · 7 天内</small>";
+  }
+
+  function addAccountCard(plat, label, handle, state) {
+    const ok = state === "ok";
+    const card = document.createElement("article");
+    card.className = "acc";
+    card.setAttribute("data-acc", "");
+    card.setAttribute("data-plat", plat);
+    card.setAttribute("data-state", ok ? "ok" : "warn");
+    card.innerHTML =
+      '<div class="acc-hd"><div class="acc-ava">' + esc(label.slice(0, 2)) + '</div>' +
+      '<div class="acc-id"><b>' + esc(handle) + '</b><span>' + esc(plat) + ' · ' + (ok ? "扫码绑定" : "新绑定") + '</span></div>' +
+      '<span class="badge ' + (ok ? "badge--ok" : "badge--warn") + '"><i class="bd"></i>' + (ok ? "正常" : "待校验") + '</span></div>' +
+      '<div class="acc-bd"><div class="acc-kv"><div><div class="k">粉丝</div><div class="v" style="color:var(--ink-4)">未读到</div></div>' +
+      '<div><div class="k">本周发布</div><div class="v">0</div></div></div>' +
+      '<div class="acc-cal">读数口径：登录后首次回采</div>' +
+      '<div class="acc-prof">profile: ~/.iw/profiles/' + esc(plat) + '-new</div></div>' +
+      '<div class="acc-ft"><button class="btn-link" type="button" data-do="check">校验</button><button class="btn-link" type="button" data-do="relogin">扫码重登</button><span class="grow"></span><button class="btn-link" type="button" data-do="out">退出</button></div>';
+    $("[data-acc-grid]").prepend(card);
+    bind(card);
+    syncStats();
+    return card;
+  }
+
+  function qrSVG(seed) {
+    const n = 25, cells = [];
+    let h = 2166136261;
+    for (const ch of String(seed)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+    const rnd = () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+    const finder = (x, y) => (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      if (finder(x, y)) continue;
+      if (x >= 10 && x < 15 && y >= 10 && y < 15) continue;
+      if (rnd() > 0.53) cells.push(`<rect x="${x + 1}" y="${y + 1}" width="1" height="1"/>`);
+    }
+    const f = (x, y) => `<rect x="${x + 1}" y="${y + 1}" width="7" height="7"/><rect x="${x + 2}" y="${y + 2}" width="5" height="5" fill="white"/><rect x="${x + 3}" y="${y + 3}" width="3" height="3"/>`;
+    return `<svg viewBox="0 0 27 27" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true"><rect width="27" height="27" fill="white"/><g fill="currentColor">${cells.join("")}${f(0, 0)}${f(n - 7, 0)}${f(0, n - 7)}</g></svg>`;
+  }
+
+  function openQr(ctx) {
+    qrCtx = ctx;
+    closeModal();
+    $("[data-qr-title]").textContent = (ctx.mode === "relogin" ? "重新登录 " : "登录 ") + ctx.label;
+    $("[data-qr-sub]").textContent = "启动中 — 正在启动浏览器并准备二维码…";
+    $("[data-qr-loading]").hidden = false;
+    $("[data-qr-ready]").hidden = true;
+    $("[data-qr-done]").hidden = true;
+    qrModal.hidden = false;
+    qrScrim.hidden = false;
+    clearTimeout(qrTimer);
+    qrTimer = setTimeout(() => {
+      if (!qrCtx) return;
+      $("[data-qr-loading]").hidden = true;
+      $("[data-qr-ready]").hidden = false;
+      $("[data-qr-done]").hidden = false;
+      $("[data-qr-sub]").textContent = `请扫码 — 扫码登录 ${ctx.label}`;
+      $("[data-qr-code]").innerHTML = qrSVG(ctx.plat);
+      $("[data-qr-badge]").textContent = (ctx.plat || "QR").toUpperCase();
+      $("[data-qr-done]").focus();
+    }, 900);
+  }
+  function closeQr() {
+    clearTimeout(qrTimer);
+    qrTimer = 0;
+    qrModal.hidden = true;
+    qrScrim.hidden = true;
+    qrCtx = null;
+  }
+  function finishQr() {
+    const ctx = qrCtx;
+    if (!ctx) return;
+    closeQr();
+    if (ctx.mode === "relogin" && ctx.card) {
+      ctx.card.dataset.state = "ok";
+      const badge = ctx.card.querySelector(".badge");
+      if (badge) { badge.className = "badge badge--ok"; badge.innerHTML = '<i class="bd"></i>正常'; }
+      toast(ctx.label + "：扫码完成，登录态已恢复");
+      log({ actor: "system", label: "扫码重登", diff: ctx.label + " · 成功" });
+      syncStats();
+      return;
+    }
+    const handle = ctx.handle || ctx.label + " · 扫码账号";
+    addAccountCard(ctx.plat, ctx.label, handle, "ok");
+    log({ actor: "system", label: "扫码绑定", diff: ctx.label + " · " + handle, after: "凭据仅存本机" });
+    toast(ctx.label + "：扫码完成，已绑定");
+  }
+
+  $("[data-add]").addEventListener("click", openModal);
+  $("#add-plat").addEventListener("change", syncHandleHint);
+  $("[data-add-ok]").addEventListener("click", () => {
+    const plat = $("#add-plat").value;
+    const label = $("#add-plat").selectedOptions[0].textContent;
+    const way = currentWay();
+    const handle = way === "qr" ? "" : $("#add-handle").value.trim();
+    if (way === "qr") { openQr({ mode: "add", plat, label, handle }); return; }
+    if (!handle) { $("#add-handle").focus(); toast("先填账号标识", "warn"); return; }
+    if (way === "cookie" && !$("#add-cookie").value.trim()) { $("#add-cookie").focus(); toast("先粘贴 Cookie", "warn"); return; }
+    addAccountCard(plat, label, handle, "warn");
+    closeModal();
+    log({ actor: "system", label: "绑定账号", diff: label + " · " + handle, after: way === "cookie" ? "Cookie 仅存本机" : "ego-lite 独立 profile" });
+    toast(way === "cookie" ? "已记录 Cookie，登录完成后点「校验」" : "已添加，登录完成后点「校验」");
+  });
+  $$("[data-close]").forEach((b) => b.addEventListener("click", closeModal));
+  scrim.addEventListener("click", closeModal);
+  $$("[data-way]").forEach((c) => c.addEventListener("click", () => {
+    $$("[data-way]").forEach((x) => x.classList.toggle("is-on", x === c));
+    syncWay();
+    if (c.dataset.way !== "qr") $("#add-handle").focus();
+  }));
+  $$("[data-qr-close]").forEach((b) => b.addEventListener("click", closeQr));
+  qrScrim.addEventListener("click", closeQr);
+  $("[data-qr-done]").addEventListener("click", finishQr);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !qrModal.hidden) closeQr(); });
+
+  function bind(card) {
+    $$("[data-do]", card).forEach((b) => b.addEventListener("click", async () => {
+      const act = b.dataset.do;
+      const name = $(".acc-id b", card).textContent;
+      if (act === "check") {
+        b.textContent = "校验中…"; b.disabled = true;
+        setTimeout(() => {
+          b.textContent = "校验"; b.disabled = false;
+          const ok = card.dataset.state === "ok";
+          card.querySelector(".badge").className = "badge " + (ok ? "badge--ok" : "badge--warn");
+          card.querySelector(".badge").innerHTML = '<i class="bd"></i>' + (ok ? "正常" : "仍需续期");
+          toast(ok ? name + "：登录态正常" : name + "：7 天内过期，建议续期", ok ? "ok" : "warn");
+          log({ actor: "system", label: "校验登录态", diff: name + " · " + (ok ? "正常" : "待续期") });
+        }, 700);
+      } else if (act === "relogin") {
+        openQr({ mode: "relogin", plat: card.dataset.plat, label: name, card });
+      } else {
+        const ok = await confirm({ title: "移除这个账号？", body: "只移除本机登录态与采数关联，已发布内容不受影响。", confirm: "移除账号", danger: true });
+        if (!ok) return;
+        const wrap = card.parentNode;
+        card.remove();
+        log({ actor: "system", label: "移除账号", diff: name });
+        toast("已移除 " + name);
+        syncStats();
+        if (!$("[data-acc]", wrap)) { toast("没有已绑定账号了", "warn"); }
+      }
+    }));
+  }
+  $$("[data-acc]").forEach(bind);
+
+  $("[data-check-all]").addEventListener("click", (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true; btn.textContent = "校验中…";
+    setTimeout(() => {
+      btn.disabled = false; btn.textContent = "校验全部登录态";
+      const cards = $$("[data-acc]");
+      const n = cards.length;
+      const ok = cards.filter((c) => c.dataset.state === "ok").length;
+      const dead = cards.filter((c) => c.dataset.state === "dead").length;
+      log({ actor: "system", label: "校验全部登录态", diff: `${n} 个账号 · ${dead} 个失效` });
+      toast(`已校验 ${n} 个：${ok} 正常，${n - ok - dead} 即将过期，${dead} 失效`, "warn");
+    }, 1100);
+  });
+
+  $("[data-login-stale]").addEventListener("click", () => {
+    const card = $$("[data-acc]").find((c) => c.dataset.state !== "ok");
+    if (!card) { toast("登录态都正常，不用处理"); return; }
+    const name = $(".acc-id b", card)?.textContent || "待续期账号";
+    openQr({ mode: "relogin", plat: card.dataset.plat, label: name, card });
+    log({ actor: "ui", label: "定位待续期账号", diff: name });
+  });
+
+  $("[data-open-dir]").addEventListener("click", () => {
+    toast("原型不会真打开目录：~/Library/Application Support/ego-lite/");
+  });
+})();
+</script>
+</body>
+</html>

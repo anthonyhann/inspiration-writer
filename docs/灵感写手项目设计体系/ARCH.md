@@ -2,6 +2,7 @@
 
 > 开发依据。与 [PRD.md](./PRD.md) 配套：PRD 定「做什么/长什么样」，本文档定「怎么实现、约束在哪」。
 > 当前状态：M0 已完成（packages/core ops DSL + 时间线，7/7 测试绿）。
+> 当前交互原型：[v2/index.html](./v2/index.html)；页面结构见 PRD §3。
 
 ---
 
@@ -32,7 +33,7 @@ agent ──MCP(Streamable HTTP)──▶ packages/mcp ──▶ 同一 service 
 
 ## 2. 硬约束（影响 UI 设计的）
 
-- 单机单用户：无登录体系，本机令牌放 header（设置页生成/复制）
+- 单机本地账号：登录页 + 本机会话；MCP 仍用本机令牌放 header（设置页生成/复制）
 - 任务在服务端跑（成稿/发布/采数）：页面可关，进度靠 SSE 推送 + 重进页面恢复
 - 密钥永不回传前端：绑定配置接口只回显 `sk-…尾4位` + 状态
 - 每个生成结果带 `{engine, degraded}` 元数据——UI 必须呈现（PRD §7 来源标签）

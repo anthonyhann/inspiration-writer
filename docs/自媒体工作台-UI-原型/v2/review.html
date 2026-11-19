@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>复盘 · 灵感写手</title>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .rev-wrap { max-width: 1360px; margin: 0 auto; }
+  .rev-hero { position: relative; overflow: hidden; border: 1px solid var(--line-soft); border-radius: 24px; padding: 30px 30px 26px; background: linear-gradient(122deg, color-mix(in oklab, var(--accent) 9%, var(--panel)) 0%, color-mix(in oklab, var(--accent) 4%, var(--panel)) 44%, color-mix(in oklab, var(--warn) 8%, var(--panel)) 100%); }
+  .rev-hero::after { content: ""; position: absolute; right: -70px; top: -110px; width: 320px; height: 320px; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--warn) 26%, transparent), transparent 68%); pointer-events: none; }
+  .rev-hero-top { display: flex; align-items: flex-start; gap: 30px; position: relative; z-index: 1; }
+  .rev-say { font-family: var(--font-display); font-size: clamp(28px, 3vw, 42px); line-height: 1.42; font-weight: 650; letter-spacing: -.035em; max-width: 780px; }
+  .rev-say .soft { color: var(--ink-3); }
+  .rev-say .num { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rev-say .thumb { display: inline-block; width: 46px; height: 46px; border-radius: 50%; overflow: hidden; vertical-align: -12px; margin: 0 6px; border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--line); }
+  .rev-say .thumb svg { width: 100%; height: 100%; display: block; }
+  .rev-metrics { margin-left: auto; display: flex; gap: 26px; padding-top: 8px; flex: none; }
+  .rev-metric .k { font-family: var(--font-mono); font-size: 9px; color: var(--ink-4); letter-spacing: .05em; }
+  .rev-metric .v { margin-top: 5px; font-size: 25px; font-weight: 750; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .rev-metric .v small { font-size: 12px; font-weight: 500; color: var(--ink-3); letter-spacing: 0; margin-left: 2px; }
+  .rev-tools { display: flex; align-items: center; gap: 8px; margin-top: 22px; position: relative; z-index: 1; }
+  .rev-tools .mono { margin-left: auto; font-size: 9px; color: var(--ink-4); }
+
+  .rev-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, .9fr); gap: 14px; margin-top: 14px; align-items: start; }
+  @media (max-width: 1100px) { .rev-grid { grid-template-columns: 1fr; } }
+  .rcard { background: var(--panel); border: 1px solid var(--line-soft); border-radius: 18px; padding: 18px 18px 16px; }
+  .rcard-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .rcard-hd b { font-size: 12.5px; font-weight: 600; }
+  .rcard-hd .mono { margin-left: auto; font-size: 9px; color: var(--ink-4); }
+  .chart { position: relative; }
+  .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .chart .axis { font-family: var(--font-mono); font-size: 8.5px; fill: var(--ink-4); }
+  .chart .gridline { stroke: var(--line-soft); stroke-width: 1; }
+  .chart .pt:hover { r: 5; }
+  .chart-note { margin-top: 6px; font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-4); letter-spacing: .02em; }
+
+  .pbars { display: flex; flex-direction: column; gap: 15px; padding-top: 6px; }
+  .pbar .top { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+  .pbar .top b { font-size: 11.5px; font-weight: 600; }
+  .pbar .top .v { margin-left: auto; font-family: var(--font-mono); font-size: 10px; color: var(--ink-2); }
+  .pbar .track { height: 7px; border-radius: 999px; background: var(--well); overflow: hidden; }
+  .pbar .fill { height: 100%; border-radius: 999px; background: var(--accent); }
+  .pbar:nth-child(2) .fill { background: color-mix(in oklab, var(--accent) 68%, var(--ink)); }
+  .pbar:nth-child(3) .fill { background: color-mix(in oklab, var(--accent) 38%, var(--well)); }
+  .pbar .foot { display: flex; justify-content: space-between; margin-top: 5px; font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-4); }
+
+  .rank { display: flex; flex-direction: column; }
+  .rank-row { display: flex; align-items: center; gap: 11px; padding: 11px 0; border-top: 1px solid var(--line-soft); }
+  .rank-row:first-child { border-top: 0; padding-top: 2px; }
+  .rank-n { width: 18px; font-family: var(--font-mono); font-size: 10px; color: var(--ink-4); flex: none; }
+  .rank-thumb { width: 46px; height: 34px; border-radius: 6px; overflow: hidden; flex: none; background: var(--well); }
+  .rank-thumb svg { width: 100%; height: 100%; display: block; }
+  .rank-main { min-width: 0; flex: 1; }
+  .rank-main b { display: block; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rank-main .mono { font-size: 8.5px; color: var(--ink-4); margin-top: 3px; display: block; }
+  .rank-val { font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+
+  .sug { display: flex; flex-direction: column; gap: 10px; }
+  .sug-item { padding: 12px 13px; border: 1px solid var(--line-soft); border-radius: 12px; background: var(--surface-warm); }
+  .sug-item b { font-size: 11.5px; font-weight: 650; display: block; }
+  .sug-item p { margin-top: 4px; font-size: 10.5px; line-height: 1.65; color: var(--ink-3); }
+  .sug-item .row { margin-top: 8px; }
+  .sug-item .btn { height: 26px; padding: 0 10px; font-size: 10.5px; }
+
+  .cal-note { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-soft); font-size: 10px; line-height: 1.7; color: var(--ink-4); }
+  .cal-note b { color: var(--ink-2); font-weight: 600; }
+  .ptable { margin-top: 2px; font-size: 10.5px; }
+  .ptable th { font-size: 9px; letter-spacing: .06em; }
+  .ptable td, .ptable th { padding: 7px 8px; }
+  .ptable .plat-cell { display: flex; align-items: center; gap: 6px; }
+  .ptable .n { text-align: right; font-family: var(--font-mono); font-size: 10px; }
+  .rev-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  @media (max-width: 900px) { .rev-bottom { grid-template-columns: 1fr; } .rev-hero-top { flex-direction: column; gap: 16px; } .rev-metrics { margin-left: 0; } }
+  .import-modal textarea { min-height: 130px; font-family: var(--font-mono); font-size: 11px; }
+  .import-modal .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  @media (max-width: 560px) { .rev-metrics { flex-wrap: wrap; gap: 18px; } .rev-tools { flex-wrap: wrap; } .rev-tools .mono { width: 100%; margin-left: 0; } }
+</style>
+  <script src="assets/auth.js"></script>
+</head>
+<body data-page="review" data-group="运营" data-title="复盘" data-demo="1">
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="page">
+      <div class="rev-wrap">
+        <section class="rev-hero" data-od-id="review-hero">
+          <div class="rev-hero-top">
+            <h1 class="rev-say">
+              4 条内容 带来了 <span class="num">18 万</span> 次播放，<br>
+              <span class="soft">表现最好的是</span> <span class="thumb" data-cover="dusk"></span>夜班巴士上写完的第一个产品。
+            </h1>
+            <div class="rev-metrics">
+              <div class="rev-metric"><div class="k">互动率</div><div class="v">9.0<small>%</small></div></div>
+              <div class="rev-metric"><div class="k">总互动</div><div class="v">1.6<small>万</small></div></div>
+              <div class="rev-metric"><div class="k">有读数渠道</div><div class="v">3<small> / 10</small></div></div>
+            </div>
+          </div>
+          <div class="rev-tools">
+            <button class="btn btn-primary" type="button" data-import>导入账号数据</button>
+            <button class="btn btn-secondary" type="button" data-manual>录入数据</button>
+            <button class="btn btn-ghost" type="button" data-csv>粘贴 CSV</button>
+            <span class="mono">数据窗口 11-03 → 11-16 · 示例数据</span>
+          </div>
+        </section>
+
+        <div class="rev-grid">
+          <section class="rcard" data-od-id="review-chart">
+            <div class="rcard-hd">
+              <b>每日播放</b>
+              <span class="mono">单位 · 次</span>
+              <div class="chip-row" style="margin-left:auto" data-range>
+                <button class="chip is-on" type="button" data-d="14">14 天</button>
+                <button class="chip" type="button" data-d="30">30 天</button>
+              </div>
+            </div>
+            <div class="chart" id="chart"></div>
+            <div class="chart-note">缺失读数写 unavailable，不写 0 · 五档口径在下方逐条标注</div>
+          </section>
+
+          <section class="rcard" data-od-id="review-platform">
+            <div class="rcard-hd"><b>平台分布</b><span class="mono">播放 · 示例</span></div>
+            <div class="pbars">
+              <div class="pbar"><div class="top"><b>抖音</b><span class="v">8.0 万</span></div><div class="track"><div class="fill" style="width:100%"></div></div><div class="foot"><span>占总播放 44%</span><span>+12.4%</span></div></div>
+              <div class="pbar"><div class="top"><b>公众号</b><span class="v">6.8 万</span></div><div class="track"><div class="fill" style="width:85%"></div></div><div class="foot"><span>占总播放 38%</span><span>+6.1%</span></div></div>
+              <div class="pbar"><div class="top"><b>小红书</b><span class="v">2.9 万</span></div><div class="track"><div class="fill" style="width:36%"></div></div><div class="foot"><span>占总播放 16%</span><span>持平</span></div></div>
+            </div>
+            <div class="cal-note"><b>口径：</b>抖音取「播放」，公众号取「阅读」，小红书取「曝光」；三者不可直接相加成同一指标，图表只做并置。</div>
+          </section>
+        </div>
+
+        <section class="rcard" data-od-id="review-all-platforms" style="margin-top:14px">
+          <div class="rcard-hd"><b>全平台读数</b><span class="mono">10 个渠道 · 示例</span></div>
+          <table class="table ptable">
+            <thead><tr><th>平台</th><th>主指标</th><th style="text-align:right">本期</th><th>口径 / 状态</th></tr></thead>
+            <tbody>
+              <tr><td><span class="platform platform--douyin">抖音</span></td><td>播放</td><td class="n">8.0 万</td><td>播放 · 已回采</td></tr>
+              <tr><td><span class="platform platform--wx">公众号</span></td><td>阅读</td><td class="n">6.8 万</td><td>阅读 · 已回采</td></tr>
+              <tr><td><span class="platform platform--xhs">小红书</span></td><td>曝光</td><td class="n">2.9 万</td><td>曝光 / 阅读分列</td></tr>
+              <tr><td><span class="platform platform--bili">B 站</span></td><td>播放</td><td class="n">2.6 万</td><td>播放 · 完播率单列</td></tr>
+              <tr><td><span class="platform platform--sph">视频号</span></td><td>播放</td><td class="n">1.4 万</td><td>播放 · 已回采</td></tr>
+              <tr><td><span class="platform platform--weibo">微博</span></td><td>阅读</td><td class="n">9,860</td><td>阅读 · 转发单列</td></tr>
+              <tr><td><span class="platform platform--zhihu">知乎</span></td><td>阅读</td><td class="n">7,420</td><td>阅读 · 7d 未回采</td></tr>
+              <tr><td><span class="platform platform--juejin">掘金</span></td><td>阅读</td><td class="n">3,180</td><td>阅读 · 已回采</td></tr>
+              <tr><td><span class="platform platform--x">推特 X</span></td><td>展示</td><td class="n">1.2 万</td><td>展示 / 互动分列</td></tr>
+              <tr><td><span class="platform platform--toutiao">今日头条</span></td><td>阅读</td><td class="n">6,400</td><td>阅读 · 已回采</td></tr>
+            </tbody>
+          </table>
+          <div class="cal-note"><b>口径：</b>十个渠道各用自己的主指标，不合并成「总播放」；未接入或未回采的读数写 unavailable，不写 0。</div>
+        </section>
+
+        <div class="rev-bottom">
+          <section class="rcard" data-od-id="review-ranking">
+            <div class="rcard-hd"><b>表现最好的内容</b><span class="mono">按播放 / 阅读</span></div>
+            <div class="rank" id="rank"></div>
+          </section>
+
+          <section class="rcard" data-od-id="review-suggest">
+            <div class="rcard-hd"><b>给你的建议</b><button class="btn btn-ghost btn-sm" type="button" data-gen style="margin-left:auto">重新分析</button></div>
+            <div class="sug" id="sug">
+              <div class="sug-item"><b>首发放在抖音</b><p>抖音平均 79,933 播放，高于第二名公众号的 33,995。下次先发竖版，再改成图文。</p><div class="row"><button class="btn btn-secondary" type="button" data-rule="首发放在抖音">写进规则</button></div></div>
+              <div class="sug-item"><b>标题里写读者原话</b><p>「夜班巴士」这条的完读率最高。标题保留一个具体场景，比抽象名词更有效。</p><div class="row"><button class="btn btn-secondary" type="button" data-rule="标题里写读者原话">写进规则</button></div></div>
+              <div class="sug-item"><b>周四还有空档</b><p>本周四 20:00 没有排期。可以从「灵感」里挑一条，或者把「慢写」提前。</p><div class="row"><a class="btn btn-secondary" href="schedule.html">去排期</a></div></div>
+            </div>
+            <div class="cal-note"><b>五档口径：</b>公众号阅读 / 小红书曝光与阅读分列 / B 站播放 / X 展示与互动 / 读不到写 unavailable；其余渠道按各自主指标单列。</div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  const { $, $$, toast, log, cover, icon, esc } = window.IW;
+  const DAYS = ["10/20","10/21","10/22","10/23","10/24","10/25","10/26","10/27","10/28","10/29","10/30","10/31","11/01","11/02","11/03","11/04","11/05","11/06","11/07","11/08","11/09","11/10","11/11","11/12","11/13","11/14","11/15","11/16"];
+  const ALL = [42000,24000,12000,7000,4400,3600,18000,10000,6000,4400,34000,18000,10400,6800,5200,4200,3600,3000,2600,2200,1900,1700,1500,1300,1100,900,700,500];
+  const RANK = [
+    { title: "夜班巴士上写完的第一个产品", plat: "抖音", val: "8.0 万", meta: "3,677 赞 · 1,439 收藏", art: "dusk" },
+    { title: "一个人的公司第 300 天：沙漠里的三次转向", plat: "公众号", val: "4.9 万", meta: "2,262 赞 · 885 收藏", art: "dusk" },
+    { title: "封面用色实验：高饱和和条纹为什么点击率高", plat: "小红书", val: "2.9 万", meta: "1,332 赞 · 1,446 收藏", art: "dots" },
+    { title: "慢写：把一个念头养成一篇长文", plat: "公众号", val: "1.9 万", meta: "867 赞 · 339 收藏", art: "type" }
+  ];
+
+  function drawChart(n) {
+    const data = ALL.slice(-n);
+    const labels = DAYS.slice(-n);
+    const W = 820, H = 286, L = 44, R = 14, T = 16, B = 28;
+    const max = 50000;
+    const iw = W - L - R, ih = H - T - B;
+    const x = (i) => L + (n === 1 ? 0 : (i / (n - 1)) * iw);
+    const y = (v) => T + ih - (v / max) * ih;
+    const line = data.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+    const area = `${line} L${x(n - 1)} ${T + ih} L${x(0)} ${T + ih} Z`;
+    let grid = "";
+    [0, .25, .5, .75, 1].forEach((t) => {
+      const gy = T + ih - t * ih;
+      grid += `<line class="gridline" x1="${L}" y1="${gy}" x2="${W - R}" y2="${gy}"/>`;
+      grid += `<text class="axis" x="${L - 7}" y="${gy + 3}" text-anchor="end">${t === 0 ? "0" : (t * 5).toFixed(1).replace(".0", "") + " 万"}</text>`;
+    });
+    let xticks = "";
+    const step = n > 20 ? 4 : n > 14 ? 2 : 2;
+    labels.forEach((d, i) => {
+      if (i % step === 0 || i === n - 1) xticks += `<text class="axis" x="${x(i)}" y="${H - 8}" text-anchor="middle">${d}</text>`;
+    });
+    let pts = "";
+    data.forEach((v, i) => {
+      if (v >= 30000) pts += `<circle class="pt" cx="${x(i)}" cy="${y(v)}" r="3.2" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"><title>${labels[i]} · ${v.toLocaleString()} 次</title></circle>`;
+    });
+    $("#chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="每日播放面积图，示例数据">
+      <defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".22"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+      ${grid}${xticks}
+      <path d="${area}" fill="url(#areaGrad)"/>
+      <path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      ${pts}
+    </svg>`;
+  }
+
+  $("#rank").innerHTML = RANK.map((r, i) => `<div class="rank-row"><span class="rank-n">${i + 1}</span><span class="rank-thumb">${cover(r.art)}</span><div class="rank-main"><b>${esc(r.title)}</b><span class="mono">${esc(r.plat)} · ${esc(r.meta)}</span></div><span class="rank-val">${esc(r.val)}</span></div>`).join("");
+  $$("[data-cover]").forEach((el) => { el.innerHTML = cover(el.dataset.cover); });
+
+  drawChart(14);
+
+  $$("[data-range] .chip").forEach((b) => b.addEventListener("click", () => {
+    $$("[data-range] .chip").forEach((x) => x.classList.toggle("is-on", x === b));
+    drawChart(Number(b.dataset.d));
+    toast(`已切到最近 ${b.dataset.d} 天`);
+  }));
+
+  $$("[data-rule]").forEach((b) => b.addEventListener("click", () => {
+    log({ actor: "chat", label: "写进规则", diff: b.dataset.rule + " · 已加入下一次生成" });
+    toast("已写进规则，下次生成会带上");
+  }));
+
+  $("[data-gen]").addEventListener("click", (ev) => {
+    const btn = ev.currentTarget;
+    btn.disabled = true; btn.textContent = "分析中…";
+    setTimeout(() => {
+      btn.disabled = false; btn.textContent = "重新分析";
+      log({ actor: "system", label: "重新分析", diff: "14 天读数 · 3 个平台 · 1 条未回采" });
+      toast("建议已更新：首发抖音，标题写场景");
+    }, 900);
+  });
+
+  function modal(inner, onOk) {
+    const wrap = document.createElement("div");
+    wrap.className = "overlay-root";
+    wrap.innerHTML = `<div class="scrim" data-close></div><div class="modal import-modal" role="dialog" aria-modal="true">${inner}</div>`;
+    document.body.appendChild(wrap);
+    wrap.addEventListener("click", (ev) => {
+      if (ev.target.closest("[data-close]")) wrap.remove();
+      if (ev.target.closest("[data-ok]")) { onOk(wrap); }
+    });
+    return wrap;
+  }
+
+  $("[data-import]").addEventListener("click", () => {
+    const wrap = modal(`<h2>导入账号数据</h2><p>从本机选择平台导出的 CSV。原型环境不会真的读取文件，只演示解析后的预览。</p><div class="callout mt-3">${icon("info", 14)}<div>支持 10 个渠道；同一指标不同口径会分列，不混算；未回采写 unavailable。</div></div><div class="modal-ft"><button class="btn btn-secondary" type="button" data-close>取消</button><button class="btn btn-primary" type="button" data-ok>选择文件…</button></div>`, (w) => {
+      w.remove();
+      log({ actor: "system", label: "导入账号数据", diff: "示例 · 4 个平台 · 28 天" });
+      toast("已导入示例读数，缺失项保留 unavailable");
+    });
+    wrap.querySelector("[data-ok]").focus();
+  });
+
+  $("[data-csv]").addEventListener("click", () => {
+    modal(`<h2>粘贴 CSV</h2><p>一行一条：日期,平台,指标,数值。示例已填好，可直接解析。</p><textarea class="textarea" style="margin-top:10px" spellcheck="false">2026-11-16,抖音,播放,80000
+2026-11-16,公众号,阅读,68000
+2026-11-16,小红书,曝光,29000</textarea><div class="modal-ft"><button class="btn btn-secondary" type="button" data-close>取消</button><button class="btn btn-primary" type="button" data-ok>解析 3 行</button></div>`, (w) => {
+      w.remove();
+      log({ actor: "system", label: "粘贴 CSV", diff: "3 行 · 3 个平台 · 已写入预览" });
+      toast("解析完成：3 行，0 条口径冲突");
+    });
+  });
+
+  $("[data-manual]").addEventListener("click", () => {
+    modal(`<h2>录入数据</h2><p>手动补一条读数。写明口径，读不到就留空。</p><div class="grid-3" style="margin-top:12px"><label class="field"><span>日期</span><input class="input" value="2026-11-16"></label><label class="field"><span>平台</span><select class="select"><option>抖音</option><option>公众号</option><option>小红书</option><option>B 站</option><option>视频号</option><option>微博</option><option>知乎</option><option>掘金</option><option>推特 X</option><option>今日头条</option></select></label><label class="field"><span>播放</span><input class="input" placeholder="留空 = unavailable"></label></div><div class="modal-ft"><button class="btn btn-secondary" type="button" data-close>取消</button><button class="btn btn-primary" type="button" data-ok>保存</button></div>`, (w) => {
+      w.remove();
+      log({ actor: "ui", label: "录入读数", diff: "2026-11-16 · 抖音 · 已补充" });
+      toast("已保存，图表与建议会重新计算");
+    });
+  });
+})();
+</script>
+</body>
+</html>

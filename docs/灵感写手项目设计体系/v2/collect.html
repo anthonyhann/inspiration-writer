@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>选题采集 · 灵感写手</title>
+<script>try{var t=localStorage.getItem("iw.theme");if(t==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .collect { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .f-card { padding: 0; overflow: hidden; }
+  .f-card + .f-card { margin-top: 10px; }
+  .f-hd { display: flex; align-items: center; gap: 6px; padding: 9px 11px; border-bottom: 1px solid var(--line-soft); font-size: 11.5px; font-weight: 600; }
+  .f-hd .mono { margin-left: auto; color: var(--ink-4); font-weight: 400; }
+  .f-bd { padding: 10px 11px; }
+  .f-g { font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; color: var(--ink-4); margin: 2px 0 6px; }
+  .v-list { max-height: 194px; overflow-y: auto; margin: 0 -11px; padding: 0 11px; }
+  .v-item { display: flex; align-items: center; gap: 7px; width: 100%; border: 0; background: none; padding: 5px 4px; border-radius: 4px; font-size: 11.5px; color: var(--ink-2); text-align: left; }
+  .v-item:hover { background: var(--well); }
+  .v-item[aria-pressed="true"] { background: var(--well); color: var(--ink); font-weight: 600; }
+  .v-item .mono { margin-left: auto; font-size: 9px; color: var(--ink-4); }
+  .v-item::before { content: ""; width: 3px; height: 3px; border-radius: 50%; background: var(--line); }
+  .v-item[aria-pressed="true"]::before { background: var(--accent); }
+  .lock-row { display: flex; gap: 7px; align-items: flex-start; padding: 5px 0; font-size: 10.5px; color: var(--ink-3); line-height: 1.55; }
+  .lock-row .ic { color: var(--ink-4); flex: none; margin-top: 1px; }
+  .lock-row b { color: var(--ink-2); font-weight: 500; }
+  .collect-main { min-width: 0; }
+  .cstat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .cstat .card { padding: 9px 11px; }
+  .cstat .k { font-size: 10.5px; color: var(--ink-3); }
+  .cstat .v { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-top: 1px; }
+  .cstat .v small { font-size: 10px; font-weight: 400; color: var(--ink-4); margin-left: 3px; letter-spacing: 0; }
+  .run { display: flex; align-items: center; gap: 10px; padding: 7px 11px; margin-bottom: 10px; font-size: 11px; }
+  .run .prog { flex: 1; height: 3px; }
+  .terminal { background: #1f1e1c; color: #e4ded2; border-radius: var(--radius-md); padding: 10px 12px; font-family: var(--font-mono); font-size: 9.5px; line-height: 1.85; max-height: 116px; overflow-y: auto; border: 1px solid #332f2a; }
+  .terminal .t-ok { color: #a9c9a4; }
+  .terminal .t-warn { color: #e0b978; }
+  .terminal .t-dim { color: #a8a196; }
+  .collect-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-bottom: 9px; }
+  .signal { display: inline-flex; align-items: flex-end; gap: 2px; }
+  .signal i { width: 3px; border-radius: 1px; background: color-mix(in oklab, var(--ink) 14%, var(--panel)); }
+  .signal i:nth-child(1) { height: 5px; }
+  .signal i:nth-child(2) { height: 8px; }
+  .signal i:nth-child(3) { height: 11px; }
+  .signal[data-lv="2"] i:nth-child(-n+2), .signal[data-lv="3"] i { background: var(--ink); }
+  .signal[data-lv="3"] i { background: var(--accent); }
+  .selbar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--well); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); font-size: 11px; color: var(--ink-3); margin-bottom: 8px; }
+  .risk-inline { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid color-mix(in oklab, var(--danger) 26%, var(--panel)); background: color-mix(in oklab, var(--danger) 6%, var(--panel)); border-radius: var(--radius-sm); font-size: 11px; color: var(--risk-ink); margin-bottom: 9px; }
+  .table tbody tr { cursor: default; }
+  .table tbody tr:hover td { background: color-mix(in oklab, var(--ink) 2.5%, var(--panel)); }
+  .tt { display: flex; flex-direction: column; gap: 2px; }
+  .tt b { font-size: 12px; font-weight: 500; color: var(--ink); }
+  .tt span { font-family: var(--font-mono); font-size: 9px; color: var(--ink-4); }
+  .ctag { display: inline-block; margin-right: 5px; padding: 1px 5px; border-radius: 4px; background: var(--well); color: var(--ink-3); font-family: var(--font-body); font-size: 8.5px; font-style: normal; vertical-align: 1px; }
+  .table td { vertical-align: middle; }
+  @media (max-width: 1180px) { .collect { grid-template-columns: minmax(0, 1fr); } .collect-rail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .f-card + .f-card { margin-top: 0; } }
+  @media (max-width: 900px) { .cstat { grid-template-columns: repeat(2, minmax(0, 1fr)); } .collect-rail { grid-template-columns: minmax(0, 1fr); } }
+
+  /* ── collect log drawer / settings modal ──────────────────────── */
+  .lg-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line-soft); border: 1px solid var(--line-soft); border-radius: 10px; overflow: hidden; }
+  .lg-sum > div { background: var(--panel); padding: 10px 11px; }
+  .lg-sum b { display: block; font-size: 19px; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .lg-sum span { display: block; margin-top: 3px; font-size: 9.5px; color: var(--ink-4); }
+  .lg-filters { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin: 15px 0 4px; }
+  .lg-filters .chip { height: 25px; font-size: 10px; }
+  .lg-filters .chip span { margin-left: 4px; color: var(--ink-4); }
+  .lg-list { margin-top: 2px; }
+  .lg-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 11px 0; border-top: 1px solid var(--line-soft); }
+  .lg-row:first-child { border-top: 0; }
+  .lg-time { padding-top: 2px; font-family: var(--font-mono); font-size: 9px; color: var(--ink-4); }
+  .lg-main { min-width: 0; }
+  .lg-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .lg-line b { font-size: 11.5px; font-weight: 600; color: var(--ink); }
+  .lg-line .mono { font-size: 9px; color: var(--ink-4); }
+  .lg-detail { margin: 4px 0 0; font-size: 10px; line-height: 1.55; color: var(--ink-3); }
+  .lg-amt { padding-top: 2px; font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-3); text-align: right; white-space: nowrap; }
+  #collect-settings { width: min(544px, 92vw); }
+  .set-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+  .set-field { display: grid; gap: 5px; min-width: 0; }
+  .set-field > label { font-size: 10.5px; font-weight: 600; color: var(--ink-2); }
+  .set-field .hint { font-size: 9.5px; line-height: 1.45; }
+  .set-group { margin-top: 8px; padding-top: 9px; border-top: 1px solid var(--line-soft); }
+  .set-group-hd { font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; color: var(--ink-4); text-transform: uppercase; margin-bottom: 2px; }
+  .set-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 0; border-top: 1px solid var(--line-soft); }
+  .set-row:first-of-type { border-top: 0; }
+  .set-row b { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
+  .set-row span { display: block; margin-top: 2px; font-size: 10px; line-height: 1.45; color: var(--ink-4); }
+  .set-lock { display: flex; align-items: flex-start; gap: 9px; margin-top: 8px; padding: 10px 11px; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--well); }
+  .set-lock b { display: block; font-size: 11.5px; color: var(--ink-2); }
+  .set-lock span:not(.badge) { display: block; margin-top: 2px; font-size: 10px; line-height: 1.5; color: var(--ink-4); }
+  [data-log-panel].is-collapsed .terminal { display: none; }
+  @media (max-width: 600px) { .lg-sum { grid-template-columns: 1fr 1fr; } .set-grid { grid-template-columns: 1fr; } .lg-row { grid-template-columns: 48px minmax(0, 1fr); } .lg-amt { grid-column: 2; text-align: left; } }
+</style>
+  <script src="assets/auth.js"></script>
+</head>
+<body data-page="collect" data-nav="collect" data-group="运营" data-title="选题" data-demo="1">
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="page">
+      <div class="page-inner">
+        <div class="page-head" data-od-id="collect-head">
+          <div>
+            <div class="eyebrow">运营 · 选题采集</div>
+            <h1>选题采集</h1>
+            <p class="lead">18 个赛道，按来源找，按标题去重。只给你选题的信号，不假装能算出全平台的爆款。</p>
+          </div>
+          <div class="page-head-actions">
+            <button class="btn btn-ghost btn-sm" type="button" data-log-open aria-haspopup="dialog" aria-controls="collect-log">采集日志</button>
+            <button class="btn btn-secondary btn-sm" type="button" data-settings-open aria-haspopup="dialog" aria-controls="collect-settings">采集设置</button>
+            <button class="btn btn-primary btn-sm" type="button" data-run data-od-id="collect-run">开始采集</button>
+          </div>
+        </div>
+
+        <div class="collect">
+          <aside class="collect-rail" aria-label="采集条件">
+            <section class="card f-card" data-od-id="collect-type">
+              <div class="f-hd">内容类型 <span class="mono">9 条</span></div>
+              <div class="f-bd">
+                <div class="chip-row" data-ctype-filter role="group" aria-label="按内容类型筛选">
+                  <button class="chip is-on" type="button" data-ct="all">全部类型</button>
+                  <button class="chip" type="button" data-ct="图文">图文<span class="filter-count">4</span></button>
+                  <button class="chip" type="button" data-ct="长文">长文<span class="filter-count">4</span></button>
+                  <button class="chip" type="button" data-ct="视频">视频<span class="filter-count">4</span></button>
+                  <button class="chip" type="button" data-ct="短内容">短内容<span class="filter-count">2</span></button>
+                </div>
+                <p class="hint mt-2">类型取自源内容本身，不按平台推断。</p>
+              </div>
+            </section>
+
+            <section class="card f-card">
+              <div class="f-hd">来源平台 <span class="mono">10 / 10</span></div>
+              <div class="f-bd">
+                <div class="chip-row">
+                  <button class="chip is-on" type="button" data-p="小红书">小红书</button>
+                  <button class="chip is-on" type="button" data-p="抖音">抖音</button>
+                  <button class="chip is-on" type="button" data-p="B站">B 站</button>
+                  <button class="chip is-on" type="button" data-p="公众号">公众号</button>
+                  <button class="chip is-on" type="button" data-p="知乎">知乎</button>
+                  <button class="chip is-on" type="button" data-p="X">推特 X</button>
+                  <button class="chip is-on" type="button" data-p="微博">微博</button>
+                  <button class="chip is-on" type="button" data-p="掘金">掘金</button>
+                  <button class="chip is-on" type="button" data-p="视频号">视频号</button>
+                  <button class="chip is-on" type="button" data-p="今日头条">今日头条</button>
+                </div>
+                <p class="hint mt-2">头条作者批量采集单独配置，按作者主页分页抓，不碰登录态。</p>
+              </div>
+            </section>
+
+            <section class="card f-card">
+              <div class="f-hd">垂直赛道 <span class="mono">18</span></div>
+              <div class="f-bd">
+                <div class="f-g">全部赛道</div>
+                <div class="v-list" role="group" aria-label="赛道">
+                  <button class="v-item" type="button" aria-pressed="true" data-v="all">全部<span class="mono">128</span></button>
+                  <button class="v-item" type="button" aria-pressed="false" data-v="AI 编程">AI 编程<span class="mono">34</span></button>
+                  <button class="v-item" type="button" aria-pressed="false" data-v="AI 应用">AI 应用<span class="mono">21</span></button>
+                  <button class="v-item" type="button" aria-pressed="false" data-v="独立开发">独立开发<span class="mono">17</span></button>
+                  <button class="v-item" type="button" aria-pressed="false" data-v="副业">副业<span class="mono">14</span></button>
+                  <button class="v-item" type="button" aria-pressed="false" data-v="效率工具">效率工具<span class="mono">12</span></button>
+                  <button class="v-item" type="button" aria-pressed="false" data-v="自媒体">自媒体<span class="mono">9</span></button>
+                  <button class="v-item" type="button" aria-pressed="false" data-v="职场">职场<span class="mono">7</span></button>
+                  <button class="v-item" type="button" aria-pressed="false" data-v="产品">产品<span class="mono">5</span></button>
+                  <button class="v-item" type="button" aria-pressed="false" data-v="设计">设计<span class="mono">4</span></button>
+                  <button class="v-item" type="button" aria-pressed="false" data-v="数码">数码<span class="mono">3</span></button>
+                  <button class="v-item" type="button" aria-pressed="false" data-v="商业">商业<span class="mono">2</span></button>
+                  <button class="v-item" type="button" aria-pressed="false" data-v="财经">财经<span class="mono">0</span></button>
+                  <button class="v-item" type="button" aria-pressed="false" data-v="教育">教育<span class="mono">0</span></button>
+                  <button class="v-item" type="button" aria-pressed="false" data-v="健康">健康<span class="mono">0</span></button>
+                  <button class="v-item" type="button" aria-pressed="false" data-v="生活方式">生活方式<span class="mono">0</span></button>
+                  <button class="v-item" type="button" aria-pressed="false" data-v="旅行">旅行<span class="mono">0</span></button>
+                  <button class="v-item" type="button" aria-pressed="false" data-v="美食">美食<span class="mono">0</span></button>
+                  <button class="v-item" type="button" aria-pressed="false" data-v="母婴">母婴<span class="mono">0</span></button>
+                </div>
+              </div>
+            </section>
+
+            <section class="card f-card">
+              <div class="f-hd">爆款门槛</div>
+              <div class="f-bd stack" style="gap:8px">
+                <div class="field" style="gap:3px">
+                  <label for="thr" style="font-size:10.5px">互动下限</label>
+                  <select class="select select--sm" id="thr"><option>1 万</option><option selected>3 万</option><option>5 万</option><option>不限</option></select>
+                </div>
+                <div class="field" style="gap:3px">
+                  <label for="win" style="font-size:10.5px">发布时间</label>
+                  <select class="select select--sm" id="win"><option>24 小时内</option><option>3 天内</option><option>7 天内</option></select>
+                </div>
+                <div class="field" style="gap:3px">
+                  <label for="cap" style="font-size:10.5px">每源上限</label>
+                  <select class="select select--sm" id="cap"><option>20 条</option><option selected>50 条</option><option>100 条</option></select>
+                </div>
+              </div>
+            </section>
+
+            <section class="card f-card">
+              <div class="f-hd">采集纪律 <span class="mono">不可关闭</span></div>
+              <div class="f-bd">
+                <div class="lock-row">
+                  <svg class="ic" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="7" width="10" height="7" rx="1.4"/><path d="M5.6 7V5.2a2.4 2.4 0 0 1 4.8 0V7"/></svg>
+                  <span><b>风控即刹车</b>：源返回风控就暂停该源，不换号重试。风控 ≠ 登录失效。</span>
+                </div>
+                <div class="lock-row">
+                  <svg class="ic" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="7" r="4"/><path d="M10 10l3.4 3.4"/></svg>
+                  <span><b>先查后采</b>：先查本地是否已有，再决定是否发起请求。</span>
+                </div>
+                <div class="lock-row">
+                  <svg class="ic" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.6 8h10.2M8.8 3.8 13 8l-4.2 4.2"/></svg>
+                  <span><b>按标题去重</b>：归一空格与标点后比对，不按 URL 去重。</span>
+                </div>
+              </div>
+            </section>
+          </aside>
+
+          <section class="collect-main" aria-label="采集结果">
+            <div class="cstat">
+              <div class="card"><div class="k">今日候选</div><div class="v" data-cand>128<small>条</small></div></div>
+              <div class="card"><div class="k">按标题去重</div><div class="v">46<small>条已跳过</small></div></div>
+              <div class="card"><div class="k">已采素材</div><div class="v">312<small>张封面</small></div></div>
+              <div class="card"><div class="k">风控暂停</div><div class="v" style="color:var(--risk-ink)">1<small>个源</small></div></div>
+            </div>
+
+            <div class="risk-inline" data-risk>
+              <span class="badge badge--risk"><i class="bd"></i>风控暂停</span>
+              <span><b>小红书 · 源 3</b> 触发风控（HTTP 461），已暂停到 15:40。风控不等于登录失效，别点「重新登录」。</span>
+              <button class="btn-link right" type="button" data-risk-why>看原因</button>
+            </div>
+
+            <div class="card" style="overflow:hidden">
+              <div class="collect-bar" style="padding:9px 11px 8px">
+                <span class="mono" style="color:var(--ink-4)" data-result-meta>按信号排序 · 128 条</span>
+                <div class="right row" style="gap:6px">
+                  <select class="select select--sm" id="sort" aria-label="排序" style="width:104px"><option>按信号</option><option>按时间</option></select>
+                  <button class="btn btn-secondary btn-sm" type="button" data-export>导出 <svg class="ic" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2.2v8M4.8 7.4 8 10.6l3.2-3.2M2.4 13.4h11.2"/></svg></button>
+                </div>
+              </div>
+
+              <div class="selbar" hidden data-selbar>
+                <span>已选 <b data-sel-n style="color:var(--ink)">0</b> 条</span>
+                <button class="btn-link" type="button" data-xpage>跨页全选本批 12 条</button>
+                <div class="right row" style="gap:4px">
+                  <button class="btn btn-secondary btn-sm" type="button" data-act="create">送创作</button>
+                  <button class="btn btn-secondary btn-sm" type="button" data-act="remix">二创</button>
+                </div>
+              </div>
+
+              <table class="table" data-od-id="collect-table">
+                <thead>
+                  <tr>
+                    <th style="width:28px"><label class="check"><input type="checkbox" data-all aria-label="全选本页"></label></th>
+                    <th>标题 / 作者</th>
+                    <th style="width:112px">平台</th>
+                    <th style="width:80px">赛道</th>
+                    <th style="width:76px">信号</th>
+                    <th style="width:82px">发布时间</th>
+                    <th style="width:96px"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-p="小红书" data-v="AI 编程" data-sig="3" data-ct="图文">
+                    <td><label class="check"><input type="checkbox" data-row aria-label="选择"></label></td>
+                    <td><div class="tt"><b>我用 AI 把一个周末项目推上了线</b><span><em class="ctag">图文</em> @mika · 互动 3.2 万 · 收藏 8,401</span></div></td>
+                    <td><span class="platform platform--xhs">小红书</span></td>
+                    <td><span class="tag">AI 编程</span></td>
+                    <td><span class="signal" data-lv="3" aria-label="信号高"><i></i><i></i><i></i></span> <span class="mono" style="font-size:9px">高</span></td>
+                    <td class="mono" style="font-size:9.5px">2 小时前</td>
+                    <td><button class="btn-link" type="button" data-send="create">送创作</button></td>
+                  </tr>
+                  <tr data-p="公众号" data-v="AI 编程" data-sig="2" data-ct="长文">
+                    <td><label class="check"><input type="checkbox" data-row aria-label="选择"></label></td>
+                    <td><div class="tt"><b>为什么大模型公司都在招「上下文工程师」</b><span><em class="ctag">长文</em> @晚点小报 · 阅读 1.8 万 · 在看 264</span></div></td>
+                    <td><span class="platform platform--wx">公众号</span></td>
+                    <td><span class="tag">AI 编程</span></td>
+                    <td><span class="signal" data-lv="2" aria-label="信号中高"><i></i><i></i><i></i></span> <span class="mono" style="font-size:9px">中高</span></td>
+                    <td class="mono" style="font-size:9.5px">4 小时前</td>
+                    <td><button class="btn-link" type="button" data-send="create">送创作</button></td>
+                  </tr>
+                  <tr data-p="B站" data-v="AI 编程" data-sig="2" data-ct="视频">
+                    <td><label class="check"><input type="checkbox" data-row aria-label="选择"></label></td>
+                    <td><div class="tt"><b>一次 47 分钟的 AI 编程直播回放</b><span><em class="ctag">视频</em> @半栈 · 播放 8.6 万 · 弹幕 1,204</span></div></td>
+                    <td><span class="platform platform--bili">B 站</span></td>
+                    <td><span class="tag">AI 编程</span></td>
+                    <td><span class="signal" data-lv="2" aria-label="信号中高"><i></i><i></i><i></i></span> <span class="mono" style="font-size:9px">中高</span></td>
+                    <td class="mono" style="font-size:9.5px">今天 09:12</td>
+                    <td><button class="btn-link" type="button" data-send="remix">二创</button></td>
+                  </tr>
+                  <tr data-p="小红书" data-v="副业" data-sig="3" data-ct="图文">
+                    <td><label class="check"><input type="checkbox" data-row aria-label="选择"></label></td>
+                    <td><div class="tt"><b>独立开发者月入 3000 美元的账单拆解</b><span><em class="ctag">图文</em> @一人公司手记 · 互动 5.1 万 · 涨粉 1.2 万</span></div></td>
+                    <td><span class="platform platform--xhs">小红书</span></td>
+                    <td><span class="tag">副业</span></td>
+                    <td><span class="signal" data-lv="3" aria-label="信号高"><i></i><i></i><i></i></span> <span class="mono" style="font-size:9px">高</span></td>
+                    <td class="mono" style="font-size:9.5px">今天 08:40</td>
+                    <td><button class="btn-link" type="button" data-send="create">送创作</button></td>
+                  </tr>
+                  <tr data-p="知乎" data-v="效率工具" data-sig="1" data-ct="长文">
+                    <td><label class="check"><input type="checkbox" data-row aria-label="选择"></label></td>
+                    <td><div class="tt"><b>我把 Notion 换成了本地 Markdown</b><span><em class="ctag">长文</em> @纸飞机 · 赞同 2.4 万 · 收藏 9,200</span></div></td>
+                    <td><span class="platform platform--zhihu">知乎</span></td>
+                    <td><span class="tag">效率工具</span></td>
+                    <td><span class="signal" data-lv="1" aria-label="信号中"><i></i><i></i><i></i></span> <span class="mono" style="font-size:9px">中</span></td>
+                    <td class="mono" style="font-size:9.5px">昨天 21:04</td>
+                    <td><button class="btn-link" type="button" data-send="remix">二创</button></td>
+                  </tr>
+                  <tr data-p="公众号" data-v="AI 编程" data-sig="1" data-ct="长文">
+                    <td><label class="check"><input type="checkbox" data-row aria-label="选择"></label></td>
+                    <td><div class="tt"><b>Cursor 涨价，团队迁移实录</b><span><em class="ctag">长文</em> @工程效率观察 · 阅读 9,800 · 转发 412</span></div></td>
+                    <td><span class="platform platform--wx">公众号</span></td>
+                    <td><span class="tag">AI 编程</span></td>
+                    <td><span class="signal" data-lv="1" aria-label="信号中"><i></i><i></i><i></i></span> <span class="mono" style="font-size:9px">中</span></td>
+                    <td class="mono" style="font-size:9.5px">昨天 16:30</td>
+                    <td><button class="btn-link" type="button" data-send="create">送创作</button></td>
+                  </tr>
+                  <tr data-p="B站" data-v="AI 编程" data-sig="2" data-ct="视频">
+                    <td><label class="check"><input type="checkbox" data-row aria-label="选择"></label></td>
+                    <td><div class="tt"><b>用 Claude Code 重构 10 年老项目</b><span><em class="ctag">视频</em> @后端老张 · 播放 4.2 万 · 投币 3,120</span></div></td>
+                    <td><span class="platform platform--bili">B 站</span></td>
+                    <td><span class="tag">AI 编程</span></td>
+                    <td><span class="signal" data-lv="2" aria-label="信号中高"><i></i><i></i><i></i></span> <span class="mono" style="font-size:9px">中高</span></td>
+                    <td class="mono" style="font-size:9.5px">昨天 12:08</td>
+                    <td><button class="btn-link" type="button" data-send="remix">二创</button></td>
+                  </tr>
+                  <tr data-p="小红书" data-v="自媒体" data-sig="3" data-ct="图文">
+                    <td><label class="check"><input type="checkbox" data-row aria-label="选择"></label></td>
+                    <td><div class="tt"><b>小红书图文起号 30 天数据</b><span><em class="ctag">图文</em> @三三做内容 · 互动 6.7 万 · 收藏 2.1 万</span></div></td>
+                    <td><span class="platform platform--xhs">小红书</span></td>
+                    <td><span class="tag">自媒体</span></td>
+                    <td><span class="signal" data-lv="3" aria-label="信号高"><i></i><i></i><i></i></span> <span class="mono" style="font-size:9px">高</span></td>
+                    <td class="mono" style="font-size:9.5px">2 天前</td>
+                    <td><button class="btn-link" type="button" data-send="create">送创作</button></td>
+                  </tr>
+                  <tr data-p="X" data-v="AI 应用" data-sig="2" data-ct="短内容">
+                    <td><label class="check"><input type="checkbox" data-row aria-label="选择"></label></td>
+                    <td><div class="tt"><b>We shipped an agent that edits itself</b><span><em class="ctag">短内容</em> @buildinpublic · 转赞 1.4 万 · 引用 320</span></div></td>
+                    <td><span class="platform platform--x">推特 X</span></td>
+                    <td><span class="tag">AI 应用</span></td>
+                    <td><span class="signal" data-lv="2" aria-label="信号中高"><i></i><i></i><i></i></span> <span class="mono" style="font-size:9px">中高</span></td>
+                    <td class="mono" style="font-size:9.5px">2 天前</td>
+                    <td><button class="btn-link" type="button" data-send="remix">二创</button></td>
+                  </tr>
+                  <tr data-p="抖音" data-v="AI 应用" data-sig="3" data-ct="视频">
+                    <td><label class="check"><input type="checkbox" data-row aria-label="选择"></label></td>
+                    <td><div class="tt"><b>30 秒讲清楚 MCP 到底是什么</b><span><em class="ctag">视频</em> @产品经理阿哲 · 播放 22.4 万 · 赞 8,102</span></div></td>
+                    <td><span class="platform platform--douyin">抖音</span></td>
+                    <td><span class="tag">AI 应用</span></td>
+                    <td><span class="signal" data-lv="3" aria-label="信号高"><i></i><i></i><i></i></span> <span class="mono" style="font-size:9px">高</span></td>
+                    <td class="mono" style="font-size:9.5px">1 小时前</td>
+                    <td><button class="btn-link" type="button" data-send="create">送创作</button></td>
+                  </tr>
+                  <tr data-p="视频号" data-v="职场" data-sig="2" data-ct="视频">
+                    <td><label class="check"><input type="checkbox" data-row aria-label="选择"></label></td>
+                    <td><div class="tt"><b>视频号的中视频，正在变成新的长尾流量</b><span><em class="ctag">视频</em> @内容实验室 · 播放 12.6 万 · 赞 3,204</span></div></td>
+                    <td><span class="platform platform--sph">视频号</span></td>
+                    <td><span class="tag">职场</span></td>
+                    <td><span class="signal" data-lv="2" aria-label="信号中高"><i></i><i></i><i></i></span> <span class="mono" style="font-size:9px">中高</span></td>
+                    <td class="mono" style="font-size:9.5px">3 小时前</td>
+                    <td><button class="btn-link" type="button" data-send="create">送创作</button></td>
+                  </tr>
+                  <tr data-p="微博" data-v="热点资讯" data-sig="2" data-ct="短内容">
+                    <td><label class="check"><input type="checkbox" data-row aria-label="选择"></label></td>
+                    <td><div class="tt"><b>AI 编程工具涨价，谁在买单</b><span><em class="ctag">短内容</em> @科技观察 · 阅读 4.1 万 · 转发 620</span></div></td>
+                    <td><span class="platform platform--weibo">微博</span></td>
+                    <td><span class="tag">热点资讯</span></td>
+                    <td><span class="signal" data-lv="2" aria-label="信号中高"><i></i><i></i><i></i></span> <span class="mono" style="font-size:9px">中高</span></td>
+                    <td class="mono" style="font-size:9.5px">5 小时前</td>
+                    <td><button class="btn-link" type="button" data-send="remix">二创</button></td>
+                  </tr>
+                  <tr data-p="掘金" data-v="AI 编程" data-sig="2" data-ct="长文">
+                    <td><label class="check"><input type="checkbox" data-row aria-label="选择"></label></td>
+                    <td><div class="tt"><b>从 0 写一个本地优先的写作工具</b><span><em class="ctag">长文</em> @前端小周 · 阅读 2.7 万 · 收藏 1,840</span></div></td>
+                    <td><span class="platform platform--juejin">掘金</span></td>
+                    <td><span class="tag">AI 编程</span></td>
+                    <td><span class="signal" data-lv="2" aria-label="信号中高"><i></i><i></i><i></i></span> <span class="mono" style="font-size:9px">中高</span></td>
+                    <td class="mono" style="font-size:9.5px">6 小时前</td>
+                    <td><button class="btn-link" type="button" data-send="create">送创作</button></td>
+                  </tr>
+                  <tr data-p="今日头条" data-v="AI 应用" data-sig="3" data-ct="图文">
+                    <td><label class="check"><input type="checkbox" data-row aria-label="选择"></label></td>
+                    <td><div class="tt"><b>我把 AI 编程工具做了 30 天横评</b><span><em class="ctag">图文</em> @效率工具社 · 阅读 8.4 万 · 评论 1,206</span></div></td>
+                    <td><span class="platform platform--toutiao">今日头条</span></td>
+                    <td><span class="tag">AI 应用</span></td>
+                    <td><span class="signal" data-lv="3" aria-label="信号高"><i></i><i></i><i></i></span> <span class="mono" style="font-size:9px">高</span></td>
+                    <td class="mono" style="font-size:9.5px">7 小时前</td>
+                    <td><button class="btn-link" type="button" data-send="create">送创作</button></td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="row-between" style="padding:8px 11px;border-top:1px solid var(--line-soft)">
+                <span class="mono" style="color:var(--ink-4)">1 / 6 页 · 每页 24 条 · 命中 128</span>
+                <div class="row" style="gap:4px">
+                  <button class="btn btn-ghost btn-sm" type="button">上一页</button>
+                  <button class="btn btn-secondary btn-sm" type="button">下一页</button>
+                </div>
+              </div>
+            </div>
+
+            <section class="card mt-3" data-log-panel>
+              <div class="row-between" style="padding:8px 11px;border-bottom:1px solid var(--line-soft)">
+                <div class="row" style="gap:7px"><span class="badge badge--ok badge--mono"><i class="bd"></i>IDLE</span><span class="mono" style="color:var(--ink-4)">最近一次采集 · 今天 11:20 · 5 个源</span></div>
+                <button class="btn-link" type="button" data-log-toggle>收起</button>
+              </div>
+              <div class="terminal" data-terminal>
+                <div class="t-dim">[11:20:02] precheck local.db → 已存在 46 条同标题，跳过</div>
+                <div class="t-ok">[11:20:04] xhs/source-1 ok · +12 条 · 封面 12 张已下载</div>
+                <div class="t-ok">[11:20:07] xhs/source-2 ok · +9 条 · 去重 3 条</div>
+                <div class="t-warn">[11:20:09] xhs/source-3 风控 461 → 暂停该源至 15:40（不重试）</div>
+                <div class="t-ok">[11:20:12] wx/source-1 ok · +7 条 · 摘要已抽取</div>
+                <div class="t-dim">[11:20:14] done · 新增 28 · 去重 46 · 素材 31</div>
+              </div>
+            </section>
+
+            <p class="hint mt-3">「信号」只表示该条在本源的相对表现，不是全平台爆款预测。采集结果只进候选池，不发任何内容。</p>
+          </section>
+        </div>
+      </div>
+
+      <div class="scrim" id="collect-scrim" hidden data-panel-close></div>
+
+      <aside class="drawer" id="collect-log" data-od-id="collect-log-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="collect-log-title">
+        <header class="drawer-hd">
+          <span class="badge badge--ok badge--mono" data-log-state><i class="bd"></i>IDLE</span>
+          <h2 id="collect-log-title">采集日志</h2>
+          <span class="mono" data-log-when style="font-size:9px;color:var(--ink-4)">今天 11:20 · 5 个源</span>
+          <div class="right">
+            <button class="icon-btn" type="button" data-panel-close aria-label="关闭采集日志" style="width:28px;height:28px">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+            </button>
+          </div>
+        </header>
+        <div class="drawer-bd">
+          <div class="lg-sum">
+            <div><b>28</b><span>新增候选</span></div>
+            <div><b>46</b><span>按标题去重</span></div>
+            <div><b>31</b><span>封面已下载</span></div>
+            <div><b>1</b><span>源风控暂停</span></div>
+          </div>
+          <div class="lg-filters" role="group" aria-label="筛选日志">
+            <button class="chip is-on" type="button" data-log-filter="all">全部 <span>6</span></button>
+            <button class="chip" type="button" data-log-filter="ok">成功 <span>4</span></button>
+            <button class="chip" type="button" data-log-filter="warn">风控 <span>1</span></button>
+            <button class="chip" type="button" data-log-filter="skip">跳过 <span>1</span></button>
+          </div>
+          <div class="lg-list" data-log-list>
+            <div class="lg-row" data-log-row data-state="skip">
+              <span class="lg-time">11:20:02</span>
+              <div class="lg-main">
+                <div class="lg-line"><b>本地预检</b><span class="mono">local.db</span><span class="badge badge--mono">跳过</span></div>
+                <p class="lg-detail">比对标题指纹，46 条已存在，直接跳过，不重复写库。</p>
+              </div>
+              <span class="lg-amt">跳过 46</span>
+            </div>
+            <div class="lg-row" data-log-row data-state="ok">
+              <span class="lg-time">11:20:04</span>
+              <div class="lg-main">
+                <div class="lg-line"><b>小红书</b><span class="mono">source-1</span><span class="badge badge--ok badge--mono">成功</span></div>
+                <p class="lg-detail">首次抓取 12 条，封面 12 张已落本地，作者页链接保留。</p>
+              </div>
+              <span class="lg-amt">+12 · 封面 12</span>
+            </div>
+            <div class="lg-row" data-log-row data-state="ok">
+              <span class="lg-time">11:20:07</span>
+              <div class="lg-main">
+                <div class="lg-line"><b>小红书</b><span class="mono">source-2</span><span class="badge badge--ok badge--mono">成功</span></div>
+                <p class="lg-detail">抓到 12 条，去重 3 条，实际入池 9 条。</p>
+              </div>
+              <span class="lg-amt">+9 · 去重 3</span>
+            </div>
+            <div class="lg-row" data-log-row data-state="warn">
+              <span class="lg-time">11:20:09</span>
+              <div class="lg-main">
+                <div class="lg-line"><b>小红书</b><span class="mono">source-3</span><span class="badge badge--risk badge--mono">风控暂停</span></div>
+                <p class="lg-detail">HTTP 461。只暂停该源至 15:40，不重试、不换号；不是登录失效。</p>
+              </div>
+              <span class="lg-amt">暂停至 15:40</span>
+            </div>
+            <div class="lg-row" data-log-row data-state="ok">
+              <span class="lg-time">11:20:12</span>
+              <div class="lg-main">
+                <div class="lg-line"><b>公众号</b><span class="mono">source-1</span><span class="badge badge--ok badge--mono">成功</span></div>
+                <p class="lg-detail">抓到 7 条，摘要与封面已抽取，正文只存事实字段。</p>
+              </div>
+              <span class="lg-amt">+7 · 摘要</span>
+            </div>
+            <div class="lg-row" data-log-row data-state="ok">
+              <span class="lg-time">11:20:14</span>
+              <div class="lg-main">
+                <div class="lg-line"><b>本轮完成</b><span class="mono">5 个源 · 2 分 12 秒</span><span class="badge badge--ok badge--mono">完成</span></div>
+                <p class="lg-detail">新增 28 条，去重 46 条，封面 31 张；1 个源进入风控暂停。</p>
+              </div>
+              <span class="lg-amt">新增 28</span>
+            </div>
+          </div>
+        </div>
+        <footer class="drawer-ft">
+          <button class="btn btn-ghost btn-sm" type="button" data-log-export>导出日志</button>
+          <span class="hint" style="margin-left:auto">只记录采集动作，不含账号凭证</span>
+          <button class="btn btn-secondary btn-sm" type="button" data-panel-close>关闭</button>
+        </footer>
+      </aside>
+
+      <div class="modal" id="collect-settings" data-od-id="collect-settings-modal" hidden role="dialog" aria-modal="true" aria-labelledby="collect-settings-title">
+        <div class="modal-hd">
+          <h2 id="collect-settings-title">采集设置</h2>
+          <button class="icon-btn" type="button" data-panel-close aria-label="关闭采集设置" style="width:28px;height:28px">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+          </button>
+        </div>
+        <div class="modal-bd">
+          <p class="hint" style="margin:0 0 2px">只影响下一轮采集。风控纪律固定开启，不可绕过。</p>
+          <div class="set-grid">
+            <div class="set-field">
+              <label for="set-concurrency">并发源数</label>
+              <select class="select select--sm" id="set-concurrency">
+                <option value="2">2 个源</option>
+                <option value="3">3 个源</option>
+                <option value="5">5 个源</option>
+              </select>
+              <span class="hint">建议不超过 3，降低被限流概率</span>
+            </div>
+            <div class="set-field">
+              <label for="set-limit">每源上限</label>
+              <input class="input input--sm" id="set-limit" type="number" min="6" max="60" step="1" value="24">
+              <span class="hint">6–60 条，超出部分留到下一轮</span>
+            </div>
+            <div class="set-field">
+              <label for="set-delay">请求间隔</label>
+              <select class="select select--sm" id="set-delay">
+                <option value="1.5">1.5 秒</option>
+                <option value="2.5">2.5 秒</option>
+                <option value="4">4 秒</option>
+              </select>
+              <span class="hint">间隔越短越快，也越容易触发风控</span>
+            </div>
+            <div class="set-field">
+              <label for="set-lang">内容语言</label>
+              <select class="select select--sm" id="set-lang">
+                <option value="zh">中文优先</option>
+                <option value="all">不限语言</option>
+              </select>
+              <span class="hint">英文源仍会保留，但排在中文本之后</span>
+            </div>
+          </div>
+
+          <div class="set-group">
+            <div class="set-group-hd">内容处理</div>
+            <div class="set-row">
+              <div><b>下载封面</b><span>失败不阻断正文入池</span></div>
+              <label class="switch" aria-label="下载封面"><input id="set-covers" type="checkbox" checked></label>
+            </div>
+            <div class="set-row">
+              <div><b>按标题自动去重</b><span>跨来源、跨页一起比对</span></div>
+              <label class="switch" aria-label="按标题自动去重"><input id="set-dedup" type="checkbox" checked></label>
+            </div>
+            <div class="set-row">
+              <div><b>只收近 7 天</b><span>超过 7 天的内容只留信号，不入候选池</span></div>
+              <label class="switch" aria-label="只收近 7 天"><input id="set-recent" type="checkbox" checked></label>
+            </div>
+            <div class="set-row">
+              <div><b>跳过已读作者</b><span>同一作者的重复选题不再提醒</span></div>
+              <label class="switch" aria-label="跳过已读作者"><input id="set-skip-author" type="checkbox"></label>
+            </div>
+          </div>
+
+          <div class="set-lock">
+            <span class="badge badge--warn badge--mono">固定开启</span>
+            <div><b>风控即刹车</b><span>遇到 HTTP 461 只暂停该源，不重试、不换号；风控不等于登录失效。</span></div>
+          </div>
+        </div>
+        <div class="modal-ft">
+          <button class="btn btn-ghost btn-sm" type="button" data-panel-close>取消</button>
+          <button class="btn btn-primary btn-sm" type="button" data-settings-save>保存设置</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  const { $, $$, toast, confirm, log, store } = window.IW;
+  let vertical = "all";
+  let ctype = "all";
+  let platforms = new Set($$(".chip[data-p].is-on").map((c) => c.dataset.p));
+  let crossPage = false;
+
+  function rows() { return $$("tbody tr[data-p]"); }
+
+  function apply() {
+    let n = 0;
+    rows().forEach((r) => {
+      const okP = platforms.size === 0 || platforms.has(r.dataset.p);
+      const okV = vertical === "all" || r.dataset.v === vertical;
+      const okT = ctype === "all" || r.dataset.ct === ctype;
+      r.hidden = !(okP && okV && okT);
+      if (!r.hidden) n++;
+    });
+    $("[data-result-meta]").textContent = `按信号排序 · ${n} / 128 条`;
+    sync();
+  }
+
+  $$(".chip[data-p]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      chip.classList.toggle("is-on");
+      if (chip.classList.contains("is-on")) platforms.add(chip.dataset.p);
+      else platforms.delete(chip.dataset.p);
+      apply();
+    });
+  });
+
+  $$("[data-ctype-filter] .chip").forEach((b) => {
+    b.addEventListener("click", () => {
+      $$("[data-ctype-filter] .chip").forEach((x) => x.classList.toggle("is-on", x === b));
+      ctype = b.dataset.ct;
+      apply();
+    });
+  });
+
+  $$(".v-item[data-v]").forEach((b) => {
+    b.addEventListener("click", () => {
+      $$(".v-item[data-v]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      vertical = b.dataset.v;
+      apply();
+    });
+  });
+
+  $("#sort").addEventListener("change", (ev) => {
+    const list = rows().slice().sort((a, b) => Number(b.dataset.sig) - Number(a.dataset.sig));
+    if (ev.target.value === "按时间") list.reverse();
+    list.forEach((r) => r.parentElement.appendChild(r));
+    toast("已按" + ev.target.value + "重排（示例）");
+  });
+
+  $("[data-all]").addEventListener("change", (ev) => {
+    rows().filter((r) => !r.hidden).forEach((r) => { r.querySelector("[data-row]").checked = ev.target.checked; });
+    sync();
+  });
+
+  document.addEventListener("change", (ev) => { if (ev.target.matches("[data-row]")) sync(); });
+
+  function picked() { return $$("[data-row]").filter((c) => c.checked); }
+
+  function sync() {
+    const n = picked().length + (crossPage ? 12 : 0);
+    const bar = $("[data-selbar]");
+    bar.hidden = n === 0;
+    $("[data-sel-n]").textContent = String(n);
+  }
+
+  $("[data-xpage]").addEventListener("click", () => {
+    crossPage = true;
+    sync();
+    log({ actor: "system", label: "跨页全选", diff: "本批 12 条 · 已排除本地重复" });
+    toast("已跨页选中本批 12 条");
+  });
+
+  $$("[data-send], [data-act]").forEach((b) => b.addEventListener("click", async () => {
+    const act = b.dataset.send || b.dataset.act;
+    const tr = b.closest("tr");
+    const title = tr ? tr.querySelector(".tt b").textContent : `${picked().length} 条候选`;
+    if (act === "create") {
+      log({ actor: "ui", label: "送创作", diff: title });
+      toast("已建立成稿，正在打开工作区");
+      setTimeout(() => { location.href = "studio.html"; }, 650);
+    } else if (act === "remix") {
+      const ok = await confirm({
+        title: "按二创流程处理？",
+        body: "会先拆事实卡，把原文表达与事实分开，只用事实卡 + 风格卡 + 渠道卡重写；4-gram 残留超过 5% 标红提示，不拦截。",
+        confirm: "开始二创"
+      });
+      if (!ok) return;
+      log({ actor: "mcp", label: "开始二创", diff: `${title} · 事实卡拆解中` });
+      toast("已开始拆事实卡，进度在成稿工作区");
+      setTimeout(() => { location.href = "studio.html"; }, 750);
+    } else {
+      log({ actor: "ui", label: `批量${act === "create" ? "送创作" : "二创"}`, diff: `${picked().length} 条候选` });
+      toast("已加入队列（示例）");
+    }
+  }));
+
+  $("[data-export]").addEventListener("click", async () => {
+    const ok = await confirm({
+      title: "导出当前候选？",
+      body: "导出会保留标题、作者、平台、赛道、信号与原始链接，不下载封面。格式：CSV / JSON / Markdown 三选一。",
+      confirm: "导出 CSV",
+      note: "示例环境不会真的写文件。"
+    });
+    if (!ok) return;
+    log({ actor: "system", label: "导出候选", diff: "CSV · 128 条 · 含原始链接" });
+    toast("已导出 candidates-1117.csv");
+  });
+
+  /* ── 采集日志 / 采集设置 ─────────────────────────────────────── */
+  const SET_KEY = "collectSettingsV2";
+  const DEFAULTS = { concurrency: "3", limit: "24", delay: "2.5", lang: "zh", covers: true, dedup: true, recent: true, skipAuthor: false };
+  const scrim = $("#collect-scrim");
+  const logDrawer = $("#collect-log");
+  const settingsModal = $("#collect-settings");
+  let logFilter = "all";
+
+  function openPanel(panel) {
+    [logDrawer, settingsModal].forEach((p) => { if (p) p.hidden = true; });
+    scrim.hidden = false;
+    panel.hidden = false;
+    const close = panel.querySelector("[data-panel-close]");
+    if (close) setTimeout(() => close.focus(), 40);
+  }
+  function closePanels() {
+    scrim.hidden = true;
+    if (logDrawer) logDrawer.hidden = true;
+    if (settingsModal) settingsModal.hidden = true;
+  }
+  function applyLogFilter() {
+    $$("[data-log-row]").forEach((row) => { row.hidden = logFilter !== "all" && row.dataset.state !== logFilter; });
+  }
+  function settingsValue() {
+    const saved = store.get(SET_KEY, null);
+    return Object.assign({}, DEFAULTS, saved && typeof saved === "object" ? saved : {});
+  }
+  function fillSettings() {
+    const v = settingsValue();
+    $("#set-concurrency").value = v.concurrency;
+    $("#set-limit").value = v.limit;
+    $("#set-delay").value = v.delay;
+    $("#set-lang").value = v.lang;
+    $("#set-covers").checked = !!v.covers;
+    $("#set-dedup").checked = !!v.dedup;
+    $("#set-recent").checked = !!v.recent;
+    $("#set-skip-author").checked = !!v.skipAuthor;
+  }
+  function saveSettings() {
+    const limit = Number($("#set-limit").value);
+    if (!Number.isFinite(limit) || limit < 6 || limit > 60) {
+      toast("每源上限填 6–60 之间的整数", "warn");
+      $("#set-limit").focus();
+      return;
+    }
+    const v = {
+      concurrency: $("#set-concurrency").value,
+      limit: String(Math.round(limit)),
+      delay: $("#set-delay").value,
+      lang: $("#set-lang").value,
+      covers: $("#set-covers").checked,
+      dedup: $("#set-dedup").checked,
+      recent: $("#set-recent").checked,
+      skipAuthor: $("#set-skip-author").checked
+    };
+    store.set(SET_KEY, v);
+    log({ actor: "system", label: "保存采集设置", diff: `并发 ${v.concurrency} · 每源 ${v.limit} · 间隔 ${v.delay}s` });
+    toast("采集设置已保存，下一轮生效");
+    closePanels();
+  }
+
+  $$("[data-log-open]").forEach((b) => b.addEventListener("click", () => { applyLogFilter(); openPanel(logDrawer); }));
+  $$("[data-settings-open]").forEach((b) => b.addEventListener("click", () => { fillSettings(); openPanel(settingsModal); }));
+  $$("[data-panel-close]").forEach((b) => b.addEventListener("click", closePanels));
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closePanels(); });
+  $$("[data-log-filter]").forEach((b) => b.addEventListener("click", () => {
+    logFilter = b.dataset.logFilter;
+    $$("[data-log-filter]").forEach((x) => x.classList.toggle("is-on", x === b));
+    applyLogFilter();
+  }));
+  $("[data-log-export]").addEventListener("click", () => {
+    const text = $$("[data-log-row]").map((r) => r.innerText.replace(/\n+/g, " | ")).join("\n");
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "collect-log-2026-11-17.txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1200);
+    log({ actor: "system", label: "导出采集日志", diff: "collect-log-2026-11-17.txt" });
+    toast("日志已导出");
+  });
+  $("[data-settings-save]").addEventListener("click", saveSettings);
+
+  $$("[data-log-toggle]").forEach((b) => b.addEventListener("click", () => {
+    const panel = $("[data-log-panel]");
+    const collapsed = panel.classList.toggle("is-collapsed");
+    b.textContent = collapsed ? "展开" : "收起";
+  }));
+
+  $("[data-risk-why]").addEventListener("click", () => {
+    log({ actor: "system", label: "查看风控原因", diff: "xhs/source-3 · HTTP 461 · 非登录失效" });
+    toast("源级限流：换 IP 或换号都只会加重，等窗口结束");
+  });
+
+  $("[data-run]").addEventListener("click", async () => {
+    const btn = $("[data-run]");
+    if (btn.dataset.running === "1") return;
+    btn.dataset.running = "1";
+    btn.disabled = true;
+    btn.textContent = "采集中 0 / 5 源";
+    const term = $("[data-terminal]");
+    term.innerHTML = "";
+    const lines = [
+      ["t-dim", "[--:--:--] precheck local.db → 比对标题指纹"],
+      ["t-ok", "[--:--:--] xhs/source-1 ok · +12 条 · 去重 4 条"],
+      ["t-ok", "[--:--:--] douyin/source-1 ok · +8 条 · 封面 8 张"],
+      ["t-warn", "[--:--:--] xhs/source-3 风控 461 → 暂停该源至 15:40"],
+      ["t-ok", "[--:--:--] wx/source-1 ok · +7 条 · 摘要已抽取"],
+      ["t-dim", "[--:--:--] done · 新增 27 · 去重 46 · 素材 20"]
+    ];
+    let i = 0;
+    const timer = setInterval(() => {
+      const [cls, text] = lines[i];
+      const now = new Date();
+      const stamp = now.toTimeString().slice(0, 8);
+      term.insertAdjacentHTML("beforeend", `<div class="${cls}">[${stamp}]${text.slice(10)}</div>`);
+      term.scrollTop = term.scrollHeight;
+      i++;
+      btn.textContent = i < 5 ? `采集中 ${Math.min(i, 5)} / 5 源` : "采集中 5 / 5 源";
+      if (i >= lines.length) {
+        clearInterval(timer);
+        btn.disabled = false;
+        btn.dataset.running = "0";
+        btn.textContent = "再采一轮";
+        $("[data-risk]").style.display = "";
+        const when = $("[data-log-when]");
+        if (when) when.textContent = "最近一次采集 · 刚刚 · 5 个源";
+        log({ actor: "mcp", label: "采集完成", diff: "新增 27 · 去重 46 · 1 源风控暂停" });
+        toast("采集完成：新增 27，去重 46，1 个源暂停");
+      }
+    }, 520);
+  });
+
+  $("[data-risk]").style.display = "";
+  apply();
+})();
+</script>
+</body>
+</html>

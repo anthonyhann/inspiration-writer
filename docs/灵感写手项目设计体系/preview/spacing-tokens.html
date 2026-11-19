@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>间距与节奏 · 灵感写手设计体系</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="preview.css">
+<style>
+  /* 内嵌评审基线：外部样式尚未加载时，正文、链接与代码仍然可读 */
+  :root { color-scheme: light; }
+  body { margin: 0; background: #ffffff; color: #1d1d1f; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif; }
+  img, svg { max-width: 100%; }
+  a { color: #0066cc; }
+  code, pre, kbd { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+</head>
+<body class="pv">
+<header class="pv-top">
+  <div class="pv-wrap pv-top-in">
+    <a class="pv-brand" href="index.html"><img src="../assets/brand/mark.svg" alt="">灵感写手 · 设计体系</a>
+    <div class="pv-crumb"><span class="pv-crumb-long">评审卡</span><span class="sep"></span><b>03 / 11</b><span>间距</span></div>
+  </div>
+</header>
+
+<main class="pv-wrap pv-main">
+  <div class="pv-head">
+    <p class="pv-kicker">Spacing · 4px 基准，允许 2px 微步</p>
+    <h1>紧，但不挤。</h1>
+    <p class="pv-lead">这是一间信息密度偏高的桌面工作台：卡片内 14–18px，卡片间 10–14px，页面外边距 34/40px。所有值落在 4px 网格上，只有 6 / 10 / 14px 这样的「半步」用于微调——它们来自源文件，不是随手写的。</p>
+  </div>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>间距刻度</h2><span class="pv-count">14 STEPS</span></div>
+    <div class="pv-grid pv-grid--2">
+      <div class="pv-block">
+        <p class="pv-hint">条宽 = 2× 像素值，便于肉眼比较。</p>
+        <div class="pv-space-row"><span>2</span><i style="width:4px"></i><em>hairline</em></div>
+        <div class="pv-space-row"><span>4</span><i style="width:8px"></i><em>--iw-space-1</em></div>
+        <div class="pv-space-row"><span>6</span><i style="width:12px"></i><em>--iw-space-1-5</em></div>
+        <div class="pv-space-row"><span>8</span><i style="width:16px"></i><em>--iw-space-2</em></div>
+        <div class="pv-space-row"><span>10</span><i style="width:20px"></i><em>--iw-space-2-5</em></div>
+        <div class="pv-space-row"><span>12</span><i style="width:24px"></i><em>--iw-space-3</em></div>
+        <div class="pv-space-row"><span>14</span><i style="width:28px"></i><em>--iw-space-3-5</em></div>
+      </div>
+      <div class="pv-block">
+        <p class="pv-hint">更大的一侧只用于区块与页面。</p>
+        <div class="pv-space-row"><span>16</span><i style="width:32px"></i><em>--iw-space-4</em></div>
+        <div class="pv-space-row"><span>20</span><i style="width:40px"></i><em>--iw-space-5</em></div>
+        <div class="pv-space-row"><span>24</span><i style="width:48px"></i><em>--iw-space-6</em></div>
+        <div class="pv-space-row"><span>32</span><i style="width:64px"></i><em>--iw-space-8</em></div>
+        <div class="pv-space-row"><span>48</span><i style="width:96px"></i><em>--iw-space-12</em></div>
+        <div class="pv-space-row"><span>64</span><i style="width:128px"></i><em>--iw-space-16</em></div>
+        <div class="pv-space-row"><span>96</span><i style="width:192px"></i><em>--iw-space-24</em></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>版面节奏</h2><span class="pv-count">FROM app.css</span></div>
+    <div class="pv-block pv-block--flush">
+      <table class="pv-token-table">
+        <thead><tr><th>位置</th><th>值</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>topbar</td><td>64px</td><td>sticky，半透明纸面 + 1px 底线</td></tr>
+          <tr><td>page</td><td>34px 40px 96px</td><td>底部留白大于顶部，避免最后一张卡贴边</td></tr>
+          <tr><td>container</td><td>1440px</td><td>内容最大宽；hero 1080；composer 900</td></tr>
+          <tr><td>section</td><td>26px 0 12px</td><td>区块标题的上、下间距</td></tr>
+          <tr><td>card head</td><td>12px 14px</td><td>头部与身体用 1px 线分开</td></tr>
+          <tr><td>card body</td><td>14px</td><td>密集卡片 10–12px</td></tr>
+          <tr><td>wall gap</td><td>14px</td><td>瀑布流列间距与行间距相同</td></tr>
+          <tr><td>right rail</td><td>288px</td><td>≤1240px 收窄为 264px，≤980px 下落</td></tr>
+          <tr><td>table cell</td><td>10px 12px</td><td>表头 9–10px 高</td></tr>
+          <tr><td>drawer</td><td>520px</td><td>min(520px, 94vw)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>一个卡片的剖面</h2><span class="pv-count">16 + 14 + 14</span></div>
+    <div class="pv-block">
+      <div style="max-width:520px">
+        <article class="iw-card">
+          <header class="iw-card-hd">
+            <h3>本周节奏</h3>
+            <span class="iw-meta">6 条已发</span>
+            <div class="right"><span class="iw-badge iw-badge--ok">正常</span></div>
+          </header>
+          <div class="iw-card-bd">
+            <div class="iw-row-between">
+              <div>
+                <div class="iw-meta">连续记录</div>
+                <div style="font-size:24px;font-weight:600;letter-spacing:-0.02em">14 <span class="iw-meta">天</span></div>
+              </div>
+              <div style="text-align:right">
+                <div class="iw-meta">周五 20:00</div>
+                <div style="font-size:13px">还空着</div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="pv-demo" style="margin-top:14px">
+        <span class="iw-tag">外层圆角 18</span>
+        <span class="iw-tag">头 12 / 14</span>
+        <span class="iw-tag">身 14</span>
+        <span class="iw-tag">行距 8</span>
+        <span class="iw-tag">卡间 12</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>编排规则</h2></div>
+    <div class="pv-dodont">
+      <div class="do"><b>DO</b><ul><li>先定 4px 网格，再在 6 / 10 / 14px 做半步。</li><li>卡内 padding 大于卡间 gap：内部更松，外部更紧。</li><li>区块之间用 26–32px，元素之间用 8–12px。</li><li>小屏按 4px 递减，不要等比缩放。</li></ul></div>
+      <div class="dont"><b>DON'T</b><ul><li>不要出现 7 / 13 / 17 / 23px 这类非网格值。</li><li>不要用 margin 堆叠替代 gap。</li><li>不要把卡片间距做得比卡内 padding 还大。</li><li>不要为了「透气」把所有区块都拉到 48px。</li></ul></div>
+    </div>
+  </section>
+
+  <footer class="pv-foot">
+    <a href="typography-specimens.html">← 字体</a>
+    <a class="next" href="radius-shadows.html">圆角与层级 →</a>
+  </footer>
+</main>
+</body>
+</html>

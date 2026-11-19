@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28" role="img" aria-label="灵感写手">
+  <rect x="0.5" y="0.5" width="27" height="27" rx="9" fill="#0071e3" stroke="#005fb8" stroke-width="1"/>
+  <rect x="1" y="1" width="26" height="13" rx="8" fill="#ffffff" opacity="0.16"/>
+  <text x="14" y="19.2" text-anchor="middle" font-family="PingFang SC, HarmonyOS Sans SC, Microsoft YaHei, sans-serif" font-size="15" font-weight="600" fill="#ffffff">灵</text>
+</svg>

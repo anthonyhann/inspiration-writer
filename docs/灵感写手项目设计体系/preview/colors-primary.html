@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>颜色 · 灵感写手设计体系</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="preview.css">
+<style>
+  /* 内嵌评审基线：外部样式尚未加载时，正文、链接与代码仍然可读 */
+  :root { color-scheme: light; }
+  body { margin: 0; background: #ffffff; color: #1d1d1f; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif; }
+  img, svg { max-width: 100%; }
+  a { color: #0066cc; }
+  code, pre, kbd { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+</head>
+<body class="pv">
+<header class="pv-top">
+  <div class="pv-wrap pv-top-in">
+    <a class="pv-brand" href="index.html"><img src="../assets/brand/mark.svg" alt="">灵感写手 · 设计体系</a>
+    <div class="pv-crumb"><span class="pv-crumb-long">评审卡</span><span class="sep"></span><b>01 / 11</b><span>颜色</span></div>
+  </div>
+</header>
+
+<main class="pv-wrap pv-main">
+  <div class="pv-head">
+    <p class="pv-kicker">Color · 纸、墨与一处蓝</p>
+    <h1>白得像纸，黑得像字，<br>蓝色只在下命令。</h1>
+    <p class="pv-lead">页面从冷白 <code>#ffffff</code> 开始，画布退到 <code>#f5f5f7</code>；标题与主按钮共用墨黑 <code>#1d1d1f</code>。行动蓝 <code>#0071e3</code> 只出现在链接、焦点、选中与进度上——它从不铺满一整块背景。</p>
+  </div>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>表面与墨色</h2><span class="pv-count">6 TOKENS</span></div>
+    <div class="pv-grid pv-grid--3">
+      <div class="pv-swatch">
+        <div class="pv-swatch-color is-light" style="background:var(--iw-bg)"><span>#FFFFFF</span></div>
+        <div class="pv-swatch-meta"><b>纸面</b><em>--iw-bg</em><small>页面底、卡片、输入框。默认不是米色。</small></div>
+      </div>
+      <div class="pv-swatch">
+        <div class="pv-swatch-color is-light" style="background:var(--iw-surface)"><span>#F5F5F7</span></div>
+        <div class="pv-swatch-meta"><b>画布</b><em>--iw-surface</em><small>应用底、well、分段轨道、表头。</small></div>
+      </div>
+      <div class="pv-swatch">
+        <div class="pv-swatch-color" style="background:var(--iw-fg)"><span>#1D1D1F</span></div>
+        <div class="pv-swatch-meta"><b>墨</b><em>--iw-fg / --iw-ink</em><small>标题、正文、主按钮填充。深色下翻为 #F5F5F7。</small></div>
+      </div>
+      <div class="pv-swatch">
+        <div class="pv-swatch-color" style="background:var(--iw-muted)"><span>#6E6E73</span></div>
+        <div class="pv-swatch-meta"><b>次级灰</b><em>--iw-muted</em><small>说明、占位。白底 5.07:1。</small></div>
+      </div>
+      <div class="pv-swatch">
+        <div class="pv-swatch-color is-light is-line" style="background:var(--iw-border)"><span>#D2D2D7</span></div>
+        <div class="pv-swatch-meta"><b>结构线</b><em>--iw-border</em><small>输入框与可点边界；卡内用更浅的 soft。</small></div>
+      </div>
+      <div class="pv-swatch">
+        <div class="pv-swatch-color is-light" style="background:var(--iw-surface-warm)"><span>#FBFBFD</span></div>
+        <div class="pv-swatch-meta"><b>暖白</b><em>--iw-surface-warm</em><small>悬停行、金句卡。只比纸面暖半度。</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>信号色与状态色</h2><span class="pv-count">4 FAMILIES</span></div>
+    <div class="pv-block">
+      <div class="pv-color-row">
+        <span class="pv-color-dot" style="background:var(--iw-accent)"></span>
+        <div><b>行动蓝</b><span>#0071E3 · --iw-accent</span></div>
+        <div class="pv-use">焦点环、链接、选中、进度、开关</div>
+      </div>
+      <div class="pv-color-row">
+        <span class="pv-color-dot" style="background:var(--iw-success)"></span>
+        <div><b>成功 / 已发</b><span>#16A34A · --iw-success</span></div>
+        <div class="pv-use">已批准、已发布、回执正常；淡彩井 11%</div>
+      </div>
+      <div class="pv-color-row">
+        <span class="pv-color-dot" style="background:var(--iw-warn)"></span>
+        <div><b>注意 / 待审</b><span>#EAB308 · --iw-warn</span></div>
+        <div class="pv-use">待审核、引擎降级、读数延迟；淡彩井 15%</div>
+      </div>
+      <div class="pv-color-row">
+        <span class="pv-color-dot" style="background:var(--iw-danger)"></span>
+        <div><b>风险 / 失败</b><span>#DC2626 · --iw-danger</span></div>
+        <div class="pv-use">发布失败、阻塞校验、需要转人工；淡彩井 10%</div>
+      </div>
+    </div>
+    <p class="pv-note"><b>成对原则</b>：状态色只做淡彩井和 5px 圆点，文字用各自的 <code>--iw-*-ink</code>。每个状态都必须同时有文字，颜色永远不是唯一信息。</p>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>渠道编码</h2><span class="pv-count">10 CHANNELS</span></div>
+    <div class="pv-block">
+      <p class="pv-hint">每个渠道一个 oklch 色相，只出现在 6px 圆点与图表系列里。它们不是品牌 logo 的替代品。</p>
+      <div class="pv-grid pv-grid--5" style="gap:10px 18px">
+        <span class="iw-platform iw-platform--xhs">小红书</span>
+        <span class="iw-platform iw-platform--douyin">抖音</span>
+        <span class="iw-platform iw-platform--bili">B站</span>
+        <span class="iw-platform iw-platform--wechat">公众号</span>
+        <span class="iw-platform iw-platform--video">视频号</span>
+        <span class="iw-platform iw-platform--weibo">微博</span>
+        <span class="iw-platform iw-platform--zhihu">知乎</span>
+        <span class="iw-platform iw-platform--juejin">掘金</span>
+        <span class="iw-platform iw-platform--x">X</span>
+        <span class="iw-platform iw-platform--toutiao">今日头条</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-section">
+    <div class="pv-section-hd"><h2>明暗对照</h2><span class="pv-count">PAIRED VALUES</span></div>
+    <div class="pv-block pv-block--flush">
+      <table class="pv-token-table">
+        <thead><tr><th>Token</th><th>浅色</th><th>深色</th><th>角色</th></tr></thead>
+        <tbody>
+          <tr><td>--iw-bg</td><td><span class="pv-mini-chip" style="background:#fff"></span>#FFFFFF</td><td><span class="pv-mini-chip" style="background:#1d1d1f"></span>#1D1D1F</td><td>页面 / 卡片</td></tr>
+          <tr><td>--iw-surface</td><td><span class="pv-mini-chip" style="background:#f5f5f7"></span>#F5F5F7</td><td><span class="pv-mini-chip" style="background:#000"></span>#000000</td><td>画布 / well</td></tr>
+          <tr><td>--iw-fg</td><td><span class="pv-mini-chip" style="background:#1d1d1f"></span>#1D1D1F</td><td><span class="pv-mini-chip" style="background:#f5f5f7"></span>#F5F5F7</td><td>正文 / 标题</td></tr>
+          <tr><td>--iw-muted</td><td><span class="pv-mini-chip" style="background:#6e6e73"></span>#6E6E73</td><td><span class="pv-mini-chip" style="background:#a1a1a6"></span>#A1A1A6</td><td>说明 / 占位</td></tr>
+          <tr><td>--iw-border</td><td><span class="pv-mini-chip" style="background:#d2d2d7"></span>#D2D2D7</td><td><span class="pv-mini-chip" style="background:#3a3a3c"></span>#3A3A3C</td><td>结构线</td></tr>
+          <tr><td>--iw-accent</td><td><span class="pv-mini-chip" style="background:#0071e3"></span>#0071E3</td><td><span class="pv-mini-chip" style="background:#2997ff"></span>#2997FF</td><td>信号</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="pv-foot">
+    <a class="back-index" href="index.html">← 返回索引</a>
+    <a class="next" href="typography-specimens.html">字体与字阶 →</a>
+  </footer>
+</main>
+</body>
+</html>

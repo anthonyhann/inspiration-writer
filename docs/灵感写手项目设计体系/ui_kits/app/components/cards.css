@@ -1,0 +1,35 @@
+/* 卡片层 · 增量样式
+   灵感墙的新记录入场与筛选空态；不改变既有墙布局与卡片骨架。 */
+
+.iw-wall-card.is-new {
+  animation: wall-card-in var(--iw-motion-slow) var(--iw-ease-standard);
+}
+
+@keyframes wall-card-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.wall .iw-empty {
+  background: var(--iw-surface);
+  border: 1px solid var(--iw-line-soft);
+  border-radius: var(--iw-radius-lg);
+  color: var(--iw-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.iw-wall-card:focus-within {
+  outline: 2px solid var(--iw-accent);
+  outline-offset: 2px;
+}
+
+.wall .wc-link .fav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iw-wall-card.is-new { animation: none; }
+}

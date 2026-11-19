@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>灵感 · 灵感写手</title>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .home-wrap { max-width: 1520px; margin: 0 auto; }
+  .home-hero { padding: 14px 0 26px; max-width: 1080px; }
+  .hero-date { display: flex; align-items: center; gap: 9px; margin-bottom: 16px; }
+  .hero-date .pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+  .hero-say { margin-bottom: 12px; }
+  .hero-sub { color: var(--ink-3); font-size: 13.5px; line-height: 1.7; }
+  .hero-sub b { color: var(--ink-2); font-weight: 600; }
+
+  .composer { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 12px 12px 10px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.03), 0 10px 30px rgba(0,0,0,.045); max-width: 900px; }
+  .composer:focus-within { border-color: color-mix(in oklab, var(--accent) 55%, var(--line)); box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 12%, transparent), 0 12px 36px rgba(0,0,0,.06); }
+  .comp-top { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
+  .comp-tab { height: 27px; padding: 0 10px; border: 0; background: transparent; border-radius: 999px; color: var(--ink-3); font-size: 11.5px; display: inline-flex; align-items: center; gap: 5px; }
+  .comp-tab:hover { background: var(--well); color: var(--ink); }
+  .comp-tab[aria-selected="true"] { background: var(--ink); color: var(--panel); }
+  .comp-tab .ic { opacity: .8; }
+  .comp-row { display: flex; align-items: flex-end; gap: 10px; }
+  .comp-row textarea { flex: 1; min-height: 38px; max-height: 120px; resize: none; border: 0; background: transparent; padding: 8px 0 6px; font-size: 15px; line-height: 1.55; color: var(--ink); outline: 0; }
+  .comp-row textarea::placeholder { color: var(--ink-4); }
+  .comp-send { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--ink); color: var(--panel); display: grid; place-items: center; flex: none; transition: transform var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard); }
+  .comp-send:hover { transform: translateY(-1px); background: var(--accent); color: var(--accent-on); }
+  .comp-send:active { transform: translateY(0); }
+  .comp-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding-left: 1px; margin-top: 2px; }
+  .comp-hint { font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-4); letter-spacing: .02em; }
+  .comp-channel { display: inline-flex; align-items: center; gap: 5px; }
+  .comp-channel .select { width: 96px; height: 24px; font-size: 10px; padding: 0 20px 0 7px; }
+
+  .memory { display: flex; align-items: center; gap: 8px; margin: 16px 0 24px; overflow: hidden; }
+  .memory-label { font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-4); letter-spacing: .08em; white-space: nowrap; }
+  .mem-strip { display: flex; gap: 6px; overflow: hidden; }
+  .mem-thumb { width: 44px; height: 32px; border-radius: 7px; overflow: hidden; border: 1px solid var(--line-soft); flex: none; cursor: pointer; transition: transform var(--motion-fast) var(--ease-standard); }
+  .mem-thumb:hover { transform: translateY(-2px); }
+  .mem-more { width: 32px; height: 32px; border-radius: 7px; border: 1px solid var(--line-soft); background: var(--panel); color: var(--ink-3); display: grid; place-items: center; flex: none; }
+
+  .wall { columns: 3; column-gap: 14px; }
+  @media (max-width: 1240px) { .wall { columns: 2; } }
+  @media (max-width: 900px) { .wall { columns: 2; } }
+  @media (max-width: 600px) { .wall { columns: 1; } }
+
+  .wc-kicker { display: flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .05em; color: var(--ink-4); margin-bottom: 7px; }
+  .st-dot { width: 5px; height: 5px; border-radius: 50%; flex: none; background: var(--ink-4); }
+  .st-dot[data-s="灵感"] { background: var(--ink-4); }
+  .st-dot[data-s="大纲"] { background: var(--warning, #eab308); background: var(--warn); }
+  .st-dot[data-s="草稿"] { background: var(--accent); }
+  .st-dot[data-s="待发"] { background: oklch(0.55 0.12 305); }
+  .st-dot[data-s="已发"] { background: var(--success); }
+  .wc-hover { position: absolute; right: 10px; top: 10px; display: flex; gap: 4px; opacity: 0; transform: translateY(-3px); transition: opacity var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard); }
+  .wall-card { position: relative; cursor: pointer; }
+  .wall-card:hover .wc-hover, .wall-card:focus-within .wc-hover { opacity: 1; transform: none; }
+  .wc-hover button { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line-soft); background: color-mix(in oklab, var(--panel) 92%, transparent); backdrop-filter: blur(8px); color: var(--ink-2); display: grid; place-items: center; }
+  .wc-hover button:hover { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+  .wall-card .wc-bd { position: relative; }
+  .wall-card .wc-type { font-family: var(--font-mono); font-size: 9px; letter-spacing: .04em; color: var(--ink-4); }
+  .wall-card--quote .wc-kicker { margin-bottom: 9px; }
+  .wall-card--quote .wc-bd { padding: 17px 17px 14px; }
+  .wall-card--quote h3 { font-size: 20px; line-height: 1.56; }
+  .wall-card--quote p { font-size: 11.5px; }
+  .wall-card .wc-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+  .wc-sub { display: none; align-items: center; gap: 10px; margin-top: 5px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .02em; color: var(--ink-4); }
+  .wc-sub .wc-chan { color: var(--ink-3); }
+  .wall.is-list .wc-sub { display: flex; }
+  .wall-group { margin: 0 0 18px; }
+  .wg-hd { display: flex; align-items: center; gap: 7px; padding: 3px 2px 9px; width: 100%; border: 0; border-radius: 6px; background: transparent; text-align: left; font: inherit; cursor: pointer; }
+  .wg-hd:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .wg-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pc, var(--ink-4)); flex: none; }
+  .wg-name { font-size: 11.5px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); transition: color var(--motion-fast) var(--ease-standard); }
+  .wg-count { font-family: var(--font-mono); font-size: 9px; color: var(--ink-4); }
+  .wg-hd::after { content: ""; flex: 1; height: 1px; background: var(--line-soft); margin-left: 4px; }
+  .wg-chev { display: flex; color: var(--ink-4); flex: none; transition: transform var(--motion-fast) var(--ease-standard); }
+  .wg-hd:hover .wg-name { color: var(--accent-active); }
+  .wg-hd:hover .wg-chev { color: var(--ink-2); }
+  .wall-group.is-collapsed .wg-chev { transform: rotate(-90deg); }
+  .wall-group.is-collapsed .wg-body { display: none; }
+  .wall.is-list .wc-chan { display: none; }
+  .wc-kind { white-space: nowrap; }
+  .wc-chan-tag { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0; color: var(--ink-3); white-space: nowrap; }
+  .ch-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--pc, var(--ink-4)); flex: none; }
+  .wall.is-list .wc-chan-tag { display: none; }
+  .channel-filter { display: flex; align-items: center; gap: 6px; }
+  .channel-filter .select { width: 112px; }
+  @media (max-width: 720px) { .channel-filter .select { width: 104px; } }
+  .list-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: -2px 0 10px; padding: 0 2px; }
+  .list-bar .lb-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; color: var(--ink-4); text-transform: uppercase; }
+  .list-bar .lb-count { font-family: var(--font-mono); font-size: 9px; color: var(--ink-3); }
+  .list-bar .lb-actions { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+  .list-bar .btn { height: 26px; padding: 0 8px; font-size: 10px; }
+  .wall-card .wc-rel { font-family: var(--font-mono); font-size: 9px; color: var(--ink-4); }
+  .wall-card .wc-go { font-size: 11px; color: var(--accent-active); display: inline-flex; align-items: center; gap: 3px; opacity: 0; transition: opacity var(--motion-fast); }
+  .wall-card:hover .wc-go { opacity: 1; }
+  .wall-card .wc-cover-cap { position: absolute; left: 12px; bottom: 10px; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .08em; color: color-mix(in oklab, var(--panel) 80%, transparent); text-shadow: 0 1px 8px rgba(0,0,0,.25); }
+  .empty-wrap { padding: 64px 0; }
+
+  .home-bottom { display: block; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line-soft); }
+  .home-bottom .hb-card { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 22px; }
+  .home-bottom .hb-head { grid-column: 1 / -1; margin-bottom: 6px; }
+  .home-bottom .cont-row { padding: 10px 0; border-top: 0; }
+  @media (max-width: 900px) { .home-bottom .hb-card { display: block; } }
+  .type-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; }
+  .type-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: .14em; color: var(--ink-4); text-transform: uppercase; }
+  .type-tools .chip { height: 28px; }
+  .type-note { margin-left: auto; font-size: 10px; color: var(--ink-4); }
+  @media (max-width: 720px) { .type-note { display: none; } .tool-cluster { margin-left: auto; } }
+
+  /* ── lightweight search / sort ─────────────────────────────────── */
+  .tool-cluster { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; flex: none; }
+  .tool-wrap { position: relative; }
+  .tool-btn { width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--ink-3); display: grid; place-items: center; position: relative; transition: background var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard); }
+  .tool-btn:hover { background: var(--well); color: var(--ink); }
+  .tool-btn[aria-expanded="true"] { background: var(--ink); color: var(--panel); }
+  .tool-btn.has-value::after { content: ""; position: absolute; top: 4px; right: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); border: 1px solid var(--panel); }
+  .tool-btn[aria-expanded="true"].has-value::after { border-color: var(--ink); }
+  .tool-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 36; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-pop); }
+  .search-pop { width: 248px; padding: 7px; display: flex; align-items: center; gap: 7px; }
+  .search-pop .ic { color: var(--ink-4); flex: none; margin-left: 3px; }
+  .search-pop input { flex: 1; min-width: 0; height: 28px; border: 0; background: transparent; color: var(--ink); font-size: 12px; outline: 0; }
+  .search-pop input::placeholder { color: var(--ink-4); }
+  .search-pop input:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-radius: 6px; }
+  .search-pop kbd { flex: none; font-size: 8px; }
+  .sort-pop { width: 154px; padding: 6px; }
+  .sort-opt { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 7px 8px; border: 0; border-radius: 7px; background: transparent; color: var(--ink-2); font-size: 11.5px; text-align: left; }
+  .sort-opt:hover { background: var(--well); color: var(--ink); }
+  .sort-opt[aria-checked="true"] { background: var(--ink); color: var(--panel); }
+  .sort-opt .ic { opacity: 0; }
+  .sort-opt[aria-checked="true"] .ic { opacity: 1; }
+
+  /* ── wall + right rail ─────────────────────────────────────────── */
+  .wall-layout { display: grid; grid-template-columns: minmax(0, 1fr) 288px; gap: 18px; align-items: start; }
+  .wall-col { min-width: 0; }
+  .home-rail { position: sticky; top: 16px; align-self: start; display: flex; flex-direction: column; gap: 12px; padding-top: 1px; }
+  .home-rail .hb-card { padding: 14px 14px 12px; }
+  .home-rail .hb-head { margin-bottom: 10px; }
+  .home-rail .drop { padding: 12px 10px; }
+  .home-rail .rhythm { height: 48px; }
+  .home-layout.has-assist .wall-layout { grid-template-columns: minmax(0, 1fr); }
+  .home-layout.has-assist .home-rail { display: none; }
+  @media (max-width: 1240px) { .wall-layout { grid-template-columns: minmax(0, 1fr) 264px; gap: 16px; } }
+  @media (max-width: 980px) {
+    .wall-layout { grid-template-columns: minmax(0, 1fr); }
+    .home-rail { position: static; display: grid; grid-template-columns: 1fr 1fr; margin-top: 6px; }
+  }
+  @media (max-width: 640px) { .home-rail { grid-template-columns: 1fr; } }
+  .hb-card { padding: 16px 16px 14px; }
+  .hb-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .hb-head b { font-size: 12.5px; font-weight: 600; letter-spacing: -.01em; }
+  .hb-head .mono { font-size: 9px; color: var(--ink-4); letter-spacing: .04em; }
+  .drop { border: 1px dashed var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--ink-3); text-align: center; transition: border-color var(--motion-fast), background var(--motion-fast); }
+  .drop:hover, .drop.is-over { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 5%, var(--panel)); }
+  .drop b { font-size: 11.5px; color: var(--ink-2); font-weight: 600; }
+  .drop span { font-size: 10.5px; color: var(--ink-4); }
+  .inbox-row { display: flex; align-items: center; gap: 7px; padding: 7px 0; border-top: 1px solid var(--line-soft); font-size: 11px; color: var(--ink-2); }
+  .inbox-row:first-of-type { border-top: 0; }
+  .inbox-row .mono { margin-left: auto; color: var(--ink-4); font-size: 9px; }
+  .cont-row { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-top: 1px solid var(--line-soft); }
+  .cont-row:first-of-type { border-top: 0; }
+  .cont-row .t { font-size: 11.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cont-row .mono { font-size: 9px; color: var(--ink-4); }
+  .rhythm { display: flex; align-items: flex-end; gap: 6px; height: 52px; padding-top: 4px; }
+  .rb { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; height: 100%; }
+  .rb i { display: block; border-radius: 3px 3px 0 0; background: color-mix(in oklab, var(--ink) 13%, var(--panel)); }
+  .rb i.done { background: var(--ink); }
+  .rb-days { display: flex; gap: 6px; margin-top: 6px; }
+  .rb-days span { flex: 1; text-align: center; font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-4); }
+  .rhythm-legend { display: flex; gap: 12px; margin-top: 10px; font-size: 9.5px; color: var(--ink-4); }
+  .rhythm-legend i { display: inline-block; width: 6px; height: 6px; border-radius: 2px; margin-right: 4px; vertical-align: 0; }
+
+  .d-cover { margin: -20px -20px 16px; height: 190px; overflow: hidden; border-radius: 18px 18px 0 0; }
+  .d-cover svg { width: 100%; height: 100%; }
+  .d-kicker { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
+  .d-title { font-size: 24px; line-height: 1.4; font-weight: 700; letter-spacing: -.025em; }
+  .d-copy { margin-top: 10px; color: var(--ink-2); font-size: 13px; line-height: 1.8; }
+  .d-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-soft); font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-4); }
+  .d-rel { margin-top: 18px; }
+  .d-rel a { display: block; padding: 8px 0; border-top: 1px solid var(--line-soft); font-size: 12px; color: var(--ink-2); }
+  .d-rel a:hover { color: var(--accent-active); }
+  .d-foot { display: flex; gap: 8px; }
+  .d-foot .btn { flex: 1; }
+  @media (max-width: 720px) {
+    .composer { border-radius: 16px; }
+    .memory { margin-bottom: 18px; }
+  }
+
+  /* ── home layout + right assistant ─────────────────────────────── */
+  .home-layout { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .home-layout.has-assist { grid-template-columns: minmax(0, 1fr) 332px; }
+  .home-layout.has-assist .home-wrap { max-width: none; padding-right: 26px; }
+  .page-assistant {
+    position: sticky; top: 0; align-self: start; height: calc(100dvh - 64px);
+    margin: -34px 0 -96px; background: var(--panel); border-left: 1px solid var(--line);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .pa-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--line-soft); flex: none; }
+  .pa-title { display: flex; align-items: center; gap: 7px; }
+  .pa-title b { font-size: 12px; font-weight: 600; letter-spacing: -.01em; }
+  .pa-title .mono { font-size: 9px; color: var(--ink-4); }
+  .pa-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); flex: none; }
+  .pa-bd { flex: 1; overflow: auto; padding: 24px 20px 16px; }
+  .pa-say { font-size: 25px; line-height: 1.42; font-weight: 600; letter-spacing: -.035em; margin: 0 0 12px; }
+  .pa-lead { font-size: 11.5px; line-height: 1.78; color: var(--ink-3); margin: 0 0 22px; }
+  .pa-sugs { display: flex; flex-direction: column; border-top: 1px solid var(--line-soft); }
+  .pa-sugs button { text-align: left; padding: 11px 0; border: 0; border-bottom: 1px solid var(--line-soft); background: transparent; font-size: 11.5px; line-height: 1.55; color: var(--ink-2); transition: color var(--motion-fast) var(--ease-standard); }
+  .pa-sugs button:hover { color: var(--accent-active); }
+  .pa-thread { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+  .pa-msg { font-size: 11.5px; line-height: 1.7; padding: 9px 11px; border-radius: 11px; }
+  .pa-msg--me { background: var(--ink); color: var(--panel); margin-left: 30px; }
+  .pa-msg--ai { background: var(--well); color: var(--ink-2); margin-right: 18px; }
+  .pa-ft { flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--line-soft); }
+  .pa-ft textarea { flex: 1; min-height: 36px; max-height: 90px; resize: none; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 8px 10px; font-size: 12px; line-height: 1.6; color: var(--ink); outline: 0; }
+  .pa-ft textarea:focus { border-color: color-mix(in oklab, var(--accent) 55%, var(--line)); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 12%, transparent); }
+  .pa-send { width: 34px; height: 34px; flex: none; border: 0; border-radius: 50%; background: var(--ink); color: var(--panel); display: grid; place-items: center; }
+  .pa-send:hover { background: var(--accent); color: var(--accent-on); }
+  @media (max-width: 1180px) {
+    .home-layout.has-assist { grid-template-columns: 1fr; }
+    .home-layout.has-assist .home-wrap { padding-right: 0; }
+    .page-assistant { position: fixed; top: 64px; right: 0; bottom: 0; width: 340px; height: auto; margin: 0; z-index: 43; box-shadow: var(--shadow-pop); }
+  }
+  @media (max-width: 760px) { .page-assistant { width: 100%; } }
+
+  /* ── tile / list switch ───────────────────────────────────────── */
+  .view-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; background: var(--well); border-radius: 999px; margin-left: 8px; flex: none; }
+  .view-switch button { height: 25px; padding: 0 9px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-3); font-size: 10px; display: inline-flex; align-items: center; gap: 4px; }
+  .view-switch button:hover { color: var(--ink); }
+  .view-switch button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+  .wall.is-list { columns: auto; display: block; }
+  .wall.is-list .wall-card {
+    display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+    margin: 0 0 8px; padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: 14px; background: var(--panel);
+  }
+  .wall.is-list .wall-card:hover { transform: none; box-shadow: 0 4px 16px rgba(0,0,0,.05); }
+  .wall.is-list .wc-art { width: 54px; height: 54px; aspect-ratio: 1 / 1; border-radius: 10px; margin: 0; grid-column: 1; grid-row: 1; }
+  .wall.is-list .wc-bd { grid-column: 2; grid-row: 1; padding: 0 !important; }
+  .wall.is-list .wall-card:not(:has(.wc-art)) .wc-bd { grid-column: 1 / 3; }
+  .wall.is-list .wc-bd h3 { font-size: 13px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .wall.is-list .wc-bd p { display: none; }
+  .wall.is-list .wc-kicker { margin-bottom: 3px; }
+  .wall.is-list .wc-foot { margin-top: 4px; }
+  .wall.is-list .wc-go { opacity: 1; }
+  .wall.is-list .wc-hover { position: static; opacity: 1; transform: none; grid-column: 3; grid-row: 1; }
+  .wall.is-list .wc-hover button { width: 26px; height: 26px; background: var(--well); }
+  .wall.is-list .wall-card--quote .wc-bd { padding: 0 !important; }
+  .wall.is-list .wall-card--quote h3 { font-size: 13px; line-height: 1.5; }
+  .wall.is-list .wall-card--quote .wc-meta { display: none; }
+
+</style>
+  <script src="assets/auth.js"></script>
+</head>
+<body data-page="inspiration" data-group="创作" data-title="灵感" data-demo="1">
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="page">
+      <div class="home-layout" id="home-layout">
+      <div class="home-wrap">
+        <header class="home-hero" data-od-id="inspiration-hero">
+          <div class="hero-date"><span class="pulse"></span>2026 · 11 月 17 日 · 周二 · 连续记录 14 天</div>
+          <h1 class="hero-say">
+            还有 <span class="hero-thumb" data-hero-cover="mesh"></span><span class="num" data-n-idea>6</span> 个灵感等你成稿，<br>
+            <span class="hero-thumb" data-hero-cover="dusk"></span><span class="num" data-n-week>5</span> 条内容排在本周，<span class="soft">慢慢来。</span>
+          </h1>
+          <p class="hero-sub">先记下来，剩下的交给工作台。<b>今天有 2 条</b>停在「一起修改」，<b>周五 20:00</b> 还空着。</p>
+        </header>
+
+        <section class="composer" aria-label="记一条灵感" data-od-id="capture-bar">
+          <div class="comp-top" role="tablist" aria-label="记录类型">
+            <button class="comp-tab" role="tab" aria-selected="true" data-type="文字"><span class="ic" data-i="text"></span>文字</button>
+            <button class="comp-tab" role="tab" aria-selected="false" data-type="金句"><span class="ic" data-i="quote"></span>金句</button>
+            <button class="comp-tab" role="tab" aria-selected="false" data-type="链接"><span class="ic" data-i="link"></span>链接</button>
+            <button class="comp-tab" role="tab" aria-selected="false" data-type="图片"><span class="ic" data-i="image"></span>图片</button>
+            <button class="comp-tab" role="tab" aria-selected="false" data-type="视频"><span class="ic" data-i="video"></span>视频</button>
+            <span class="comp-hint" style="margin-left:auto">⌘ N</span>
+          </div>
+          <div class="comp-row">
+            <textarea id="cap-input" rows="1" placeholder="记下一个灵感，或贴一个链接" aria-label="灵感内容"></textarea>
+            <button class="comp-send" type="button" data-save-idea aria-label="记下"></button>
+          </div>
+          <div class="comp-foot">
+            <span class="comp-hint">本地保存</span>
+            <label class="comp-channel">
+              <span class="comp-hint">渠道</span>
+              <select class="select select--sm" id="new-channel" data-od-id="new-idea-channel" aria-label="给新灵感指定渠道">
+                <option value="">未指定</option>
+                <option value="小红书">小红书</option>
+                <option value="抖音">抖音</option>
+                <option value="B站">B站</option>
+                <option value="视频号">视频号</option>
+                <option value="微博">微博</option>
+                <option value="公众号">公众号</option>
+                <option value="知乎">知乎</option>
+                <option value="掘金">掘金</option>
+                <option value="X">X</option>
+                <option value="今日头条">今日头条</option>
+              </select>
+            </label>
+            <span class="comp-hint" style="margin-left:auto"><kbd>⌘</kbd><kbd>⏎</kbd> 记下</span>
+          </div>
+        </section>
+
+        <div class="memory" aria-label="最近记下的封面">
+          <span class="memory-label">最近记下</span>
+          <div class="mem-strip" id="mem-strip"></div>
+          <button class="mem-more" type="button" aria-label="查看全部" data-mem-more></button>
+        </div>
+
+        <div class="type-tools" data-od-id="type-filter">
+          <span class="type-label">类型</span>
+          <div class="chip-row" data-type-filter role="group" aria-label="按内容类型筛选">
+            <button class="chip is-on" type="button" data-t="all">全部类型<span class="filter-count">13</span></button>
+            <button class="chip" type="button" data-t="文字">文字<span class="filter-count">2</span></button>
+            <button class="chip" type="button" data-t="金句">金句<span class="filter-count">2</span></button>
+            <button class="chip" type="button" data-t="链接">链接<span class="filter-count">1</span></button>
+            <button class="chip" type="button" data-t="图片">图片<span class="filter-count">5</span></button>
+            <button class="chip" type="button" data-t="视频">视频<span class="filter-count">3</span></button>
+          </div>
+          <span class="type-note">类型是记录形态，不改状态</span>
+          <label class="channel-filter" id="channel-filter-wrap" hidden>
+            <span class="type-label">渠道</span>
+            <select class="select select--sm" id="channel-filter" aria-label="按渠道筛选">
+              <option value="all">全部渠道</option>
+              <option value="小红书">小红书</option>
+              <option value="抖音">抖音</option>
+              <option value="B站">B站</option>
+              <option value="视频号">视频号</option>
+              <option value="微博">微博</option>
+              <option value="公众号">公众号</option>
+              <option value="知乎">知乎</option>
+              <option value="掘金">掘金</option>
+              <option value="X">X</option>
+              <option value="今日头条">今日头条</option>
+              <option value="渠道未定">渠道未定</option>
+            </select>
+          </label>
+          <div class="tool-cluster" data-od-id="wall-tools">
+            <div class="tool-wrap">
+              <button class="tool-btn" type="button" data-search-toggle aria-label="搜索灵感" aria-expanded="false" aria-controls="search-pop" title="搜索灵感">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="7" cy="7" r="4.3"/><path d="m10.3 10.3 3.1 3.1"/></svg>
+              </button>
+              <div class="tool-pop search-pop" id="search-pop" hidden>
+                <svg class="ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="7" cy="7" r="4.3"/><path d="m10.3 10.3 3.1 3.1"/></svg>
+                <input id="wall-search" type="search" placeholder="搜索标题或正文" autocomplete="off" aria-label="搜索灵感">
+                <kbd>esc</kbd>
+              </div>
+            </div>
+            <div class="tool-wrap">
+              <button class="tool-btn" type="button" data-sort-toggle aria-label="排序" aria-expanded="false" aria-controls="sort-pop" title="排序：最近编辑">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 3v10M4 13 2.2 11.2M4 13l1.8-1.8M12 13V3M12 3l-1.8 1.8M12 3l1.8 1.8"/></svg>
+              </button>
+              <div class="tool-pop sort-pop" id="sort-pop" hidden role="menu" aria-label="排序方式">
+                <button class="sort-opt" type="button" data-sort="recent" role="menuitemradio" aria-checked="true">最近编辑 <svg class="ic" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></button>
+                <button class="sort-opt" type="button" data-sort="old" role="menuitemradio" aria-checked="false">最早记录 <svg class="ic" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></button>
+                <button class="sort-opt" type="button" data-sort="status" role="menuitemradio" aria-checked="false">按状态 <svg class="ic" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <div class="view-switch" role="group" aria-label="切换平铺或列表" data-od-id="wall-view-switch">
+            <button type="button" data-view="tile" aria-pressed="true" title="平铺视图">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.2" y="2.2" width="4.6" height="4.6" rx="1"/><rect x="9.2" y="2.2" width="4.6" height="4.6" rx="1"/><rect x="2.2" y="9.2" width="4.6" height="4.6" rx="1"/><rect x="9.2" y="9.2" width="4.6" height="4.6" rx="1"/></svg><span>平铺</span>
+            </button>
+            <button type="button" data-view="list" aria-pressed="false" title="列表视图">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.4 4h8.4M5.4 8h8.4M5.4 12h8.4"/><circle cx="2.6" cy="4" r=".8" fill="currentColor" stroke="none"/><circle cx="2.6" cy="8" r=".8" fill="currentColor" stroke="none"/><circle cx="2.6" cy="12" r=".8" fill="currentColor" stroke="none"/></svg><span>列表</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="list-bar" id="list-bar" data-od-id="list-group-actions" hidden>
+          <span class="lb-label">按渠道分组</span>
+          <span class="lb-count" data-group-count></span>
+          <div class="lb-actions">
+            <button class="btn btn-ghost btn-sm" type="button" data-expand-all>全部展开</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-collapse-all>全部收起</button>
+          </div>
+        </div>
+
+        <div class="wall-layout">
+          <div class="wall-col">
+            <div class="wall" id="wall-grid" data-od-id="inspiration-wall"></div>
+            <div class="empty-wrap" id="wall-empty" hidden>
+              <div class="empty">
+                <div class="mono" style="letter-spacing:.14em;color:var(--ink-4)">EMPTY</div>
+                <p style="margin-top:6px">没有符合条件的灵感。按 ⌘N 记一条，或换个类型。</p>
+              </div>
+            </div>
+          </div>
+          <aside class="home-rail" aria-label="收集箱与本周节奏">
+            <section class="card hb-card" data-od-id="inbox-module">
+                        <div class="hb-head"><b>收集箱</b><span class="mono">2 条待整理</span></div>
+                        <div class="drop" id="dropzone">
+                          <svg class="ic" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M8 10.4V2.2M4.6 5.6 8 2.2l3.4 3.4M2.4 13.2h11.2"/></svg>
+                          <b>把图片、视频或链接拖进来</b>
+                          <span>落到收集箱，3 秒整理成卡</span>
+                        </div>
+                        <div class="mt-2">
+                          <div class="inbox-row"><span class="tag">MP4</span><span class="truncate">录屏_1117.mp4</span><span class="mono">10.2 MB</span></div>
+                          <div class="inbox-row"><span class="tag">URL</span><span class="truncate">sspai.com/post/28471</span><span class="mono">已抓</span></div>
+                        </div>
+                      </section>
+            <section class="card hb-card" data-od-id="rhythm-module">
+                        <div class="hb-head"><b>本周节奏</b><span class="mono">已发 3 / 计划 5</span></div>
+                        <div class="rhythm" aria-label="本周七天发布节奏（示例）">
+                          <div class="rb"><i style="height:16px"></i><i class="done" style="height:22px"></i></div>
+                          <div class="rb"><i style="height:9px"></i></div>
+                          <div class="rb"><i class="done" style="height:30px"></i></div>
+                          <div class="rb"><i style="height:12px"></i><i class="done" style="height:18px"></i></div>
+                          <div class="rb"><i style="height:24px"></i></div>
+                          <div class="rb"><i style="height:6px"></i><i class="done" style="height:26px"></i></div>
+                          <div class="rb"><i style="height:14px"></i></div>
+                        </div>
+                        <div class="rb-days"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+                        <div class="rhythm-legend"><span><i style="background:var(--ink)"></i>已发</span><span><i style="background:color-mix(in oklab,var(--ink) 13%,var(--panel))"></i>计划</span><a class="link-quiet" href="schedule.html" style="margin-left:auto">打开排期 →</a></div>
+                      </section>
+          </aside>
+        </div>
+
+        <section class="home-bottom" aria-label="今天继续">
+
+          <section class="card hb-card" data-od-id="continue-module">
+            <div class="hb-head"><b>今天继续</b><span class="mono">停在同一步</span></div>
+            <a class="cont-row" href="studio.html">
+              <span class="st-dot" data-s="草稿"></span>
+              <div class="grow"><div class="t">普通人第一次用 AI 做能赚钱的东西</div><div class="mono">④ 一起修改 · 2,140 字</div></div>
+              <svg class="ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 3l5 5-5 5"/></svg>
+            </a>
+            <a class="cont-row" href="publish.html">
+              <span class="st-dot" data-s="待发"></span>
+              <div class="grow"><div class="t">慢写：把一个念头养成一篇长文</div><div class="mono">⑤ 确认交付 · 待审核</div></div>
+              <svg class="ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 3l5 5-5 5"/></svg>
+            </a>
+            <a class="cont-row" href="studio.html">
+              <span class="st-dot" data-s="大纲"></span>
+              <div class="grow"><div class="t">评论区间得最多的 5 个问题</div><div class="mono">② 整理内容 · 3 条大纲</div></div>
+              <svg class="ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 3l5 5-5 5"/></svg>
+            </a>
+          </section>
+
+        </section>
+      </div>
+
+      <aside class="page-assistant" id="page-assistant" aria-label="助手" data-od-id="assistant-panel" hidden>
+        <header class="pa-hd">
+          <div class="pa-title"><span class="pa-dot"></span><b>助手</b><span class="mono">group/cheap-first</span></div>
+          <button class="icon-btn" type="button" data-assist-close aria-label="关闭助手" style="width:28px;height:28px">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+          </button>
+        </header>
+        <div class="pa-bd">
+          <h2 class="pa-say">说一句话，<br>剩下的我来补全。</h2>
+          <p class="pa-lead">选题、灵感、内容、排期、风格和写作标准，都可以直接说。每一步都能撤销。</p>
+          <div class="pa-sugs" aria-label="快捷指令">
+            <button type="button" data-assist-say="记一下：地铁广告牌那句「慢一点也算到达」可以留作开头">记一下：地铁广告牌那句「慢一点也算到达」可以…</button>
+            <button type="button" data-assist-say="接下来有什么排期？">接下来有什么排期？</button>
+            <button type="button" data-assist-say="以后标题都不要超过 20 个字">以后标题都不要超过 20 个字</button>
+            <button type="button" data-assist-say="把今天最好的灵感一键成稿">把今天最好的灵感一键成稿</button>
+          </div>
+          <div class="pa-thread" data-assist-thread></div>
+        </div>
+        <form class="pa-ft" data-assist-form>
+          <textarea data-assist-input rows="1" placeholder="想改什么，直接说" aria-label="给助手说一句话"></textarea>
+          <button class="pa-send" type="submit" aria-label="发送">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M4 7l4-4 4 4"/></svg>
+          </button>
+        </form>
+      </aside>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  const { $, $$, toast, confirm, log, store, icon, cover, esc } = window.IW;
+
+  const SEED = [
+    { id: "i1", title: "好的选题不是想出来的，是被你反复抱怨出来的。", status: "灵感", type: "金句", source: "读书笔记", art: null, tone: "quote", ts: "2026-11-17T11:02", rel: 4 },
+    { id: "i2", channel: "公众号", title: "普通人第一次用 AI 做能赚钱的东西，到底卡在哪", status: "草稿", type: "图片", source: "路上想到", art: "mesh", ratio: "4x3", ts: "2026-11-17T13:52", words: "2,140 字", step: "④ 一起修改", rel: 6, body: "不是不会写 prompt。是不知道什么东西值得卖，也不知道卖给谁。先拆三个真实的失败案例，再给出一个能跑的路径。" },
+    { id: "i3", title: "老城立面：被时间改写的设计系统", status: "灵感", type: "图片", source: "街拍", art: "grid", ratio: "1x1", ts: "2026-11-16T18:20", rel: 3 },
+    { id: "i4", title: "评论区间得最多的 5 个问题", status: "大纲", type: "文字", source: "评论区", art: null, ts: "2026-11-16T15:04", rel: 5, list: ["没有技术背景能写吗？", "每月成本多少？", "用哪个模型？", "数据安全吗？", "多久能上手？"] },
+    { id: "i5", title: "你不是缺灵感，你是缺一个存放灵感的地方。", status: "灵感", type: "金句", source: "随手记", art: null, tone: "quote", ts: "2026-11-15T09:30", rel: 2 },
+    { id: "i6", channel: "公众号", title: "慢写：把一个念头养成一篇长文", status: "待发", type: "文字", source: "封面实验", art: "type", ratio: "4x3", ts: "2026-11-14T20:10", words: "3,200 字", step: "⑤ 确认交付", rel: 7, body: "把「灵感 → 成稿」的路径缩到 24 小时之内，跟踪一周看发文量变化。这是本周的公开实验。" },
+    { id: "i7", title: "留白的勇气：三个删掉一半功能后变好的产品", status: "灵感", type: "图片", source: "产品观察", art: "glass", ratio: "3x2", ts: "2026-11-14T14:22", rel: 4 },
+    { id: "i8", channel: "公众号", title: "一个人的公司第 300 天：沙漠里的三次转向", status: "已发", type: "视频", source: "公众号", art: "dusk", ratio: "16x9", ts: "2026-11-12T21:30", words: "1,980 字", step: "已发布", rel: 8, body: "第一次转向砍掉了 SaaS，第二次转向把交付周期从 6 周压到 6 天，第三次转向只保留一个入口。" },
+    { id: "i9", channel: "B站", title: "潮汐式工作法：两小时深潜，一小时靠岸", status: "草稿", type: "视频", source: "B 站", art: "waves", ratio: "3x2", ts: "2026-11-11T10:05", words: "分镜 6 格", step: "③ 助理动手", rel: 3 },
+    { id: "i10", channel: "抖音", title: "三十秒看懂：Agent 和聊天机器人差在哪", status: "待发", type: "视频", source: "抖音", art: "dots", ratio: "1x1", ts: "2026-11-10T19:40", words: "竖版 38 秒", step: "⑤ 确认交付", rel: 2 },
+    { id: "i11", title: "一份给独立开发者的定价地图", status: "灵感", type: "图片", source: "网页", art: "contour", ratio: "4x3", ts: "2026-11-09T16:15", rel: 4 },
+    { id: "i12", channel: "公众号", title: "增长的台阶：从 0 到 1 万粉的真实阶段", status: "草稿", type: "图片", source: "公众号", art: "mono", ratio: "3x2", ts: "2026-11-08T09:12", words: "2,600 字", step: "④ 一起修改", rel: 5 },
+    { id: "i13", title: "一篇把定价讲透的长文", status: "灵感", type: "链接", source: "sspai.com", art: null, ts: "2026-11-07T20:18", rel: 0, body: "先存链接，等写「定价地图」时一起拆。原文只做事实来源，不复制表达。" }
+  ];
+
+  const saved = store.get("ideasV2", null);
+  let ideas = Array.isArray(saved) && saved.length ? saved : SEED.map((x) => ({ ...x, sample: true }));
+  let typeFilter = "all";
+  let channelFilter = store.get("ideasChannelFilter", "all") || "all";
+  let type = "文字";
+  let current = null;
+  let collapsed = new Set(store.get("ideasCollapsed", []));
+  let sortMode = store.get("ideasSort", "recent");
+  if (!["recent", "old", "status"].includes(sortMode)) sortMode = "recent";
+  let q = "";
+  const STATUS_RANK = { "灵感": 0, "大纲": 1, "草稿": 2, "待发": 3, "已发": 4 };
+
+  const grid = $("#wall-grid");
+  const input = $("#cap-input");
+  const empty = $("#wall-empty");
+  let wallView = store.get("ideasView", "tile") === "list" ? "list" : "tile";
+
+  function applyView() {
+    grid.classList.toggle("is-list", wallView === "list");
+    const cf = $("#channel-filter-wrap");
+    if (cf) cf.hidden = wallView !== "list";
+    const lb = $("#list-bar");
+    if (lb) lb.hidden = wallView !== "list";
+    const sel = $("#channel-filter");
+    if (sel) sel.value = channelFilter;
+    $$("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === wallView)));
+  }
+
+  const typeHint = {
+    "文字": "记下一个灵感，或贴一个链接",
+    "金句": "把原句贴进来，标好出处；改写留给后面",
+    "链接": "粘贴链接，自动抓标题、摘要与封面",
+    "图片": "图片先落收集箱，再补一句它为什么有用",
+    "视频": "视频先落收集箱，稍后再定时长与素材"
+  };
+
+  function save() { store.set("ideasV2", ideas); }
+  function clearCollapsed() {
+    if (!collapsed.size) return;
+    collapsed.clear();
+    store.set("ideasCollapsed", []);
+  }
+  function tsOf(it) { return Date.parse(it.ts || "2026-11-01T00:00"); }
+  const CHANNELS = ["小红书", "抖音", "B站", "视频号", "微博", "公众号", "知乎", "掘金", "X", "今日头条"];
+  const CHANNEL_CLASS = { "小红书": "xhs", "抖音": "douyin", "B站": "bili", "视频号": "sph", "微博": "weibo", "公众号": "wechat", "知乎": "zhihu", "掘金": "juejin", "X": "x", "今日头条": "toutiao" };
+  if (channelFilter !== "all" && channelFilter !== "渠道未定" && !CHANNELS.includes(channelFilter)) channelFilter = "all";
+  function channelOf(it) {
+    if (it.channel) return it.channel;
+    const src = String(it.source || "").replace(/\s+/g, "");
+    return CHANNELS.includes(src) ? src : "渠道未定";
+  }
+  function channelStyle(name) {
+    const pc = CHANNEL_CLASS[name];
+    return pc ? `style="--pc:var(--p-${pc})"` : "";
+  }
+  function groupHTML(list) {
+    const groups = new Map();
+    list.forEach((it) => {
+      const name = channelOf(it);
+      if (!groups.has(name)) groups.set(name, []);
+      groups.get(name).push(it);
+    });
+    const known = CHANNELS.concat(["渠道未定"]);
+    const order = known.concat([...groups.keys()].filter((name) => !known.includes(name)));
+    return order.filter((name) => groups.has(name)).map((name, gi) => {
+      const isCollapsed = collapsed.has(name);
+      const bodyId = `wg-body-${gi}`;
+      return `<section class="wall-group${isCollapsed ? " is-collapsed" : ""}" data-channel="${esc(name)}" aria-label="${esc(name)}">
+        <button class="wg-hd" type="button" data-group-toggle="${esc(name)}" aria-expanded="${!isCollapsed}" aria-controls="${bodyId}">
+          <span class="wg-dot" ${channelStyle(name)}></span><span class="wg-name">${esc(name)}</span><span class="wg-count">${groups.get(name).length} 条</span><span class="wg-chev" aria-hidden="true">${icon("chevron-down", 11)}</span>
+        </button>
+        <div class="wg-body" id="${bodyId}">${groups.get(name).map(cardHTML).join("")}</div>
+      </section>`;
+    }).join("");
+  }
+  function timeText(it) {
+    const d = new Date(tsOf(it));
+    const now = new Date("2026-11-17T18:00");
+    const diff = Math.max(0, Math.round((now - d) / 86400000));
+    if (diff === 0) return "今天";
+    if (diff === 1) return "昨天";
+    if (diff < 8) return diff + " 天前";
+    return `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function cardHTML(it) {
+    const hasArt = !!it.art;
+    const quote = it.tone === "quote";
+    const ratio = it.ratio || "4x3";
+    const ch = channelOf(it);
+    const chLabel = ch === "渠道未定" ? "未定" : ch;
+    const chTag = `<span class="wc-chan-tag${ch === "渠道未定" ? " is-unset" : ""}" title="渠道：${esc(ch)}"><span class="ch-dot" ${channelStyle(ch)}></span>${esc(chLabel)}</span>`;
+    return `<article class="wall-card${quote ? " wall-card--quote" : ""}" data-id="${it.id}" data-status="${esc(it.status)}" data-type="${esc(it.type)}" data-ts="${tsOf(it)}" data-od-id="idea-${it.id}">
+      ${hasArt ? `<div class="wc-art cover cover--${ratio}">${cover(it.art)}</div>` : ""}
+      <div class="wc-bd">
+        <div class="wc-kicker"><span class="st-dot" data-s="${esc(it.status)}"></span><span class="wc-kind">${esc(it.status)} · ${esc(it.type)}</span>${chTag}</div>
+        <h3>${esc(it.title)}</h3>
+        ${quote ? "" : `<p>${esc(it.body || (it.list ? it.list.map((x, i) => `${i + 1}. ${x}`).join("　") : "还没有补充。点开写一句，或者交给助手展开。"))}</p>`}
+        ${quote ? `<div class="wc-meta"><span>${esc(it.source)}</span><span class="dot"></span><span>${timeText(it)}</span></div>` : ""}
+        ${quote ? "" : `<div class="wc-foot"><span class="wc-rel">${it.words ? esc(it.words) + " · " : ""}${esc(it.step || "未推进")}</span><span class="wc-go">打开 ${icon("arrow", 11)}</span></div>`}
+        <div class="wc-sub"><span class="wc-chan">${esc(channelOf(it))}</span><span class="wc-time">编辑 · ${timeText(it)}</span></div>
+      </div>
+      <div class="wc-hover">
+        <button type="button" data-open aria-label="打开">${icon("eye", 13)}</button>
+        <button type="button" data-make aria-label="一键成稿">${icon("pen", 13)}</button>
+      </div>
+    </article>`;
+  }
+
+  function render() {
+    const activeChannel = wallView === "list" ? channelFilter : "all";
+    const needle = q.trim().toLowerCase();
+    let list = ideas.filter((it) => {
+      if (typeFilter !== "all" && it.type !== typeFilter) return false;
+      if (activeChannel !== "all" && channelOf(it) !== activeChannel) return false;
+      if (!needle) return true;
+      const hay = [it.title, it.body, it.source, it.type, it.status, channelOf(it), (it.list || []).join(" ")].join(" ").toLowerCase();
+      return hay.includes(needle);
+    });
+    list = list.slice().sort((a, b) => {
+      if (sortMode === "old") return tsOf(a) - tsOf(b);
+      if (sortMode === "status") return (STATUS_RANK[a.status] ?? 9) - (STATUS_RANK[b.status] ?? 9) || tsOf(b) - tsOf(a);
+      return tsOf(b) - tsOf(a);
+    });
+    grid.innerHTML = wallView === "list" ? groupHTML(list) : list.map(cardHTML).join("");
+    const groupCount = $("[data-group-count]");
+    if (groupCount) groupCount.textContent = `${new Set(list.map(channelOf)).size} 组`;
+    empty.hidden = list.length > 0;
+    const tc = ideas.reduce((m, it) => { m[it.type] = (m[it.type] || 0) + 1; return m; }, {});
+    $$("[data-type-filter] .chip").forEach((chip) => {
+      const n = chip.querySelector(".filter-count");
+      if (n) n.textContent = String(chip.dataset.t === "all" ? ideas.length : (tc[chip.dataset.t] || 0));
+    });
+    const ideaN = ideas.filter((x) => x.status === "灵感").length;
+    const weekN = ideas.filter((x) => x.status === "待发" || x.status === "草稿").length;
+    $("[data-n-idea]").textContent = String(ideaN);
+    $("[data-n-week]").textContent = String(weekN);
+    $("#mem-strip").innerHTML = ideas.slice(0, 7).map((it) => `<button class="mem-thumb" type="button" data-mem="${it.id}" aria-label="${esc(it.title)}">${it.art ? cover(it.art) : `<span class="mono" style="display:grid;place-items:center;height:100%;font-size:8px;color:var(--ink-4)">字</span>`}</button>`).join("");
+  }
+
+  $$(".comp-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      $$(".comp-tab").forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+      type = tab.dataset.type;
+      input.placeholder = typeHint[type];
+      input.focus();
+    });
+  });
+
+  $$("[data-type-filter] .chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      $$("[data-type-filter] .chip").forEach((c) => c.classList.toggle("is-on", c === chip));
+      typeFilter = chip.dataset.t;
+      clearCollapsed();
+      render();
+    });
+  });
+  $("#channel-filter").addEventListener("change", (ev) => {
+    channelFilter = ev.target.value;
+    store.set("ideasChannelFilter", channelFilter);
+    clearCollapsed();
+    render();
+  });
+
+  /* ── lightweight search / sort ────────────────────────────────── */
+  const searchInput = $("#wall-search");
+  const searchToggle = $("[data-search-toggle]");
+  const sortToggle = $("[data-sort-toggle]");
+  function closePops(exceptId) {
+    $$(".tool-pop").forEach((pop) => { if (pop.id !== exceptId) pop.hidden = true; });
+    $$("[data-search-toggle], [data-sort-toggle]").forEach((btn) => {
+      if (btn.getAttribute("aria-controls") !== exceptId) btn.setAttribute("aria-expanded", "false");
+    });
+  }
+  function syncSearch() {
+    searchToggle.classList.toggle("has-value", !!q.trim());
+  }
+  function syncSortMenu() {
+    $$(".sort-opt").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.sort === sortMode)));
+    const labels = { recent: "最近编辑", old: "最早记录", status: "按状态" };
+    sortToggle.title = "排序：" + labels[sortMode];
+    sortToggle.setAttribute("aria-label", "排序：" + labels[sortMode]);
+    sortToggle.classList.toggle("has-value", sortMode !== "recent");
+  }
+  searchToggle.addEventListener("click", () => {
+    const pop = $("#search-pop");
+    const willOpen = pop.hidden;
+    closePops(pop.id);
+    pop.hidden = !willOpen;
+    searchToggle.setAttribute("aria-expanded", String(willOpen));
+    if (willOpen) setTimeout(() => searchInput.focus(), 30);
+  });
+  sortToggle.addEventListener("click", () => {
+    const pop = $("#sort-pop");
+    const willOpen = pop.hidden;
+    closePops(pop.id);
+    pop.hidden = !willOpen;
+    sortToggle.setAttribute("aria-expanded", String(willOpen));
+  });
+  searchInput.addEventListener("input", () => {
+    q = searchInput.value;
+    syncSearch();
+    clearCollapsed();
+    render();
+  });
+  $$("[data-sort]").forEach((b) => b.addEventListener("click", () => {
+    sortMode = b.dataset.sort;
+    store.set("ideasSort", sortMode);
+    syncSortMenu();
+    closePops();
+    render();
+  }));
+  syncSortMenu();
+
+  $$("[data-expand-all]").forEach((b) => b.addEventListener("click", () => {
+    clearCollapsed();
+    render();
+  }));
+  $$("[data-collapse-all]").forEach((b) => b.addEventListener("click", () => {
+    const names = [...grid.querySelectorAll(".wall-group")].map((s) => s.dataset.channel);
+    if (!names.length) return;
+    names.forEach((n) => collapsed.add(n));
+    store.set("ideasCollapsed", [...collapsed]);
+    render();
+  }));
+
+  $$("[data-view]").forEach((b) => b.addEventListener("click", () => {
+    wallView = b.dataset.view;
+    store.set("ideasView", wallView);
+    applyView();
+    render();
+  }));
+
+  function addIdea(text) {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    const channel = ($("#new-channel") && $("#new-channel").value) || "";
+    const it = {
+      id: "n" + Date.now(),
+      title: text.length > 46 ? text.slice(0, 46) + "…" : text,
+      body: text.length > 46 ? text.slice(46) : "",
+      status: "灵感",
+      type,
+      source: "本机记下",
+      channel: channel || undefined,
+      art: ["图片", "视频"].includes(type) ? "mesh" : null,
+      tone: type === "金句" ? "quote" : null,
+      ratio: "4x3",
+      ts: `2026-11-17T${hh}:${mm}`,
+      rel: 1,
+      sample: false
+    };
+    ideas.unshift(it);
+    save();
+    log({ actor: "ui", label: "新建灵感", diff: `${type}${channel ? " · " + channel : ""} · ${text.slice(0, 24)}${text.length > 24 ? "…" : ""}` });
+    toast(channel ? `已记下，归到 ${channel}` : "已记下，落在灵感墙顶部");
+    render();
+  }
+
+  function saveIdea() {
+    const text = input.value.trim();
+    if (!text) { toast("先写点什么，再记下", "warn"); input.focus(); return; }
+    addIdea(text);
+    input.value = "";
+  }
+  $("[data-save-idea]").addEventListener("click", saveIdea);
+  input.addEventListener("keydown", (ev) => {
+    if ((ev.metaKey || ev.ctrlKey) && ev.key === "Enter") { ev.preventDefault(); saveIdea(); }
+  });
+
+  $("#dropzone").addEventListener("dragover", (ev) => { ev.preventDefault(); ev.currentTarget.classList.add("is-over"); });
+  $("#dropzone").addEventListener("dragleave", (ev) => ev.currentTarget.classList.remove("is-over"));
+  $("#dropzone").addEventListener("drop", (ev) => {
+    ev.preventDefault();
+    ev.currentTarget.classList.remove("is-over");
+    const f = ev.dataTransfer.files && ev.dataTransfer.files[0];
+    type = f && /video/.test(f.type) ? "视频" : "图片";
+    addIdea(f ? f.name : "从拖放收进来的一条素材");
+    log({ actor: "ui", label: "收进收集箱", diff: f ? `${f.name} · 已整理成卡` : "外部拖放" });
+  });
+
+  function openDetail(id) {
+    current = ideas.find((x) => x.id === id);
+    if (!current) return;
+    const it = current;
+    const wrap = document.createElement("div");
+    wrap.className = "overlay-root";
+    wrap.innerHTML = `<div class="scrim" data-close></div>
+      <aside class="drawer" role="dialog" aria-modal="true" aria-label="灵感详情" style="width:440px">
+        <div class="drawer-hd" style="padding-bottom:6px">
+          <div class="d-kicker"><span class="st-dot" data-s="${esc(it.status)}"></span><span class="mono">${esc(it.status)} · ${esc(it.type)}</span></div>
+          <button class="icon-btn" type="button" data-close aria-label="关闭">${icon("x", 15)}</button>
+        </div>
+        <div class="drawer-bd" style="padding-top:0">
+          ${it.art ? `<div class="d-cover cover cover--16x9">${cover(it.art)}</div>` : `<div style="height:14px"></div>`}
+          <h2 class="d-title">${esc(it.title)}</h2>
+          <div class="d-copy">${esc(it.body) || (it.list ? it.list.map((x, i) => `${i + 1}. ${esc(x)}`).join("<br>") : "还没有补充。可以交给助手展开成大纲，或者直接开写。")}</div>
+          <div class="d-meta"><span>来源 · ${esc(it.source)}</span><span>渠道 · ${esc(channelOf(it))}</span><span>记录 · ${timeText(it)}</span>${it.words ? `<span>${esc(it.words)}</span>` : ""}<span>${esc(it.step || "未推进")}</span></div>
+          <div class="d-rel">
+            <div class="mono" style="color:var(--ink-4);margin-bottom:4px">相关灵感 · ${it.rel}</div>
+            ${ideas.filter((x) => x.id !== it.id).slice(0, 3).map((x) => `<a href="#" data-rel-jump="${x.id}">${esc(x.title)}</a>`).join("")}
+          </div>
+        </div>
+        <div class="drawer-ft">
+          <div class="d-foot">
+            <button class="btn btn-secondary" type="button" data-schedule>排期</button>
+            <a class="btn btn-primary" href="studio.html">一键成稿</a>
+            <button class="btn btn-ghost" type="button" data-delete aria-label="删除">${icon("trash", 14)}</button>
+          </div>
+        </div>
+      </aside>`;
+    document.body.appendChild(wrap);
+    wrap.addEventListener("click", async (ev) => {
+      if (ev.target.closest("[data-close]")) { wrap.remove(); return; }
+      const jump = ev.target.closest("[data-rel-jump]");
+      if (jump) { ev.preventDefault(); wrap.remove(); openDetail(jump.dataset.relJump); return; }
+      if (ev.target.closest("[data-schedule]")) {
+        log({ actor: "publish", label: "排期", diff: `${it.title} · 11-19 20:00（示例）` });
+        toast("已排到 11-19 20:00，排期页可改");
+        wrap.remove();
+        return;
+      }
+      if (ev.target.closest("[data-delete]")) {
+        const ok = await confirm({ title: "删除这条灵感？", body: `「${esc(it.title)}」会从灵感墙移除，可在最近操作里回退。`, confirm: "删除", danger: true });
+        if (!ok) return;
+        ideas = ideas.filter((x) => x.id !== it.id);
+        save(); render();
+        log({ actor: "ui", label: "删除灵感", diff: it.title });
+        toast("已删除，可在最近操作回退");
+        wrap.remove();
+      }
+    });
+  }
+
+  grid.addEventListener("click", (ev) => {
+    const groupToggle = ev.target.closest("[data-group-toggle]");
+    if (groupToggle) {
+      const name = groupToggle.dataset.groupToggle;
+      const section = groupToggle.closest(".wall-group");
+      const willCollapse = !section.classList.contains("is-collapsed");
+      section.classList.toggle("is-collapsed", willCollapse);
+      groupToggle.setAttribute("aria-expanded", String(!willCollapse));
+      if (willCollapse) collapsed.add(name); else collapsed.delete(name);
+      store.set("ideasCollapsed", [...collapsed]);
+      return;
+    }
+    const card = ev.target.closest(".wall-card");
+    if (!card) return;
+    if (ev.target.closest("[data-make]")) { location.href = "studio.html"; return; }
+    openDetail(card.dataset.id);
+  });
+
+  document.addEventListener("click", (ev) => {
+    if (!ev.target.closest(".tool-wrap")) closePops();
+    const m = ev.target.closest("[data-mem]");
+    if (m) { openDetail(m.dataset.mem); return; }
+    if (ev.target.closest("[data-mem-more]")) {
+      typeFilter = "all";
+      $$("[data-type-filter] .chip").forEach((c) => c.classList.toggle("is-on", c.dataset.t === "all"));
+      channelFilter = "all";
+      store.set("ideasChannelFilter", "all");
+      const sel = $("#channel-filter");
+      if (sel) sel.value = "all";
+      q = "";
+      if (searchInput) searchInput.value = "";
+      syncSearch();
+      sortMode = "recent";
+      store.set("ideasSort", sortMode);
+      syncSortMenu();
+      clearCollapsed();
+      render();
+      toast("已回到全部灵感");
+    }
+  });
+
+  /* ── right assistant ─────────────────────────────────────────── */
+  const assist = $("#page-assistant");
+  const homeLayout = $("#home-layout");
+
+  function setAssist(open) {
+    if (open) closePops();
+    assist.hidden = !open;
+    homeLayout.classList.toggle("has-assist", open);
+    const trigger = $("[data-page-assist]");
+    if (trigger) trigger.setAttribute("aria-expanded", String(open));
+    if (open) setTimeout(() => $("[data-assist-input]").focus(), 80);
+  }
+
+  function ask(text) {
+    const clean = String(text || "").trim();
+    if (!clean) { toast("先写一句，再发给助手", "warn"); return; }
+    const thread = $("[data-assist-thread]");
+    thread.insertAdjacentHTML("beforeend", `<div class="pa-msg pa-msg--me">${esc(clean)}</div>`);
+    log({ actor: "chat", label: "助手对话", diff: clean.slice(0, 40) });
+    const reply = /排期/.test(clean)
+      ? "本周还有 2 个空档：周五 20:00、周日 10:00。要放到哪个？"
+      : /标题/.test(clean)
+        ? "好，已记成规则：标题 ≤ 20 字。下一篇渠道定稿会先按这条校验。"
+        : /成稿/.test(clean)
+          ? "已把「慢写」推进到写稿台，停在 ⑤ 确认交付。"
+          : "收到，已记进收集箱，并落一条时间线。";
+    setTimeout(() => {
+      thread.insertAdjacentHTML("beforeend", `<div class="pa-msg pa-msg--ai">${esc(reply)}</div>`);
+      const bd = $(".pa-bd");
+      if (bd) bd.scrollTop = bd.scrollHeight;
+    }, 460);
+    $("[data-assist-input]").value = "";
+    const bd = $(".pa-bd");
+    if (bd) bd.scrollTop = bd.scrollHeight;
+  }
+
+  document.addEventListener("click", (ev) => {
+    if (ev.target.closest("[data-page-assist]")) { setAssist(assist.hidden); return; }
+    if (ev.target.closest("[data-assist-close]")) { setAssist(false); return; }
+    const say = ev.target.closest("[data-assist-say]");
+    if (say) ask(say.dataset.assistSay);
+  });
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape") return;
+    closePops();
+    if (assist && !assist.hidden) setAssist(false);
+  });
+
+  $("[data-assist-form]").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    ask($("[data-assist-input]").value);
+  });
+  $("[data-assist-input]").addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); ask(ev.currentTarget.value); }
+  });
+
+  $$("[data-i]").forEach((el) => { el.innerHTML = icon(el.dataset.i, 12); });
+  $$("[data-hero-cover]").forEach((el) => { el.innerHTML = cover(el.dataset.heroCover); });
+  $$("[data-save-idea]").forEach((b) => { if (!b.innerHTML.trim()) b.innerHTML = icon("arrow", 15); });
+  $("[data-mem-more]").innerHTML = icon("arrow", 13);
+
+  applyView();
+  render();
+})();
+</script>
+</body>
+</html>

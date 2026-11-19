@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 · 灵感写手</title>
+<script>
+  try { if (JSON.parse(localStorage.getItem("iw.theme")) === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+</script>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .lg-body { min-height: 100%; background: var(--canvas); }
+  .lg { min-height: 100dvh; display: flex; flex-direction: column; }
+  .lg-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 28px; }
+  .lg-brand { display: flex; align-items: baseline; gap: 9px; }
+  .lg-word { font-family: var(--font-display); font-size: 14px; font-weight: 650; letter-spacing: -.01em; }
+  .lg-ver { font-size: 8.5px; letter-spacing: .05em; color: var(--ink-4); }
+  .lg-local { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--ink-3); }
+  .lg-local svg { flex: 0 0 auto; }
+  .lg-main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 20px 28px 56px; display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 72px; align-items: center; }
+  .lg-copy { max-width: 470px; }
+  .lg-copy h1 { margin-top: 12px; font-family: var(--font-display); font-size: 44px; font-weight: 600; line-height: 1.07; letter-spacing: -.025em; }
+  .lg-lede { margin-top: 17px; max-width: 366px; font-size: 12.5px; line-height: 1.75; color: var(--ink-3); }
+  .lg-points { margin-top: 28px; border-top: 1px solid var(--line); }
+  .lg-points li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); }
+  .lg-points .mono { padding-top: 2px; font-size: 8.5px; color: var(--ink-4); }
+  .lg-points b { display: block; font-size: 11.5px; font-weight: 600; }
+  .lg-points small { display: block; margin-top: 2px; font-size: 10.5px; line-height: 1.6; color: var(--ink-3); }
+  .lg-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 18px 20px 16px; box-shadow: var(--elev-raised); }
+  .lg-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 3px; background: var(--well); border-radius: 10px; }
+  .lg-tabs button { height: 29px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 11px; color: var(--ink-3); cursor: pointer; }
+  .lg-tabs button:hover { color: var(--ink); }
+  .lg-tabs button[aria-selected="true"] { background: var(--panel); color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); }
+  .lg-tabs button:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
+  .lg-card form[hidden] { display: none; }
+  .lg-card h2 { margin-top: 17px; font-family: var(--font-display); font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+  .lg-sub { margin-top: 3px; font-size: 10.5px; line-height: 1.55; color: var(--ink-3); }
+  .lg-card .field { margin-top: 12px; }
+  .lg-card .field:first-of-type { margin-top: 15px; }
+  .lg-card .input { height: 36px; font-size: 12.5px; }
+  .lg-card .input.is-bad { border-color: var(--risk-ink); }
+  .lg-hint { font-size: 9.5px; line-height: 1.5; color: var(--ink-4); }
+  .lg-row { display: flex; align-items: center; gap: 7px; margin-top: 13px; font-size: 10.5px; color: var(--ink-3); }
+  .lg-row .right { margin-left: auto; }
+  .lg-link { border: 0; background: transparent; padding: 0; font: inherit; font-size: 10.5px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); cursor: pointer; }
+  .lg-link:hover { text-decoration-color: var(--ink); }
+  .lg-link:focus-visible { outline: 0; box-shadow: var(--focus-ring); border-radius: 3px; }
+  .lg-submit { width: 100%; height: 38px; margin-top: 16px; font-size: 12.5px; }
+  .lg-alt { margin-top: 13px; text-align: center; font-size: 10.5px; color: var(--ink-3); }
+  .lg-alt .lg-link { font-size: 10.5px; }
+  .lg-store { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line-soft); font-size: 9px; line-height: 1.65; color: var(--ink-4); word-break: break-word; }
+  .lg-msg { margin-top: 12px; padding: 8px 10px; border: 1px solid color-mix(in oklab, var(--risk-ink), transparent 70%); border-radius: var(--radius-sm); background: color-mix(in oklab, var(--risk-ink), transparent 94%); color: var(--risk-ink); font-size: 10.5px; line-height: 1.55; }
+  .lg-msg.is-ok { border-color: color-mix(in oklab, var(--success), transparent 62%); background: color-mix(in oklab, var(--success), transparent 92%); color: var(--ink); }
+  .lg-foot { display: flex; justify-content: space-between; gap: 12px; padding: 14px 28px; border-top: 1px solid var(--line); font-size: 9.5px; color: var(--ink-4); }
+  .lg-foot .mono { font-size: 8.5px; }
+  @media (max-width: 880px) {
+    .lg-main { grid-template-columns: minmax(0, 1fr); max-width: 436px; gap: 24px; padding-top: 6px; }
+    .lg-copy h1 { font-size: 30px; }
+    .lg-lede, .lg-points { display: none; }
+    .lg-top { padding: 16px 20px; }
+    .lg-main { padding-left: 20px; padding-right: 20px; }
+  }
+  @media (max-width: 480px) {
+    .lg-top { padding: 14px 16px; }
+    .lg-local { display: none; }
+    .lg-main { padding: 4px 16px 40px; }
+    .lg-copy h1 { font-size: 26px; }
+    .lg-card { padding: 16px 16px 14px; }
+    .lg-foot { padding: 12px 16px; flex-direction: column; gap: 4px; }
+  }
+</style>
+</head>
+<body class="lg-body">
+<div class="lg" data-od-id="login-screen">
+  <header class="lg-top">
+    <div class="lg-brand">
+      <span class="lg-word">灵感写手</span>
+      <span class="lg-ver mono">桌面版 · v0.3.0</span>
+    </div>
+    <div class="lg-local">
+      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><rect x="3" y="7" width="10" height="6.5" rx="1.6"/><path d="M5.5 7V5.4a2.5 2.5 0 0 1 5 0V7"/></svg>
+      账号与数据只在这台电脑
+    </div>
+  </header>
+
+  <main class="lg-main">
+    <section class="lg-copy">
+      <div class="eyebrow">本机工作台</div>
+      <h1>先记下来，<br>剩下的慢慢来。</h1>
+      <p class="lg-lede">灵感、成稿、排期和复盘都留在这台电脑。没有云端同步，也不会在你不知情时上传。</p>
+      <ul class="lg-points">
+        <li><span class="mono">01</span><div><b>本机数据库</b><small>一个 SQLite 文件，自己备份、自己带走。</small></div></li>
+        <li><span class="mono">02</span><div><b>一人一个账号</b><small>共用电脑时各自进入自己的工作区，互不覆盖。</small></div></li>
+        <li><span class="mono">03</span><div><b>离线也能写</b><small>断网照样记录、排期和导出；只有调模型时需要接口。</small></div></li>
+      </ul>
+    </section>
+
+    <section class="lg-card" data-od-id="login-card" aria-label="账号">
+      <div class="lg-tabs" role="tablist" aria-label="登录或创建账号">
+        <button type="button" role="tab" data-mode="login" aria-selected="true" aria-controls="form-login" data-od-id="login-tab-login">登录</button>
+        <button type="button" role="tab" data-mode="register" aria-selected="false" aria-controls="form-register" data-od-id="login-tab-register">创建账号</button>
+      </div>
+
+      <div class="lg-msg" data-msg role="status" hidden></div>
+
+      <form id="form-login" data-form="login" novalidate>
+        <h2>进入工作台</h2>
+        <p class="lg-sub">用这台电脑上的账号登录。</p>
+        <div class="field">
+          <label for="li-user">用户名</label>
+          <input class="input" id="li-user" name="username" autocomplete="username" placeholder="hanqiang" maxlength="20">
+        </div>
+        <div class="field">
+          <label for="li-pass">密码</label>
+          <input class="input" id="li-pass" type="password" autocomplete="current-password" placeholder="输入密码">
+        </div>
+        <div class="lg-row">
+          <label class="switch"><input type="checkbox" data-remember checked><span></span></label>
+          <span>保持登录</span>
+          <button type="button" class="lg-link right" data-forgot>忘记密码？</button>
+        </div>
+        <button class="btn btn-primary lg-submit" type="submit" data-od-id="login-submit">登录</button>
+        <p class="lg-alt">这台电脑还没有账号？<button type="button" class="lg-link" data-switch="register">创建一个</button></p>
+      </form>
+
+      <form id="form-register" data-form="register" novalidate hidden>
+        <h2>创建本机账号</h2>
+        <p class="lg-sub">账号、密码和数据都只保存在这台电脑。</p>
+        <div class="field">
+          <label for="re-user">用户名</label>
+          <input class="input" id="re-user" name="new-username" autocomplete="username" placeholder="字母、数字或下划线" maxlength="20">
+          <span class="lg-hint">3–20 位，用来登录，创建后不在这里修改。</span>
+        </div>
+        <div class="field">
+          <label for="re-name">昵称</label>
+          <input class="input" id="re-name" name="nickname" autocomplete="nickname" placeholder="选填，默认用用户名">
+        </div>
+        <div class="field">
+          <label for="re-pass">密码</label>
+          <input class="input" id="re-pass" type="password" autocomplete="new-password" placeholder="至少 8 位">
+        </div>
+        <div class="field">
+          <label for="re-pass2">确认密码</label>
+          <input class="input" id="re-pass2" type="password" autocomplete="new-password" placeholder="再输一次">
+        </div>
+        <button class="btn btn-primary lg-submit" type="submit" data-od-id="register-submit">创建并进入</button>
+        <p class="lg-alt">已经有账号？<button type="button" class="lg-link" data-switch="login">登录</button></p>
+      </form>
+
+      <form id="form-reset" data-form="reset" novalidate hidden>
+        <h2>重置本机密码</h2>
+        <p class="lg-sub">只改这台电脑上的密码，灵感、成稿和排期都不会动。</p>
+        <div class="field">
+          <label for="rs-user">用户名</label>
+          <input class="input" id="rs-user" name="reset-username" autocomplete="username" placeholder="hanqiang" maxlength="20">
+        </div>
+        <div class="field">
+          <label for="rs-pass">新密码</label>
+          <input class="input" id="rs-pass" type="password" autocomplete="new-password" placeholder="至少 8 位">
+        </div>
+        <div class="field">
+          <label for="rs-pass2">确认新密码</label>
+          <input class="input" id="rs-pass2" type="password" autocomplete="new-password" placeholder="再输一次">
+        </div>
+        <button class="btn btn-primary lg-submit" type="submit" data-od-id="reset-submit">重置并登录</button>
+        <p class="lg-alt">想起来了？<button type="button" class="lg-link" data-switch="login">返回登录</button></p>
+      </form>
+
+      <p class="lg-store">账号数据库 <span class="mono">~/Library/Application Support/灵感写手/iw.db</span></p>
+    </section>
+  </main>
+
+  <footer class="lg-foot">
+    <span>原型演示 · 账号与数据只存本机</span>
+    <span class="mono">NO CLOUD SYNC · OFFLINE FIRST</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const msgEl = $("[data-msg]");
+  const forms = { login: $('[data-form="login"]'), register: $('[data-form="register"]'), reset: $('[data-form="reset"]') };
+
+  function hashPw(v) {
+    let h = 2166136261;
+    const s = String(v == null ? "" : v);
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(16);
+  }
+  let memAccounts = [];
+  let accountsPersisted = true;
+  function normalizeAccounts(v) {
+    try {
+      if (typeof v === "string") v = JSON.parse(v);
+      if (v && !Array.isArray(v) && typeof v === "object" && v.user) v = [v];
+      if (!Array.isArray(v)) return [];
+      return v.filter((a) => a && typeof a.user === "string" && a.user);
+    } catch (e) { return []; }
+  }
+  function clearAccountCookie() {
+    try {
+      document.cookie = "iw_accounts=; Path=" + cookiePath() + "; Max-Age=0";
+      document.cookie = "iw_accounts=; Path=/; Max-Age=0";
+    } catch (e) {}
+  }
+  function getAccounts() {
+    let dbList = [];
+    try { dbList = normalizeAccounts(JSON.parse(localStorage.getItem("iw.db.accounts") || "[]")); } catch (e) {}
+    if (!dbList.length) {
+      let legacy = [];
+      try { legacy = normalizeAccounts(JSON.parse(localStorage.getItem("iw.accounts") || "[]")); } catch (e) {}
+      if (!legacy.length) {
+        try { const raw = getCookie("iw_accounts"); if (raw) legacy = normalizeAccounts(JSON.parse(raw)); } catch (e) {}
+      }
+      if (legacy.length) {
+        dbList = legacy;
+        try {
+          const json = JSON.stringify(legacy);
+          localStorage.setItem("iw.db.accounts", json);
+          if (localStorage.getItem("iw.db.accounts") === json) {
+            try { localStorage.removeItem("iw.accounts"); } catch (e) {}
+            clearAccountCookie();
+          }
+        } catch (e) {}
+      }
+    } else {
+      try { localStorage.removeItem("iw.accounts"); } catch (e) {}
+      clearAccountCookie();
+    }
+    const merged = [], seen = {};
+    dbList.concat(memAccounts).forEach((a) => {
+      const k = a.user.toLowerCase();
+      if (!seen[k]) { seen[k] = 1; merged.push(a); }
+    });
+    return merged;
+  }
+  function saveAccounts(list) {
+    memAccounts = list.slice();
+    const json = JSON.stringify(list);
+    accountsPersisted = false;
+    try {
+      localStorage.setItem("iw.db.accounts", json);
+      accountsPersisted = localStorage.getItem("iw.db.accounts") === json;
+    } catch (e) {}
+    if (accountsPersisted) {
+      try { localStorage.removeItem("iw.accounts"); } catch (e) {}
+      clearAccountCookie();
+    }
+    return accountsPersisted;
+  }
+  function today() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function nextUrl() {
+    const raw = new URLSearchParams(location.search).get("next") || "";
+    if (/^[a-z0-9-]+\.html(\?[^#]*)?$/i.test(raw) && !raw.toLowerCase().startsWith("login.html")) return raw;
+    return "index.html";
+  }
+  function cookiePath() {
+    const p = location.pathname || "/";
+    const i = p.lastIndexOf("/");
+    return i >= 0 ? p.slice(0, i + 1) : "/";
+  }
+  function setCookie(name, value, maxAge) {
+    try { document.cookie = name + "=" + encodeURIComponent(value) + "; Path=" + cookiePath() + "; SameSite=Lax" + (maxAge ? "; Max-Age=" + maxAge : ""); } catch (e) {}
+  }
+  function getCookie(name) {
+    try {
+      const m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+      return m ? decodeURIComponent(m[1]) : "";
+    } catch (e) { return ""; }
+  }
+  function setSession(user, remember) {
+    try {
+      if (remember) {
+        localStorage.setItem("iw.session", user);
+        sessionStorage.removeItem("iw.session");
+      } else {
+        sessionStorage.setItem("iw.session", user);
+        localStorage.removeItem("iw.session");
+      }
+      localStorage.setItem("iw.lastUser", user);
+    } catch (e) {}
+    try { window.name = "iw:session:" + user; } catch (e) {}
+    setCookie("iw_session", user, remember ? 2592000 : 0);
+  }
+  function showMsg(text, ok) {
+    msgEl.textContent = text;
+    msgEl.hidden = false;
+    msgEl.classList.toggle("is-ok", !!ok);
+  }
+  function clearMsg() { msgEl.hidden = true; msgEl.textContent = ""; msgEl.classList.remove("is-ok"); }
+  function bad(el, on) { el.classList.toggle("is-bad", !!on); }
+  function clearBad(form) { $$(".input", form).forEach((i) => bad(i, false)); }
+  function setMode(mode) {
+    clearMsg();
+    $$("[data-mode]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.mode === mode)));
+    Object.keys(forms).forEach((k) => { forms[k].hidden = k !== mode; });
+    const first = $("input", forms[mode]);
+    if (first) { first.focus(); }
+  }
+
+  $$("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  $$("[data-switch]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.switch)));
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") clearMsg();
+  });
+
+  $("[data-forgot]").addEventListener("click", () => {
+    const user = $("#li-user").value.trim();
+    setMode("reset");
+    $("#rs-user").value = user;
+    showMsg("本机账号不联网，但可以在这台电脑上直接重置密码。", true);
+    $("#rs-pass").focus();
+  });
+
+  forms.login.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    clearMsg();
+    clearBad(forms.login);
+    const user = $("#li-user").value.trim();
+    const pass = $("#li-pass").value;
+    const remember = $("[data-remember]").checked;
+    if (!user) { bad($("#li-user"), true); showMsg("先填用户名。"); return; }
+    if (!pass) { bad($("#li-pass"), true); showMsg("再填密码。"); return; }
+    const list = getAccounts();
+    if (!list.length) {
+      setMode("register");
+      $("#re-user").value = user;
+      showMsg("这台电脑还没有账号，填一下就能创建。");
+      return;
+    }
+    const rec = list.find((a) => a.user.toLowerCase() === user.toLowerCase());
+    if (!rec) { bad($("#li-user"), true); showMsg("这台电脑上没有这个账号。"); return; }
+    if (rec.pass !== hashPw(pass)) { bad($("#li-pass"), true); showMsg("密码不对，再试一次。"); return; }
+    setSession(rec.user, remember);
+    showMsg("正在进入工作台…", true);
+    setTimeout(() => { location.replace(nextUrl()); }, 340);
+  });
+
+  forms.register.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    clearMsg();
+    clearBad(forms.register);
+    const user = $("#re-user").value.trim();
+    const name = $("#re-name").value.trim();
+    const pass = $("#re-pass").value;
+    const pass2 = $("#re-pass2").value;
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(user)) {
+      bad($("#re-user"), true);
+      showMsg("用户名要 3–20 位，只能用字母、数字或下划线。");
+      return;
+    }
+    const list = getAccounts();
+    if (list.some((a) => a.user.toLowerCase() === user.toLowerCase())) {
+      bad($("#re-user"), true);
+      showMsg("这个用户名已经被占用，换一个；忘了密码就回登录页点「忘记密码」重置。");
+      return;
+    }
+    if (pass.length < 8) { bad($("#re-pass"), true); showMsg("密码至少 8 位。"); return; }
+    if (pass !== pass2) { bad($("#re-pass2"), true); showMsg("两次输入的密码不一致。"); return; }
+    const rec = { user: user, name: name || user, pass: hashPw(pass), created: today() };
+    list.push(rec);
+    saveAccounts(list);
+    try { localStorage.setItem("iw.account", JSON.stringify({ name: rec.name })); } catch (e) {}
+    setSession(rec.user, $("[data-remember]").checked);
+    if (accountsPersisted) {
+      showMsg("账号已创建，正在进入工作台…", true);
+      setTimeout(() => { location.replace(nextUrl()); }, 360);
+    } else {
+      showMsg("已创建并登录。这个浏览器不允许持久存储，账号只在本次会话有效。", true);
+      setTimeout(() => { location.replace(nextUrl()); }, 2200);
+    }
+  });
+
+  forms.reset.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    clearMsg();
+    clearBad(forms.reset);
+    const user = $("#rs-user").value.trim();
+    const pass = $("#rs-pass").value;
+    const pass2 = $("#rs-pass2").value;
+    if (!user) { bad($("#rs-user"), true); showMsg("先填用户名。"); return; }
+    if (pass.length < 8) { bad($("#rs-pass"), true); showMsg("新密码至少 8 位。"); return; }
+    if (pass !== pass2) { bad($("#rs-pass2"), true); showMsg("两次输入的密码不一致。"); return; }
+    const list = getAccounts();
+    const rec = list.find((a) => a.user.toLowerCase() === user.toLowerCase());
+    if (!rec) {
+      bad($("#rs-user"), true);
+      showMsg("这台电脑上没有这个账号。可以返回创建一个。");
+      return;
+    }
+    rec.pass = hashPw(pass);
+    saveAccounts(list);
+    setSession(rec.user, true);
+    if (accountsPersisted) {
+      showMsg("密码已重置，正在进入工作台…", true);
+      setTimeout(() => { location.replace(nextUrl()); }, 360);
+    } else {
+      showMsg("密码已重置并登录。这个浏览器不允许持久存储，下次打开可能需要重新创建。", true);
+      setTimeout(() => { location.replace(nextUrl()); }, 2200);
+    }
+  });
+
+  let existingSession = "";
+  try { existingSession = localStorage.getItem("iw.session") || ""; } catch (e) {}
+  if (!existingSession) { try { existingSession = sessionStorage.getItem("iw.session") || ""; } catch (e) {} }
+  if (!existingSession && (window.name || "").indexOf("iw:session:") === 0) {
+    existingSession = window.name.slice(11);
+  }
+  if (!existingSession) existingSession = getCookie("iw_session");
+  if (existingSession) { location.replace(nextUrl()); return; }
+  let lastUser = "";
+  try { lastUser = localStorage.getItem("iw.lastUser") || ""; } catch (e) {}
+  if (lastUser) $("#li-user").value = lastUser;
+  const wantsRegister = new URLSearchParams(location.search).get("mode") === "register";
+  if (!getAccounts().length) {
+    setMode("register");
+    if (lastUser) $("#re-user").value = lastUser;
+  } else if (wantsRegister) {
+    setMode("register");
+  } else {
+    $("#li-user").focus();
+  }
+})();
+</script>
+</body>
+</html>

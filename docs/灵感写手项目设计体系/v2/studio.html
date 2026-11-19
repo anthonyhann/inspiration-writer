@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>写稿台 · 灵感写手</title>
+<script>try{var t=localStorage.getItem("iw.theme");if(t==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .docbar { display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--line-soft); flex: none; }
+  .docbar .mono { color: var(--ink-4); }
+  .docbar h1 { font-family: var(--font-display); font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+  .studio { flex: 1; min-height: 0; display: grid; grid-template-columns: 262px minmax(0, 1fr) 284px; background: var(--canvas); }
+  .scol { min-height: 0; background: var(--panel); border-right: 1px solid var(--line-soft); display: flex; flex-direction: column; }
+  .scol--right { border-right: 0; border-left: 1px solid var(--line-soft); }
+  .scol-hd { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line-soft); }
+  .scol-hd h2 { font-size: 12px; font-weight: 600; }
+  .scol-bd { flex: 1; overflow-y: auto; padding: 12px; }
+  .scol-ft { flex: none; border-top: 1px solid var(--line-soft); padding: 10px 12px; }
+  .studio-mid { min-height: 0; overflow-y: auto; padding: 14px 16px 48px; }
+  .doc-wrap { max-width: 720px; margin: 0 auto; }
+  .params { border: 1px solid var(--line-soft); background: var(--panel); border-radius: var(--radius-sm); margin-bottom: 12px; }
+  .params summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 8px 11px; cursor: pointer; }
+  .params summary::-webkit-details-marker { display: none; }
+  .params summary .ic { color: var(--ink-4); }
+  .params .p-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .params .p-bd { border-top: 1px solid var(--line-soft); padding: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .doc { background: var(--panel); border: 1px solid var(--line-soft); border-radius: var(--radius-md); overflow: hidden; }
+  .cover-preview { position: relative; height: 196px; background: var(--panel-2); border-bottom: 1px solid var(--line-soft); overflow: hidden; }
+  .cover-preview .cv-label { position: absolute; top: 10px; left: 10px; z-index: 2; background: var(--panel); border: 1px solid var(--line-soft); border-radius: 4px; padding: 3px 6px; font-family: var(--font-mono); font-size: 9px; color: var(--ink-3); }
+  .cover-preview .cv-big { position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 2; font-family: var(--font-display); font-size: 30px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; color: var(--ink); }
+  .cover-preview .cv-actions { position: absolute; top: 10px; right: 10px; z-index: 2; display: flex; gap: 5px; }
+  .cover-preview .cv-actions .btn { background: color-mix(in oklab, var(--panel) 88%, transparent); backdrop-filter: blur(6px); }
+  .cover-preview .art { position: absolute; inset: 0; }
+  .doc-body { padding: 24px 28px 28px; }
+  .doc-title { margin: 0; font-family: var(--font-display); font-size: 27px; font-weight: 600; letter-spacing: var(--tracking-display); line-height: 1.18; outline: none; border-radius: 4px; }
+  .doc-title:focus { box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 18%, transparent); }
+  .doc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+  .doc-hint { margin-top: 10px; font-size: 10.5px; color: var(--ink-4); display: flex; align-items: center; gap: 5px; }
+  .prose { margin-top: 16px; }
+  .prose h2 { font-family: var(--font-display); font-size: 17px; font-weight: 600; letter-spacing: -0.015em; margin: 22px 0 8px; display: flex; gap: 9px; align-items: baseline; }
+  .prose h2 .n { font-family: var(--font-mono); font-size: 10px; color: var(--ink-4); font-weight: 400; }
+  .prose p { font-size: 14.5px; line-height: 1.86; color: var(--ink-2); margin: 0 0 12px; outline: none; border-radius: 3px; padding: 1px 2px; margin-left: -2px; }
+  .prose p:hover { background: color-mix(in oklab, var(--accent) 4%, transparent); }
+  .prose p:focus { background: color-mix(in oklab, var(--accent) 7%, transparent); box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 12%, transparent); }
+  .prose blockquote { border-left: 2px solid var(--line); padding: 2px 0 2px 12px; margin: 14px 0; color: var(--ink-2); font-size: 14px; }
+  .fig-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0 4px; }
+  .fig-grid .figure:first-child { grid-column: span 2; }
+  .fig-grid .figure:first-child .fig-art { height: 138px; }
+  .sb { margin-top: 18px; border-top: 1px solid var(--line-soft); padding-top: 14px; }
+  .sb table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .sb th { text-align: left; font-family: var(--font-mono); font-size: 9px; letter-spacing: .06em; color: var(--ink-4); font-weight: 400; padding: 5px 6px; border-bottom: 1px solid var(--line-soft); }
+  .sb td { padding: 6px; border-bottom: 1px solid var(--line-soft); color: var(--ink-3); }
+  .sb td:first-child { font-family: var(--font-mono); font-size: 10px; color: var(--ink-4); width: 34px; }
+  .sb tr:last-child td { border-bottom: 0; }
+  .cm { max-width: 92%; padding: 8px 10px; border-radius: 9px; font-size: 12px; line-height: 1.65; }
+  .cm--ai { background: var(--well); color: var(--ink-2); border-bottom-left-radius: 3px; }
+  .cm--me { background: var(--ink); color: var(--panel); border-bottom-right-radius: 3px; margin-left: auto; }
+  .cm + .cm { margin-top: 8px; }
+  .cm .who { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .08em; opacity: .55; display: block; margin-bottom: 2px; }
+  .cdiff { margin: 8px 0 0; border: 1px solid var(--line-soft); border-radius: 6px; padding: 6px 8px; background: var(--panel-2); display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-4); }
+  .cdiff .plus { color: var(--ok-ink); }
+  .cdiff .minus { color: var(--risk-ink); }
+  .chat-in { display: flex; align-items: flex-end; gap: 6px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 6px 6px 9px; background: var(--panel-2); }
+  .chat-in:focus-within { border-color: var(--accent); box-shadow: var(--focus-ring); }
+  .chat-in textarea { border: 0; background: none; outline: none; resize: none; height: 30px; width: 100%; font-size: 12px; color: var(--ink); line-height: 1.5; }
+  .stage { border: 1px solid var(--line-soft); background: var(--panel); border-radius: var(--radius-md); padding: 14px; margin-bottom: 12px; }
+  .stage[hidden] { display: none; }
+  .stage-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .stage-hd h3 { font-size: 13px; font-weight: 600; }
+  .stage-hd .mono { color: var(--ink-4); }
+  .stage-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: start; padding: 7px 0; border-bottom: 1px solid var(--line-soft); }
+  .stage-row:last-of-type { border-bottom: 0; }
+  .stage-row .k { font-size: 11.5px; color: var(--ink-3); padding-top: 5px; }
+  .prog { height: 4px; border-radius: 4px; background: var(--line-soft); overflow: hidden; }
+  .prog i { display: block; height: 100%; background: var(--ink); border-radius: 4px; }
+  .pass { display: grid; grid-template-columns: 18px 88px minmax(0,1fr) 44px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line-soft); font-size: 11.5px; }
+  .pass:last-child { border-bottom: 0; }
+  .pass .mono { color: var(--ink-4); }
+  .ch-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 4px; border-bottom: 1px solid var(--line-soft); margin: 2px -14px 12px; padding: 0 14px; }
+  .ch-tabs::-webkit-scrollbar { display: none; }
+  .stage[data-stage="5"] .chip-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 3px; }
+  .stage[data-stage="5"] .chip-row::-webkit-scrollbar { display: none; }
+  .ch-tab { border: 0; background: none; padding: 7px 8px 8px; font-size: 11.5px; color: var(--ink-3); display: flex; align-items: center; gap: 5px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .ch-tab:hover { color: var(--ink); }
+  .ch-tab[aria-selected="true"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
+  .chk-row { display: grid; grid-template-columns: 16px minmax(0,1fr) auto; gap: 8px; align-items: start; padding: 7px 0; border-bottom: 1px solid var(--line-soft); }
+  .chk-row:last-child { border-bottom: 0; }
+  .chk-i { width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; font-size: 9px; margin-top: 1px; }
+  .chk-i.ok { background: color-mix(in oklab, var(--success) 14%, var(--panel)); color: var(--ok-ink); }
+  .chk-i.warn { background: color-mix(in oklab, var(--warn) 20%, var(--panel)); color: var(--warn-ink); }
+  .chk-i.bad { background: color-mix(in oklab, var(--danger) 12%, var(--panel)); color: var(--risk-ink); }
+  .chk-t { font-size: 11.5px; color: var(--ink-2); }
+  .chk-t small { display: block; color: var(--ink-4); font-size: 10.5px; margin-top: 1px; }
+  .mini-tl { padding: 0; }
+  .mini-tl .tl-item { padding-left: 26px; padding-right: 6px; }
+  .mini-tl .tl-list::before { left: 13px; }
+  .mini-tl .tl-item::before { left: 9px; }
+  @media (max-width: 1280px) { .studio { grid-template-columns: 244px minmax(0, 1fr); } .scol--right { display: none; } }
+  @media (max-width: 1080px) { .studio { grid-template-columns: minmax(0, 1fr); } .scol--chat { display: none; } .doc-body { padding: 18px; } }
+</style>
+  <script src="assets/auth.js"></script>
+</head>
+<body data-page="studio" data-nav="content" data-group="内容" data-title="写稿台" data-demo="1">
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="page page--flush" id="page">
+
+      <div class="docbar">
+        <a class="icon-btn" href="content.html" aria-label="返回内容列表">
+          <svg class="ic" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M10 3 5 8l5 5"/></svg>
+        </a>
+        <div class="grow">
+          <div class="row" style="gap:7px">
+            <h1>写稿台</h1>
+            <span class="badge badge--accent" data-status-badge><i class="bd"></i>草稿</span>
+            <span class="mono" data-save-state>已保存 · 14:08</span>
+          </div>
+          <div class="mono" style="margin-top:1px">prd-0148 · 内容 / 写稿台 · 2 个渠道待出包</div>
+        </div>
+        <div class="row" style="gap:6px">
+          <span class="engine" title="当前文字引擎"><i class="ed"></i>WorkBuddy · GLM-5.3</span>
+          <button class="btn btn-secondary btn-sm" type="button" data-save-folder>
+            <svg class="ic" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1.8 4.2h4.1l1.3 1.6h7V13H1.8Z"/></svg>
+            保存到文件夹
+          </button>
+          <button class="btn btn-secondary btn-sm" type="button" data-go-step="5" data-od-id="studio-send">
+            送去发布
+            <svg class="ic" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.6 8h10.2M8.8 3.8 13 8l-4.2 4.2"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="stepper" role="tablist" aria-label="成稿步骤">
+        <button class="step" type="button" role="tab" data-step="1"><span class="n">01</span>说清想法</button>
+        <span class="step-sep"></span>
+        <button class="step" type="button" role="tab" data-step="2"><span class="n">02</span>整理内容</button>
+        <span class="step-sep"></span>
+        <button class="step" type="button" role="tab" data-step="3"><span class="n">03</span>助理动手</button>
+        <span class="step-sep"></span>
+        <button class="step" type="button" role="tab" data-step="4" aria-current="step"><span class="n">04</span>一起修改</button>
+        <span class="step-sep"></span>
+        <button class="step" type="button" role="tab" data-step="5"><span class="n">05</span>确认交付</button>
+        <div class="step-meta">
+          <span class="mono" style="color:var(--ink-4)">两遍式 · 事实遍 → 文风遍</span>
+          <button class="chip" type="button" data-open-timeline>最近操作</button>
+        </div>
+      </div>
+
+      <div class="studio">
+
+        <section class="scol scol--chat" aria-label="对话改稿">
+          <div class="scol-hd">
+            <h2>对话改稿</h2>
+            <span class="mono" style="color:var(--ink-4)">只改你指的地方</span>
+            <div class="right"><button class="icon-btn" style="width:26px;height:26px" type="button" title="清空对话" data-clear-chat aria-label="清空对话"><svg class="ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.8 4.4h10.4M6.2 4.4V2.8h3.6v1.6M4.2 4.4l.7 9h6.2l.7-9"/></svg></button></div>
+          </div>
+          <div class="scol-bd" data-chat-body>
+            <div class="cm cm--ai"><span class="who">助手</span>开头压到 128 字了，第三段用的事实卡来自 11-14 的采集，原链接还在。<div class="cdiff"><span>tools/applyOps</span><span class="plus">+32</span><span class="minus">−0</span><span class="right">#0146</span></div></div>
+            <div class="cm cm--me"><span class="who">你</span>把「可回退」讲得更具体，给一个团队协作的场景。</div>
+            <div class="cm cm--ai"><span class="who">助手</span>加了一段 review 场景：三个人同时改同一份 diff，回退只动自己那几行。<div class="cdiff"><span>tools/applyOps</span><span class="plus">+96</span><span class="minus">−31</span><span class="right">#0148</span></div></div>
+            <p class="hint mt-3" style="font-size:10.5px">对话只改被点名的段落；每次写入带 seq，可在右侧回退。</p>
+          </div>
+          <div class="scol-ft">
+            <div class="chip-row mb-2" style="gap:4px">
+              <button class="chip" type="button" data-quick="结尾再加一句行动指引，不要口号">加行动指引</button>
+              <button class="chip" type="button" data-quick="第 3 段太长了，压到 80 字以内">第 3 段压短</button>
+            </div>
+            <div class="chat-in">
+              <textarea data-chat-input rows="1" placeholder="说一句要改哪里…" aria-label="改稿指令"></textarea>
+              <button class="icon-btn" type="button" data-chat-send aria-label="发送">
+                <svg class="ic" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.6 8h10.2M8.8 3.8 13 8l-4.2 4.2"/></svg>
+              </button>
+            </div>
+            <div class="dock-note" style="margin-top:6px">示例环境 · 改稿不会真正调用模型</div>
+          </div>
+        </section>
+
+        <section class="studio-mid" aria-label="成稿产出">
+
+          <div class="doc-wrap">
+            <details class="params">
+              <summary>
+                <svg class="ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 4.5h12M2 8h12M2 11.5h7"/></svg>
+                <span class="p-chips">
+                  <span class="tag">目标 2,000 字</span>
+                  <span class="tag">构思 标准</span>
+                  <span class="tag">自定义提示词 2</span>
+                  <span class="tag tag--accent">遵守 3 条规则</span>
+                </span>
+                <span class="right mono" style="color:var(--ink-4)">写作参数</span>
+              </summary>
+              <div class="p-bd">
+                <div class="field">
+                  <label for="words">目标字数 · <span class="mono" data-words-val>2,000</span></label>
+                  <input class="range" id="words" type="range" min="600" max="3000" step="100" value="2000" data-words>
+                  <div class="row" style="justify-content:space-between;color:var(--ink-4);font-size:10px"><span>600</span><span>3,000</span></div>
+                </div>
+                <div class="field">
+                  <label for="depth">构思深度</label>
+                  <select class="select" id="depth">
+                    <option>快 · 只出骨架</option>
+                    <option selected>标准 · 两遍式</option>
+                    <option>深 · 多轮事实核查</option>
+                  </select>
+                </div>
+                <div class="field" style="grid-column:span 2">
+                  <label for="prompt">自定义提示词</label>
+                  <textarea class="textarea" id="prompt" style="min-height:56px">不要写成工具测评；每个判断后面跟一个具体场景。避免「颠覆」「革命」。每段不超过 5 行。</textarea>
+                </div>
+              </div>
+            </details>
+
+            <div class="stage" data-stage="1" hidden>
+              <div class="stage-hd"><h3>说清想法</h3><span class="mono">STEP 01</span></div>
+              <div class="stage-row"><div class="k">讲什么</div><div><textarea class="textarea" style="min-height:54px">AI 编程工具真正的差别不在补全速度，而在敢不敢让它直接动仓库、以及改动能不能单步回退。</textarea></div></div>
+              <div class="stage-row"><div class="k">给谁看</div><div class="chip-row"><button class="chip is-on" type="button">独立开发者</button><button class="chip" type="button">团队技术负责人</button><button class="chip" type="button">内容同行</button></div></div>
+              <div class="stage-row"><div class="k">读完后</div><div class="chip-row"><button class="chip is-on" type="button">能判断自己该用哪一档</button><button class="chip" type="button">愿意试一次可回退</button></div></div>
+              <div class="stage-row"><div class="k">目标渠道</div><div class="chip-row"><button class="chip is-on" type="button">公众号</button><button class="chip is-on" type="button">小红书</button><button class="chip" type="button">B 站</button></div></div>
+              <div class="row mt-3"><span class="hint">这些答案会作为规则进入两遍式写作，不会写进正文。</span><button class="btn btn-primary btn-sm right" type="button" data-step-next="2">生成结构</button></div>
+            </div>
+
+            <div class="stage" data-stage="2" hidden>
+              <div class="stage-hd"><h3>整理内容</h3><span class="mono">STEP 02 · 6 条事实卡</span></div>
+              <div class="stage-row"><div class="k">体裁</div><div class="seg" data-genre><button type="button" aria-pressed="true">文章</button><button type="button">脚本</button></div></div>
+              <div class="stage-row"><div class="k">结构</div><div class="stack" style="gap:6px">
+                <input class="input input--sm" value="01 从补全到执行：差别在权限" aria-label="小标题 1">
+                <input class="input input--sm" value="02 从单文件到仓库：差别在上下文" aria-label="小标题 2">
+                <input class="input input--sm" value="03 从生成到可回退：差别在信任" aria-label="小标题 3">
+              </div></div>
+              <div class="stage-row"><div class="k">封面大字</div><div class="row"><input class="input input--sm" value="三条分水岭" data-big-input aria-label="封面大字"><span class="mono" style="color:var(--ink-4)">6 字 · 建议 ≤ 8</span></div></div>
+              <div class="stage-row"><div class="k">开头钩子</div><div class="chip-row"><button class="chip is-on" type="button">场景切入</button><button class="chip" type="button">反常识</button><button class="chip" type="button">一组数字</button></div></div>
+              <div class="row mt-3"><span class="hint">结构确认后才开始写，事实卡不会被改写。</span><button class="btn btn-primary btn-sm right" type="button" data-step-next="3">按这个结构写</button></div>
+            </div>
+
+            <div class="stage" data-stage="3" hidden>
+              <div class="stage-hd"><h3>助理动手</h3><span class="mono">两遍式 · 不是一次生成</span></div>
+              <div class="pass"><span class="badge badge--ok" style="height:18px">✓</span><span class="mono">事实遍</span><div><div class="prog"><i style="width:100%"></i></div><div class="hint" style="margin-top:4px">6 / 6 条事实卡 · 无外部引用 · 214 字</div></div><span class="mono">完成</span></div>
+              <div class="pass"><span class="badge badge--accent" style="height:18px">2</span><span class="mono">文风遍</span><div><div class="prog"><i style="width:68%"></i></div><div class="hint" style="margin-top:4px">第 2 遍 · 文风稿 68% · 已写 1,460 / 2,000 字</div></div><span class="mono" data-pass-pct>68%</span></div>
+              <div class="callout mt-3"><svg class="ic" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v4M8 4.9v.2"/></svg><div>引擎 WorkBuddy · GLM-5.3，无降级。结果按段落写入时间线，可逐段落回退。</div></div>
+              <div class="row mt-3">
+                <button class="btn btn-ghost btn-sm" type="button" data-pause>暂停</button>
+                <button class="btn btn-secondary btn-sm" type="button" data-step-next="4">先看已写部分</button>
+                <span class="right hint">预计还需 40 秒（示例）</span>
+              </div>
+            </div>
+
+            <div class="stage" data-stage="5" hidden>
+              <div class="stage-hd"><h3>确认交付</h3><span class="mono" data-ch-count>渠道定稿 · 3 / 10 已选</span><button class="right btn-link" type="button" data-ask="给渠道版各写一版更短的标题">让助手压标题</button></div>
+              <div class="chip-row mb-2" style="margin-bottom:8px">
+                <button class="chip is-on" type="button" data-ch="xhs">小红书</button>
+                <button class="chip is-on" type="button" data-ch="wx">公众号</button>
+                <button class="chip is-on" type="button" data-ch="bili">B 站</button>
+                <button class="chip" type="button" data-ch="douyin">抖音</button>
+                <button class="chip" type="button" data-ch="sph">视频号</button>
+                <button class="chip" type="button" data-ch="weibo">微博</button>
+                <button class="chip" type="button" data-ch="zhihu">知乎</button>
+                <button class="chip" type="button" data-ch="juejin">掘金</button>
+                <button class="chip" type="button" data-ch="x">推特 X</button>
+                <button class="chip" type="button" data-ch="toutiao">今日头条</button>
+              </div>
+              <p class="hint" style="margin:-2px 0 8px">横向滑动查看更多渠道；只出包已勾选的渠道。</p>
+              <div class="ch-tabs" role="tablist" aria-label="渠道">
+                <button class="ch-tab" role="tab" type="button" data-tab="xhs" aria-selected="true"><span class="badge badge--risk" style="height:16px;padding:0 5px">1</span>小红书</button>
+                <button class="ch-tab" role="tab" type="button" data-tab="wx" aria-selected="false"><span class="badge badge--ok" style="height:16px;padding:0 5px">✓</span>公众号</button>
+                <button class="ch-tab" role="tab" type="button" data-tab="bili" aria-selected="false"><span class="badge badge--warn" style="height:16px;padding:0 5px">1</span>B 站</button>
+                <button class="ch-tab" role="tab" type="button" data-tab="douyin" aria-selected="false" hidden><span class="badge badge--ok" style="height:16px;padding:0 5px">✓</span>抖音</button>
+                <button class="ch-tab" role="tab" type="button" data-tab="sph" aria-selected="false" hidden><span class="badge badge--ok" style="height:16px;padding:0 5px">✓</span>视频号</button>
+                <button class="ch-tab" role="tab" type="button" data-tab="weibo" aria-selected="false" hidden><span class="badge badge--ok" style="height:16px;padding:0 5px">✓</span>微博</button>
+                <button class="ch-tab" role="tab" type="button" data-tab="zhihu" aria-selected="false" hidden><span class="badge badge--warn" style="height:16px;padding:0 5px">!</span>知乎</button>
+                <button class="ch-tab" role="tab" type="button" data-tab="juejin" aria-selected="false" hidden><span class="badge badge--ok" style="height:16px;padding:0 5px">✓</span>掘金</button>
+                <button class="ch-tab" role="tab" type="button" data-tab="x" aria-selected="false" hidden><span class="badge badge--ok" style="height:16px;padding:0 5px">✓</span>推特 X</button>
+                <button class="ch-tab" role="tab" type="button" data-tab="toutiao" aria-selected="false" hidden><span class="badge badge--warn" style="height:16px;padding:0 5px">!</span>今日头条</button>
+              </div>
+              <div data-ch-panel>
+                <div class="field mb-3">
+                  <label>渠道标题 <span class="right mono" data-ch-count>23 / 20 字</span></label>
+                  <div class="row"><input class="input" data-ch-title value="AI 编程工具的三条分水岭，一次讲清楚（上）" aria-label="渠道标题"><button class="btn btn-secondary btn-sm" type="button" data-quickfix>一键改到 20 字</button></div>
+                </div>
+                <div data-ch-checks>
+                  <div class="chk-row"><span class="chk-i ok">✓</span><div class="chk-t">「AI 生成」字样检查<small>正文、封面大字、配图说明三处均未出现</small></div><span class="mono" style="color:var(--ok-ink)">通过</span></div>
+                  <div class="chk-row"><span class="chk-i ok">✓</span><div class="chk-t">禁外链<small>0 个站外链接 · 引流话术 0 处</small></div><span class="mono" style="color:var(--ok-ink)">通过</span></div>
+                  <div class="chk-row"><span class="chk-i bad">✗</span><div class="chk-t">标题字数<small>小红书上限 20 字，当前 23 字 · 阻塞出包</small></div><button class="btn-link" type="button" data-quickfix>修掉</button></div>
+                  <div class="chk-row"><span class="chk-i ok">✓</span><div class="chk-t">CTA 与话题<small>文末行动指引 1 处 · 话题 4 个</small></div><span class="mono" style="color:var(--ok-ink)">通过</span></div>
+                </div>
+              </div>
+              <div class="row mt-3">
+                <span class="hint">✗ 阻塞出包，⚠ 只提示不改写。</span>
+                <button class="btn btn-primary btn-sm right" type="button" data-pack>出包并送发布</button>
+              </div>
+            </div>
+
+            <article class="doc" data-od-id="studio-doc">
+              <div class="cover-preview">
+                <span class="cv-label">封面预览 · 极简线 / 水墨 · 16:9</span>
+                <div class="cv-actions">
+                  <button class="btn btn-secondary btn-sm" type="button" data-cover-change>换模板</button>
+                  <button class="btn btn-secondary btn-sm" type="button" data-ask="把封面大字改成更短的版本">换大字</button>
+                </div>
+                <div class="art" data-cover-art>
+                  <svg viewBox="0 0 720 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <path d="M0 50H720M0 100H720M0 150H720" stroke="currentColor" stroke-opacity=".09"/>
+                    <circle cx="584" cy="86" r="86" fill="none" stroke="currentColor" stroke-opacity=".22"/>
+                    <circle cx="584" cy="86" r="54" fill="none" stroke="currentColor" stroke-opacity=".16"/>
+                    <path d="M584 0v200" stroke="currentColor" stroke-opacity=".28"/>
+                    <path d="M470 86h228" stroke="var(--accent)" stroke-width="1.6"/>
+                    <circle cx="584" cy="86" r="4" fill="var(--accent)"/>
+                    <path d="M500 168h86M500 178h52" stroke="currentColor" stroke-opacity=".25"/>
+                  </svg>
+                </div>
+                <div class="cv-big" data-cover-big>三条分水岭</div>
+              </div>
+              <div class="doc-body">
+                <h2 class="doc-title" contenteditable="true" spellcheck="false" data-edit data-label="标题">AI 编程工具的三条分水岭</h2>
+                <div class="doc-meta">
+                  <span class="badge badge--line">文章</span>
+                  <span class="mono">2,140 字 / 目标 2,000</span>
+                  <span class="dot-sep"></span>
+                  <span class="mono">3 张配图 · 6 格分镜</span>
+                  <span class="dot-sep"></span>
+                  <span class="badge badge--ok badge--mono">事实卡 6</span>
+                  <span class="badge badge--line badge--mono">规则 3</span>
+                </div>
+                <div class="doc-hint">
+                  <svg class="ic" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M11.2 2.2 13.8 4.8 5.4 13.2 1.9 13.9 2.6 10.4Z"/></svg>
+                  正文和标题可以直接点开改；每次改动会带 diff 落进右侧时间线。
+                </div>
+
+                <div class="prose">
+                  <h2><span class="n">01</span>从补全到执行：差别在权限</h2>
+                  <p contenteditable="true" spellcheck="false" data-edit data-label="正文 §1">第一次用上能自己跑命令的编程工具，大多数人的反应是「终于不用来回复制了」。真正的变化不在补全速度，而在它开始拥有执行权限：读仓库、跑测试、改文件，甚至提交。</p>
+                  <p contenteditable="true" spellcheck="false" data-edit data-label="正文 §1">权限一旦放开，评价标准就换了。你要问的不再是「补得准不准」，而是「它做错了，我多久能看出来，又多久能退回去」。</p>
+
+                  <h2><span class="n">02</span>从单文件到仓库：差别在上下文</h2>
+                  <p contenteditable="true" spellcheck="false" data-edit data-label="正文 §2">单文件补全靠的是光标附近的几十行；能改仓库的工具，必须先理解目录结构、构建脚本、测试边界。上下文给得不够，它就会用最熟悉的写法覆盖你最不熟悉的那部分。</p>
+                  <blockquote>判断一个工具是不是真的「懂仓库」，看它第一次改动时有没有先读测试，而不是先改实现。</blockquote>
+                  <p contenteditable="true" spellcheck="false" data-edit data-label="正文 §2">所以第二道分水岭不在模型参数，而在检索与定位：它能不能只读该读的文件，把改动收在一个你能审的范围内。</p>
+
+                  <div class="fig-grid" aria-label="配图，按段落锚定">
+                    <figure class="figure">
+                      <div class="fig-art art" data-fig="cover"><svg viewBox="0 0 160 104" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 30H160M0 70H160" stroke="currentColor" stroke-opacity=".12"/><path d="M24 88 60 52 92 70 136 24" fill="none" stroke="var(--accent)" stroke-width="1.8"/><circle cx="60" cy="52" r="3" fill="var(--accent)"/><circle cx="92" cy="70" r="3" fill="var(--accent)"/><circle cx="136" cy="24" r="3" fill="var(--accent)"/></svg></div>
+                      <div class="fig-cap">图 01 · 锚定 §2 · 权限与上下文<span class="right"><button class="btn-link" type="button" data-redraw>重画</button></span></div>
+                    </figure>
+                    <figure class="figure">
+                      <div class="fig-art art" data-fig="a"><svg viewBox="0 0 160 104" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="18" y="56" width="10" height="32" fill="currentColor" fill-opacity=".18"/><rect x="38" y="42" width="10" height="46" fill="currentColor" fill-opacity=".26"/><rect x="58" y="30" width="10" height="58" fill="currentColor" fill-opacity=".34"/><rect x="78" y="20" width="10" height="68" fill="currentColor" fill-opacity=".5"/><rect x="98" y="12" width="10" height="76" fill="var(--accent)"/><path d="M10 90h140" stroke="currentColor" stroke-opacity=".3"/></svg></div>
+                      <div class="fig-cap">图 02 · 锚定 §2 · 改动范围<span class="right"><button class="btn-link" type="button" data-redraw>重画</button></span></div>
+                    </figure>
+                    <figure class="figure">
+                      <div class="fig-art art" data-fig="b"><svg viewBox="0 0 160 104" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="80" cy="52" r="30" fill="none" stroke="currentColor" stroke-opacity=".3"/><circle cx="80" cy="52" r="20" fill="none" stroke="currentColor" stroke-opacity=".2"/><path d="M80 22v60M50 52h60" stroke="currentColor" stroke-opacity=".18"/><path d="M80 52 102 30" stroke="var(--accent)" stroke-width="1.8"/><circle cx="80" cy="52" r="3" fill="var(--accent)"/></svg></div>
+                      <div class="fig-cap">图 03 · 锚定 §3 · 回退半径<span class="right"><button class="btn-link" type="button" data-redraw>重画</button></span></div>
+                    </figure>
+                  </div>
+
+                  <h2><span class="n">03</span>从生成到可回退：差别在信任</h2>
+                  <p contenteditable="true" spellcheck="false" data-edit data-label="正文 §3">第三道分水岭最容易被忽略。生成得快不快，试用一天就能感觉到；能不能回退，要等它第一次改坏东西才知道。</p>
+                  <p contenteditable="true" spellcheck="false" data-edit data-label="正文 §3">一个团队真实的场景：三个人同时看同一份 diff，谁都不想先按通过。此时需要的不是更强的模型，而是「我退我自己那几行」的确定性。可回退不是附加功能，它是敢把仓库交出去的前提。</p>
+                  <p contenteditable="true" spellcheck="false" data-edit data-label="正文 §3">所以选工具时，先试它的撤销：把一次改动退回去，看看有没有连带删掉你后来手写的那段。如果会，那第三条分水岭它就还没过。</p>
+                </div>
+
+                <div class="sb" data-od-id="studio-storyboard">
+                  <div class="row-between mb-2">
+                    <div class="row"><span class="h3">视频版分镜</span><span class="badge badge--line badge--mono">6 格</span></div>
+                    <span class="mono" style="color:var(--ink-4)">随文章同步 · 大纲锁定</span>
+                  </div>
+                  <table>
+                    <thead><tr><th>镜</th><th>画面</th><th>字幕 / 口播</th><th style="width:44px">时长</th></tr></thead>
+                    <tbody>
+                      <tr><td>01</td><td>终端里一行命令跑完，光标停住</td><td>它开始自己动了</td><td>3s</td></tr>
+                      <tr><td>02</td><td>文件树从单文件展开到整仓</td><td>第一道：权限</td><td>4s</td></tr>
+                      <tr><td>03</td><td>测试先亮，再改实现</td><td>先读测试，再改代码</td><td>5s</td></tr>
+                      <tr><td>04</td><td>三人同看一份 diff</td><td>第二道：上下文</td><td>4s</td></tr>
+                      <tr><td>05</td><td>一行被单独退回，其余不动</td><td>第三道：可回退</td><td>5s</td></tr>
+                      <tr><td>06</td><td>黑底白字：三条分水岭</td><td>试一次退回再决定</td><td>4s</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </article>
+
+            <p class="hint center" style="margin-top:14px">所有内容保存在本机 SQLite · 导出后仍可读 · 不锁定格式</p>
+          </div>
+        </section>
+
+        <aside class="scol scol--right" aria-label="时间线">
+          <div class="scol-hd">
+            <h2>时间线</h2>
+            <span class="mono" style="color:var(--ink-4)" data-tl-count>9 条</span>
+            <div class="right"><button class="icon-btn" style="width:26px;height:26px" type="button" data-open-timeline aria-label="展开时间线"><svg class="ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9.2 2.8h4v4M13.2 2.8 7.6 8.4"/><path d="M12 9.6v3.2H3.2V4h3.2"/></svg></button></div>
+          </div>
+          <div class="scol-bd mini-tl" data-mini-timeline></div>
+          <div class="scol-ft">
+            <div class="row-between">
+              <span class="mono" style="color:var(--ink-4)">单步回退 · 三方合并</span>
+              <button class="btn-link" type="button" data-open-timeline>完整记录</button>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  const { $, $$, toast, confirm, log, esc, icon, art } = window.IW;
+  let step = 4;
+
+  function setStep(n) {
+    step = n;
+    $$(".step").forEach((s) => {
+      const cur = Number(s.dataset.step) === n;
+      s.setAttribute("aria-current", cur ? "step" : "false");
+      s.classList.toggle("done", Number(s.dataset.step) < n);
+    });
+    $$("[data-stage]").forEach((p) => { p.hidden = Number(p.dataset.stage) !== n; });
+    const mid = $(".studio-mid");
+    if (n !== 4) mid.scrollTo({ top: 0, behavior: "smooth" });
+    $$("[data-stage] input, [data-stage] textarea").forEach((el) => { el.dataset.prev = el.value; });
+  }
+  $$(".step").forEach((s) => s.addEventListener("click", () => setStep(Number(s.dataset.step))));
+  $$("[data-go-step]").forEach((b) => b.addEventListener("click", () => setStep(Number(b.dataset.goStep))));
+  $$("[data-step-next]").forEach((b) => b.addEventListener("click", () => setStep(Number(b.dataset.stepNext))));
+
+  $$(".stage .chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      if (chip.dataset.ch) return;
+      chip.classList.toggle("is-on");
+    });
+  });
+  $$("[data-genre] button").forEach((b) => {
+    b.addEventListener("click", () => $$("[data-genre] button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))));
+  });
+
+  const words = $("[data-words]");
+  if (words) words.addEventListener("input", () => {
+    $("[data-words-val]").textContent = Number(words.value).toLocaleString("en-US");
+  });
+
+  let saveTimer;
+  function markSaved() {
+    const el = $("[data-save-state]");
+    const now = new Date();
+    el.textContent = "已保存 · " + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    el.style.color = "var(--ok-ink)";
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { el.style.color = ""; }, 1200);
+  }
+
+  $$("[data-edit]").forEach((el) => {
+    el.dataset.prev = el.textContent.trim();
+    el.addEventListener("blur", () => {
+      const before = el.dataset.prev || "";
+      const after = el.textContent.trim();
+      if (before === after) return;
+      el.dataset.prev = after;
+      const label = el.dataset.label || "正文";
+      log({ actor: "ui", label: `编辑${label}`, diff: `${before.length} 字 → ${after.length} 字 · ${after.slice(0, 18)}${after.length > 18 ? "…" : ""}` });
+      markSaved();
+      toast("改动已保存，并记进时间线");
+    });
+    el.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" && !ev.shiftKey && el.classList.contains("doc-title")) { ev.preventDefault(); el.blur(); }
+    });
+  });
+
+  $("[data-cover-change]").addEventListener("click", () => {
+    const cv = $("[data-cover-art]");
+    const kinds = ["arcs", "bars", "contour", "dots"];
+    const next = kinds[(kinds.indexOf(cv.dataset.kind) + 1) % kinds.length];
+    cv.dataset.kind = next;
+    cv.innerHTML = art(next).replace('viewBox="0 0 160 104"', 'viewBox="0 0 160 104"');
+    $(".cv-label").textContent = "封面预览 · 极简线 / 水墨 · 16:9";
+    log({ actor: "ui", label: "换封面模板", diff: "极简线 → 单色网格（示例）" });
+    toast("已换模板，大字保留");
+  });
+  $("[data-big-input]").addEventListener("input", (ev) => {
+    $("[data-cover-big]").textContent = ev.target.value || "未命名封面";
+  });
+
+  $$("[data-redraw]").forEach((b) => b.addEventListener("click", () => {
+    const fig = b.closest(".figure");
+    const artEl = fig.querySelector(".art");
+    const kinds = ["grid", "arcs", "bars", "contour", "dots"];
+    const next = kinds[(Math.floor(Math.random() * kinds.length))];
+    artEl.innerHTML = art(next);
+    log({ actor: "mcp", label: "重画配图", diff: "image/compat · 锚点不变 · 示例" });
+    toast("已重画这张，锚点保持不变");
+  }));
+
+  const chatBody = $("[data-chat-body]");
+  function chat(text) {
+    const t = text.trim();
+    if (!t) return;
+    chatBody.insertAdjacentHTML("beforeend", `<div class="cm cm--me"><span class="who">你</span>${esc(t)}</div>`);
+    $("[data-chat-input]").value = "";
+    log({ actor: "chat", label: "对话改稿", diff: t.slice(0, 40) + (t.length > 40 ? "…" : "") });
+    setTimeout(() => {
+      chatBody.insertAdjacentHTML("beforeend", `<div class="cm cm--ai"><span class="who">助手</span>记下了。这句会只作用在被点名的段落，改完给你一条可回退的 diff。<div class="cdiff"><span>示例 · 未调用模型</span><span class="right">不写时间线</span></div></div>`);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }, 380);
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+  $("[data-chat-send]").addEventListener("click", () => chat($("[data-chat-input]").value));
+  $("[data-chat-input]").addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); chat(ev.target.value); }
+  });
+  $$("[data-quick]").forEach((b) => b.addEventListener("click", () => chat(b.dataset.quick)));
+  $("[data-clear-chat]").addEventListener("click", async () => {
+    const ok = await confirm({ title: "清空这段对话？", body: "只清空显示，不改动成稿，也不影响时间线。", confirm: "清空" });
+    if (!ok) return;
+    chatBody.innerHTML = `<p class="hint">对话已清空。重新说一句就能继续。</p>`;
+  });
+
+  $$("[data-pause]").forEach((b) => b.addEventListener("click", () => {
+    const paused = b.dataset.paused === "1";
+    b.dataset.paused = paused ? "0" : "1";
+    b.textContent = paused ? "暂停" : "继续";
+    b.classList.toggle("btn-primary", !paused);
+    b.classList.toggle("btn-ghost", paused);
+    $("[data-pass-pct]").textContent = paused ? "暂停" : "68%";
+    toast(paused ? "已继续文风遍" : "已暂停在第 2 遍，随时可以继续");
+  }));
+
+  /* 渠道定稿 */
+  const CH = {
+    xhs: { label: "小红书", limit: 20, title: "AI 编程工具的三条分水岭，一次讲清楚（上）", checks: [
+      { s: "ok", t: "「AI 生成」字样检查", d: "正文、封面大字、配图说明三处均未出现" },
+      { s: "ok", t: "禁外链", d: "0 个站外链接 · 引流话术 0 处" },
+      { s: "bad", t: "标题字数", d: "小红书上限 20 字，当前超 3 字 · 阻塞出包" },
+      { s: "ok", t: "CTA 与话题", d: "文末行动指引 1 处 · 话题 4 个" }
+    ] },
+    wx: { label: "公众号", limit: 64, title: "AI 编程工具的三条分水岭", checks: [
+      { s: "ok", t: "「AI 生成」字样检查", d: "全文 0 处" },
+      { s: "ok", t: "摘要", d: "54 / 120 字" },
+      { s: "ok", t: "封面", d: "900×383 · 大字完整 · 安全区通过" },
+      { s: "warn", t: "外链", d: "1 个站外链接，公众号不可点击，仅作文字保留" }
+    ] },
+    bili: { label: "B 站", limit: 80, title: "AI 编程工具的三条分水岭", checks: [
+      { s: "ok", t: "标题字数", d: "13 / 80 字" },
+      { s: "ok", t: "封面", d: "16:9 · 大字在安全区" },
+      { s: "warn", t: "分区", d: "建议「科技·数码」，当前未选" },
+      { s: "ok", t: "简介", d: "含分镜时间点" }
+    ] },
+    douyin: { label: "抖音", limit: 30, title: "三条分水岭，一次讲清楚", checks: [
+      { s: "ok", t: "标题字数", d: "12 / 30 字" },
+      { s: "ok", t: "竖版", d: "9:16 · 字幕已烧录" },
+      { s: "ok", t: "话题", d: "4 个 · 均在句尾" },
+      { s: "warn", t: "发布时间", d: "建议 19:00–21:00，当前 20:00" }
+    ] },
+    sph: { label: "视频号", limit: 16, title: "三条分水岭", checks: [
+      { s: "ok", t: "标题字数", d: "5 / 16 字" },
+      { s: "ok", t: "封面", d: "3:4 · 主体居中" },
+      { s: "warn", t: "外链", d: "视频号不可点，已改为「主页见」" },
+      { s: "ok", t: "「AI 生成」声明", d: "简介首行已声明" }
+    ] },
+    weibo: { label: "微博", limit: 140, title: "AI 编程工具的三条分水岭，一次讲清楚", checks: [
+      { s: "ok", t: "字数", d: "86 / 140 字" },
+      { s: "ok", t: "话题", d: "2 个 · 句尾" },
+      { s: "ok", t: "配图", d: "九宫格 9 张 · 16:9" },
+      { s: "ok", t: "外链", d: "1 个 · 微博可点" }
+    ] },
+    zhihu: { label: "知乎", limit: 100, title: "AI 编程工具的三条分水岭", checks: [
+      { s: "ok", t: "标题字数", d: "13 / 100 字" },
+      { s: "ok", t: "摘要", d: "54 / 120 字" },
+      { s: "ok", t: "外链", d: "1 个 · 已标来源" },
+      { s: "warn", t: "AI 声明", d: "文末声明位置待确认" }
+    ] },
+    juejin: { label: "掘金", limit: 80, title: "AI 编程工具的三条分水岭", checks: [
+      { s: "ok", t: "标题字数", d: "13 / 80 字" },
+      { s: "ok", t: "代码块", d: "3 段 · 已标语言" },
+      { s: "warn", t: "分类", d: "建议「前端」，当前未选" },
+      { s: "ok", t: "外链", d: "2 个 · 均可点" }
+    ] },
+    x: { label: "推特 X", limit: 280, title: "Three divides in AI coding tools", checks: [
+      { s: "ok", t: "长度", d: "9 条 · 未超单条上限" },
+      { s: "ok", t: "配图", d: "2 张 · 16:9" },
+      { s: "ok", t: "链接", d: "1 个 · 已缩短" },
+      { s: "ok", t: "Thread 编号", d: "1/9 – 9/9" }
+    ] },
+    toutiao: { label: "今日头条", limit: 30, title: "AI 编程工具的三条分水岭", checks: [
+      { s: "ok", t: "标题字数", d: "13 / 30 字" },
+      { s: "ok", t: "封面", d: "3:2 · 字不压主体" },
+      { s: "ok", t: "首发", d: "已声明首发" },
+      { s: "warn", t: "外链", d: "头条不可点，已移除" }
+    ] }
+  };
+  let activeCh = "xhs";
+
+  function countChars(str) { return Array.from(str).length; }
+
+  function renderChannel() {
+    const data = CH[activeCh];
+    if (!data) return;
+    $$("[data-tab]").forEach((t) => {
+      const ch = CH[t.dataset.tab];
+      const bad = ch.checks.some((c) => c.s === "bad");
+      t.setAttribute("aria-selected", String(t.dataset.tab === activeCh));
+      const badge = t.querySelector(".badge");
+      badge.className = "badge " + (bad ? "badge--risk" : ch.checks.some((c) => c.s === "warn") ? "badge--warn" : "badge--ok");
+      badge.textContent = bad ? String(ch.checks.filter((c) => c.s === "bad").length) : ch.checks.some((c) => c.s === "warn") ? "!" : "✓";
+      badge.style.height = "16px";
+      badge.style.padding = "0 5px";
+    });
+    const input = $("[data-ch-title]");
+    input.value = data.title;
+    updateCount();
+    $("[data-ch-checks]").innerHTML = data.checks.map((c) => `
+      <div class="chk-row">
+        <span class="chk-i ${c.s}">${c.s === "ok" ? "✓" : c.s === "warn" ? "!" : "✗"}</span>
+        <div class="chk-t">${esc(c.t)}<small>${esc(c.d)}</small></div>
+        ${c.s === "bad" ? `<button class="btn-link" type="button" data-quickfix>修掉</button>` : `<span class="mono" style="color:var(--${c.s === "ok" ? "ok" : "warn"}-ink)">${c.s === "ok" ? "通过" : "提示"}</span>`}
+      </div>`).join("");
+    $$("[data-quickfix]").forEach((b) => b.addEventListener("click", quickfix));
+  }
+
+  function updateCount() {
+    const input = $("[data-ch-title]");
+    if (!input) return;
+    const n = countChars(input.value);
+    const limit = CH[activeCh].limit;
+    const el = $("[data-ch-count]");
+    el.textContent = `${n} / ${limit} 字`;
+    el.style.color = n > limit ? "var(--risk-ink)" : "var(--ink-4)";
+  }
+
+  function quickfix() {
+    const input = $("[data-ch-title]");
+    const limit = CH[activeCh].limit;
+    input.value = Array.from(input.value).slice(0, limit).join("").replace(/[，、,（(]$/, "");
+    updateCount();
+    const row = $(".chk-i.bad") || $(".chk-i.warn");
+    if (row) {
+      row.className = "chk-i ok";
+      row.textContent = "✓";
+      const detail = row.parentElement.querySelector("small");
+      if (detail) detail.textContent = "已压到上限内 · 重新校验通过";
+      const action = row.parentElement.querySelector(".btn-link");
+      if (action) action.outerHTML = `<span class="mono" style="color:var(--ok-ink)">通过</span>`;
+    }
+    log({ actor: "ui", label: "修掉渠道阻塞项", diff: `${CH[activeCh].label} · 标题压到 ${limit} 字` });
+    toast("已改到上限内，重新校验通过");
+  }
+
+  $$("[data-tab]").forEach((t) => t.addEventListener("click", () => { activeCh = t.dataset.tab; renderChannel(); }));
+  const updateChCount = () => {
+    const n = $$('.stage[data-stage="5"] .chip-row .chip.is-on').length;
+    const el = $("[data-ch-count]");
+    if (el) el.textContent = `渠道定稿 · ${n} / 10 已选`;
+  };
+  $$("[data-ch]").forEach((chip) => chip.addEventListener("click", () => {
+    chip.classList.toggle("is-on");
+    const tab = $(`[data-tab="${chip.dataset.ch}"]`);
+    if (tab) tab.hidden = !chip.classList.contains("is-on");
+    if (!chip.classList.contains("is-on") && activeCh === chip.dataset.ch) {
+      const first = $$("[data-tab]").find((t) => !t.hidden);
+      if (first) { activeCh = first.dataset.tab; renderChannel(); }
+    }
+    updateChCount();
+  }));
+  updateChCount();
+  const titleInput = $("[data-ch-title]");
+  if (titleInput) titleInput.addEventListener("input", updateCount);
+  document.addEventListener("click", (ev) => { if (ev.target.closest("[data-quickfix]")) quickfix(); });
+  renderChannel();
+
+  $("[data-pack]").addEventListener("click", async () => {
+    const blocked = Object.entries(CH).filter(([, c]) => c.checks.some((x) => x.s === "bad")).map(([, c]) => c.label);
+    if (blocked.length) {
+      toast(`${blocked.join("、")}还有阻塞项，先把 ✗ 修掉`, "warn");
+      setStep(5);
+      return;
+    }
+    const chosen = $$("[data-ch].is-on").map((c) => CH[c.dataset.ch] && CH[c.dataset.ch].label).filter(Boolean);
+    const ok = await confirm({
+      title: "出包并送发布？",
+      body: `会为 ${chosen.length} 个渠道生成物料：${esc(chosen.join("、"))}。出包后进入发布中心的「待审核」，不会自动发。`,
+      confirm: "出包",
+      note: "小红书仍为人工手发，机器不碰登录态。"
+    });
+    if (!ok) return;
+    log({ actor: "publish", label: `出包 ${chosen.length} 个渠道`, diff: chosen.join(" / ") + " · 待审核" });
+    toast("已出包，去发布中心审核");
+    setTimeout(() => { location.href = "publish.html"; }, 700);
+  });
+
+  $("[data-save-folder]").addEventListener("click", () => {
+    markSaved();
+    log({ actor: "ui", label: "保存到文件夹", diff: "脚本.md + 分镜头脚本.md + 3 张图 · sha256 已记" });
+    toast("已保存 5 个文件到「灵感写手 / 11-17」");
+  });
+
+  /* 右侧迷你时间线 */
+  function renderMini() {
+    const el = $("[data-mini-timeline]");
+    if (!el) return;
+    const items = window.IW.getTimeline().slice(0, 9);
+    $("[data-tl-count]").textContent = window.IW.getTimeline().length + " 条";
+    el.innerHTML = `<div class="tl-list">${items.map((e) => `
+      <div class="tl-item tl-item--${e.actor}" title="${esc(e.label)}">
+        <div class="tl-top"><span class="tl-seq">#${String(e.seq).padStart(4, "0")}</span><em class="tl-actor">${(e.actor || "system").toUpperCase()}</em><span class="tl-time">${esc(e.time || "")}</span></div>
+        <div class="tl-label">${esc(e.label)}</div>
+        ${e.diff ? `<div class="tl-diff">${esc(e.diff)}</div>` : ""}
+      </div>`).join("")}</div>`;
+  }
+  renderMini();
+  document.addEventListener("iw:log", renderMini);
+
+  setStep(4);
+})();
+
+(function () {
+  const q = new URLSearchParams(location.search);
+  if (q.get("from") !== "idea") return;
+  const title = q.get("title") || "";
+  if (!title) return;
+  const seed = document.querySelector('[data-stage="1"] textarea');
+  if (seed && !seed.value) seed.value = title;
+  const input = document.querySelector("[data-chat-input]");
+  if (input && !input.value) input.value = "把这个灵感写成一篇稿：" + title;
+  window.IW.toast("已从代排期带入灵感，直接说要写成什么样");
+})();
+</script>
+</body>
+</html>

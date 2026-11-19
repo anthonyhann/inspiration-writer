@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>灵感写手 · 工作台</title>
+<meta name="description" content="灵感写手应用 UI Kit：灵感墙、内容工作区、排期与发布。基于同一套设计令牌的可交互示例。">
+<link rel="stylesheet" href="../../colors_and_type.css">
+<link rel="stylesheet" href="../../components.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="components/shell.css">
+<link rel="stylesheet" href="components/cards.css">
+<link rel="stylesheet" href="components/editor.css">
+<style>
+  /* 内嵌评审基线：外部样式尚未加载时，正文、链接与代码仍然可读 */
+  :root { color-scheme: light; }
+  body { margin: 0; background: #ffffff; color: #1d1d1f; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif; }
+  img, svg { max-width: 100%; }
+  a { color: #0066cc; }
+  code, pre, kbd { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+</head>
+<body class="kit">
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 13.7 13.7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-send" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2 2.2 7.2 7 9.2 9.1 14Z"/><path d="M7 9.2 14 2"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M11.2 2.2 13.8 4.8 5.4 13.2 1.9 13.9 2.6 10.4Z"/><path d="M9.6 3.8 12.2 6.4"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8 9.5 6.5 14.2 8 9.5 9.5 8 14.2 6.5 9.5 1.8 8 6.5 6.5Z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="3.2" width="12.4" height="11" rx="1.4"/><path d="M1.8 6.6h12.4M5.2 1.8v2.8M10.8 1.8v2.8"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14V8.4M5.9 14V4.2M9.8 14V6.6M13.7 14V1.9"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 9.2 4 2.8h8l2.2 6.4v4H1.8Z"/><path d="M1.8 9.2h3.4l.9 1.4h3.8l.9-1.4h3.4"/></symbol>
+  <symbol id="i-link" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 9.4 9.4 6.6M7.1 4.4l1.2-1.2a2.6 2.6 0 0 1 3.7 3.7l-1.2 1.2M8.9 11.6l-1.2 1.2a2.6 2.6 0 0 1-3.7-3.7l1.2-1.2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.4V8l2.4 1.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 8.6 6.2 12.2 13.6 3.8"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2 14.4 13.4H1.6Z"/><path d="M8 6.4v3.1M8 11.6v.1"/></symbol>
+  <symbol id="i-more" viewBox="0 0 16 16" fill="currentColor"><circle cx="3.2" cy="8" r="1.05"/><circle cx="8" cy="8" r="1.05"/><circle cx="12.8" cy="8" r="1.05"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><rect x="2" y="2" width="4.6" height="4.6" rx="1"/><rect x="9.4" y="2" width="4.6" height="4.6" rx="1"/><rect x="2" y="9.4" width="4.6" height="4.6" rx="1"/><rect x="9.4" y="9.4" width="4.6" height="4.6" rx="1"/></symbol>
+  <symbol id="i-list" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="M2.4 4h11.2M2.4 8h11.2M2.4 12h11.2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.4v1.4M8 13.2v1.4M1.4 8h1.4M13.2 8h1.4M3.3 3.3l1 1M11.7 11.7l1 1M12.7 3.3l-1 1M4.3 11.7l-1 1"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="M3.4 3.4 12.6 12.6M12.6 3.4 3.4 12.6"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 4.2h4.1l1.3 1.6h7V13H1.8Z"/><path d="M1.8 7.2h12.4"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.1"/><path d="M8 1.6v1.5M8 12.9v1.5M1.6 8h1.5M12.9 8h1.5M3.5 3.5l1.1 1.1M11.4 11.4l1.1 1.1M12.5 3.5l-1.1 1.1M4.6 11.4l-1.1 1.1"/></symbol>
+</svg>
+
+<header class="app-top">
+  <div class="app-top-in">
+    <a class="app-brand" href="../../preview/index.html" title="返回设计体系">
+      <img src="../../assets/brand/mark.svg" alt="灵感写手">
+      <b>灵感写手</b>
+      <span>Workbench</span>
+    </a>
+
+    <nav class="app-nav" aria-label="主导航">
+      <button type="button" data-view="ideas" aria-current="page">灵感</button>
+      <button type="button" data-view="content">内容 <span class="count">3</span></button>
+      <button type="button" data-view="schedule">排期 <span class="count">5</span></button>
+      <button type="button" data-view="publish">发布</button>
+      <button type="button" data-view="review">复盘</button>
+    </nav>
+
+    <div class="app-top-right">
+      <button class="app-kbd" type="button" data-open-cmdk aria-label="搜索与命令">
+        <svg class="ic"><use href="#i-search"/></svg>
+        <span>⌘ K</span>
+      </button>
+      <button class="iw-icon-btn" type="button" id="themeBtn" aria-label="切换明暗主题" title="切换明暗">
+        <svg class="ic"><use href="#i-sun"/></svg>
+      </button>
+      <button class="iw-icon-btn" type="button" data-test="settings" aria-label="设置" title="设置">
+        <svg class="ic"><use href="#i-settings"/></svg>
+      </button>
+      <span class="app-avatar" title="本地账号">韩</span>
+    </div>
+  </div>
+</header>
+
+<main class="app-page">
+
+  <!-- ═══ 灵感 ═══════════════════════════════════════════════════════════ -->
+  <section class="view" id="view-ideas" aria-labelledby="ideas-title">
+    <div class="home-hero">
+      <div class="home-hero-main">
+        <div class="home-date">2026 · 11 月 18 日 · 周三 · 连续记录 14 天</div>
+        <h1 id="ideas-title">还有 <span id="ideaCount">6</span> 个灵感<br>等你成稿，慢慢来。</h1>
+        <p class="sub">先记下来，剩下的交给工作台。今天有 2 条停在「一起修改」，<b>周五 20:00 还空着</b>。</p>
+      </div>
+      <div class="home-metrics" aria-label="本周概览">
+        <div class="hm"><span>NEW · 本周</span><b>26<small>条</small></b></div>
+        <div class="hm"><span>QUEUE · 待确认</span><b>3<small>条</small></b></div>
+        <div class="hm"><span>POSTED · 已发</span><b>6<small>/ 9</small></b></div>
+      </div>
+    </div>
+
+    <div class="home-composer">
+      <form class="iw-composer" id="composer">
+        <div class="iw-composer-top" role="tablist" aria-label="记录类型">
+          <button class="iw-composer-tab" type="button" role="tab" aria-selected="true" data-kind="文字">文字</button>
+          <button class="iw-composer-tab" type="button" role="tab" aria-selected="false" data-kind="金句">金句</button>
+          <button class="iw-composer-tab" type="button" role="tab" aria-selected="false" data-kind="链接">链接</button>
+          <button class="iw-composer-tab" type="button" role="tab" aria-selected="false" data-kind="图片">图片</button>
+          <button class="iw-composer-tab" type="button" role="tab" aria-selected="false" data-kind="视频">视频</button>
+        </div>
+        <div class="iw-composer-row">
+          <textarea id="composerText" rows="1" placeholder="记下一个灵感，或贴一个链接" aria-label="新灵感内容"></textarea>
+          <button class="iw-composer-send" type="submit" aria-label="记下来" title="记下来">
+            <svg class="ic"><use href="#i-send"/></svg>
+          </button>
+        </div>
+        <div class="iw-composer-foot">
+          <span class="iw-composer-hint" id="composerHint">⌘ ↵ 记下来 · 链接自动抓标题 · 本地保存</span>
+          <span class="iw-chip" style="height:24px">观点</span>
+          <span class="iw-chip" style="height:24px">教程</span>
+          <span class="iw-chip" style="height:24px">故事</span>
+          <span class="iw-chip" style="height:24px">金句</span>
+        </div>
+      </form>
+    </div>
+
+    <div class="home-toolbar">
+      <div class="iw-chip-row" role="group" aria-label="筛选灵感">
+        <button class="iw-chip is-on" type="button" data-filter="all" aria-pressed="true">全部 <span class="iw-mono" id="chipAll">6</span></button>
+        <button class="iw-chip" type="button" data-filter="观点" aria-pressed="false">观点 <span class="iw-mono">2</span></button>
+        <button class="iw-chip" type="button" data-filter="教程" aria-pressed="false">教程 <span class="iw-mono">1</span></button>
+        <button class="iw-chip" type="button" data-filter="故事" aria-pressed="false">故事 <span class="iw-mono">1</span></button>
+        <button class="iw-chip" type="button" data-filter="金句" aria-pressed="false">金句 <span class="iw-mono">1</span></button>
+        <button class="iw-chip" type="button" data-filter="链接" aria-pressed="false">链接 <span class="iw-mono">1</span></button>
+        <button class="iw-chip" type="button" data-filter="视频" aria-pressed="false">视频 <span class="iw-mono">1</span></button>
+      </div>
+      <div class="iw-seg" role="group" aria-label="布局">
+        <button type="button" aria-pressed="true" aria-label="瀑布流"><svg class="ic ic--sm"><use href="#i-grid"/></svg></button>
+        <button type="button" aria-pressed="false" aria-label="列表"><svg class="ic ic--sm"><use href="#i-list"/></svg></button>
+      </div>
+    </div>
+
+    <div class="wall-layout">
+      <div class="wall" id="wall" aria-live="polite">
+
+        <article class="iw-wall-card" data-type="观点">
+          <div class="iw-cover iw-cover--4x3">
+            <svg viewBox="0 0 400 300" role="img" aria-label="程序化封面：黄昏渐变与网格">
+              <defs>
+                <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#1d1d1f"/>
+                  <stop offset="1" stop-color="#35353a"/>
+                </linearGradient>
+              </defs>
+              <rect width="400" height="300" fill="url(#g1)"/>
+              <circle cx="292" cy="96" r="62" fill="#f5f5f7" opacity=".1"/>
+              <circle cx="292" cy="96" r="34" fill="#f5f5f7" opacity=".16"/>
+              <path d="M0 214h400M0 244h400M0 274h400" stroke="#f5f5f7" stroke-opacity=".16"/>
+              <path d="M56 0v300M112 0v300M168 0v300" stroke="#f5f5f7" stroke-opacity=".08"/>
+            </svg>
+          </div>
+          <div class="wc-bd">
+            <div class="wc-kicker">观点 · OPINION</div>
+            <h3>AI 剪辑的第三次浪潮</h3>
+            <p>工具越顺手，判断力越贵。真正稀缺的是知道该剪掉什么。</p>
+            <div class="wc-meta"><span>DRAFT</span><span class="dot"></span><span>11-17</span><span class="dot"></span><span>2 段</span></div>
+          </div>
+        </article>
+
+        <article class="iw-wall-card iw-wall-card--quote" data-type="金句">
+          <div class="wc-bd">
+            <div class="wc-kicker">金句 · QUOTE</div>
+            <h3>写作不是把想法倒出来，是把它逼到能被别人读懂。</h3>
+            <div class="wc-meta"><span>2026.11.16</span><span class="dot"></span><span>播客 042</span></div>
+          </div>
+        </article>
+
+        <article class="iw-wall-card" data-type="链接">
+          <div class="wc-link">
+            <span class="fav"><svg class="ic ic--sm"><use href="#i-link"/></svg></span>
+            <span>every.to · 关于「编辑作为产品」</span>
+          </div>
+          <div class="wc-bd">
+            <div class="wc-kicker">链接 · LINK</div>
+            <h3>编辑不是一个角色，是一层产品能力</h3>
+            <p>抓取到的核心观点：把判断写进流程，而不是写进文档。</p>
+            <div class="wc-meta"><span>INBOX</span><span class="dot"></span><span>11-18 08:12</span></div>
+          </div>
+        </article>
+
+        <article class="iw-wall-card" data-type="教程">
+          <div class="iw-cover iw-cover--3x2">
+            <svg viewBox="0 0 400 267" role="img" aria-label="程序化封面：等高线">
+              <rect width="400" height="267" fill="#f5f5f7"/>
+              <g fill="none" stroke="#1d1d1f" stroke-opacity=".2">
+                <path d="M-30 196c64-52 118 14 196-40s142-12 244-52"/>
+                <path d="M-30 220c64-52 118 14 196-40s142-12 244-52"/>
+                <path d="M-30 244c64-52 118 14 196-40s142-12 244-52"/>
+                <path d="M-30 268c64-52 118 14 196-40s142-12 244-52"/>
+              </g>
+              <circle cx="300" cy="74" r="20" fill="#0071e3" opacity=".9"/>
+            </svg>
+          </div>
+          <div class="wc-bd">
+            <div class="wc-kicker">教程 · GUIDE</div>
+            <h3>一个人做内容的第 100 天</h3>
+            <p>我把流程砍到只剩三步：记、写、发。剩下的都是自我感动。</p>
+            <div class="wc-meta"><span>OUTLINE</span><span class="dot"></span><span>11-16</span><span class="dot"></span><span>6 段</span></div>
+          </div>
+        </article>
+
+        <article class="iw-wall-card iw-wall-card--type" data-type="故事">
+          <div class="wc-bd">
+            <div class="wc-kicker" style="color:#86868b">故事 · STORY</div>
+            <h3>别在最该粗糙的时候追求完美。</h3>
+            <p>母稿只需要能被自己读懂；渠道版才需要取悦别人。顺序反了，两边都做不好。</p>
+            <div class="wc-meta" style="color:#86868b"><span>11-15</span><span class="dot" style="background:#86868b"></span><span>1 段</span></div>
+          </div>
+        </article>
+
+        <article class="iw-wall-card" data-type="视频">
+          <div class="iw-cover iw-cover--16x9">
+            <svg viewBox="0 0 400 225" role="img" aria-label="程序化封面：视频波纹">
+              <rect width="400" height="225" fill="#1d1d1f"/>
+              <g fill="none" stroke="#f5f5f7" stroke-opacity=".22">
+                <path d="M0 112c60-50 100 50 160 0s100 50 160 0 60 50 80 0"/>
+                <path d="M0 136c60-50 100 50 160 0s100 50 160 0 60 50 80 0"/>
+                <path d="M0 160c60-50 100 50 160 0s100 50 160 0 60 50 80 0"/>
+              </g>
+              <circle cx="200" cy="112" r="25" fill="#f5f5f7" opacity=".92"/>
+              <path d="M194 101l15 11-15 11Z" fill="#1d1d1f"/>
+            </svg>
+          </div>
+          <div class="wc-bd">
+            <div class="wc-kicker">视频 · VIDEO</div>
+            <h3>3 分钟讲清「选题的复利」</h3>
+            <p>口播脚本待写。参考：上周那条 12 万播放的结尾结构。</p>
+            <div class="wc-meta"><span>DRAFT</span><span class="dot"></span><span>11-14</span><span class="dot"></span><span>01:42</span></div>
+          </div>
+        </article>
+
+      </div>
+
+      <aside class="rail" aria-label="辅助信息">
+        <section class="iw-card">
+          <header class="iw-card-hd">
+            <h3>收集箱</h3>
+            <span class="iw-meta">3</span>
+            <div class="right"><span class="iw-badge iw-badge--plain">待整理</span></div>
+          </header>
+          <div class="iw-card-bd iw-card-bd--tight">
+            <button class="inbox-item" type="button"><span class="iw-state-dot" data-state="灵感"></span><span>一条推文：编辑是产品的第二层<small>X · 08:12</small></span></button>
+            <button class="inbox-item" type="button"><span class="iw-state-dot" data-state="灵感"></span><span>播客里的 40 秒，关于「删」<small>小宇宙 · 昨天</small></span></button>
+            <button class="inbox-item" type="button"><span class="iw-state-dot" data-state="灵感"></span><span>一张截图：三栏写作台<small>图片 · 11-16</small></span></button>
+            <button class="iw-btn iw-btn-ghost iw-btn-sm iw-btn-block" type="button" style="margin-top:6px">全部整理 <span aria-hidden="true">→</span></button>
+          </div>
+        </section>
+
+        <section class="iw-card">
+          <header class="iw-card-hd">
+            <h3>本周节奏</h3>
+            <span class="iw-meta">W46</span>
+          </header>
+          <div class="iw-card-bd">
+            <div class="iw-row-between">
+              <div class="iw-meta">已发 6 / 9</div>
+              <div class="iw-mono" style="font-size:8.5px;color:var(--iw-ink-4)">示例数据</div>
+            </div>
+            <div class="bars" aria-label="本周每日发布量">
+              <i style="height:16px"></i>
+              <i style="height:26px"></i>
+              <i class="half" style="height:9px"></i>
+              <i style="height:32px"></i>
+              <i style="height:22px"></i>
+              <i class="off"></i>
+              <i class="off"></i>
+            </div>
+            <div class="days"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+            <div class="iw-meta" style="margin-top:10px;padding-top:9px;border-top:1px solid var(--iw-line-soft)">周五 20:00 还空着</div>
+          </div>
+        </section>
+
+        <section class="iw-card">
+          <header class="iw-card-hd"><h3>今天</h3><span class="iw-meta">2 件</span></header>
+          <div class="iw-card-bd iw-card-bd--tight">
+            <div class="rail-row"><span class="iw-state-dot" data-state="草稿"></span><span class="t">确认「AI 剪辑」渠道版</span><span class="iw-mono">3 条</span></div>
+            <div class="rail-row"><span class="iw-state-dot" data-state="待发"></span><span class="t">周五 20:00 排期</span><span class="iw-mono">B站</span></div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ═══ 内容 ═══════════════════════════════════════════════════════════ -->
+  <section class="view" id="view-content" aria-labelledby="content-title" hidden>
+    <div class="view-head">
+      <div class="eyebrow"><span class="line"></span>内容 · Content</div>
+      <h1 id="content-title">14 条内容，<br>3 条等你确认。</h1>
+      <p class="sub">母稿在这里完成，渠道版在发布中心定稿。今天有 2 条停在「一起修改」。</p>
+    </div>
+
+    <div class="workbench">
+      <aside class="doc-list" aria-label="内容列表">
+        <div class="doc-list-head">
+          <label class="iw-search">
+            <svg class="ic ic--sm"><use href="#i-search"/></svg>
+            <input id="docSearch" type="search" placeholder="搜标题或渠道">
+          </label>
+        </div>
+        <div class="doc-list-items" id="docList">
+          <button class="doc-item is-active" type="button" data-doc data-title="AI 剪辑的第三次浪潮" data-state="草稿">
+            <b>AI 剪辑的第三次浪潮</b>
+            <span class="doc-item-meta"><span class="iw-state-dot" data-state="草稿"></span>草稿<span class="dot"></span>10:04</span>
+          </button>
+          <button class="doc-item" type="button" data-doc data-title="一个人做内容的第 100 天" data-state="大纲">
+            <b>一个人做内容的第 100 天</b>
+            <span class="doc-item-meta"><span class="iw-state-dot" data-state="大纲"></span>大纲<span class="dot"></span>昨天</span>
+          </button>
+          <button class="doc-item" type="button" data-doc data-title="我的 3 个失败选题" data-state="待发">
+            <b>我的 3 个失败选题</b>
+            <span class="doc-item-meta"><span class="iw-state-dot" data-state="待发"></span>待审核<span class="dot"></span>昨天</span>
+          </button>
+          <button class="doc-item" type="button" data-doc data-title="写作不是输出，是逼近" data-state="草稿">
+            <b>写作不是输出，是逼近</b>
+            <span class="doc-item-meta"><span class="iw-state-dot" data-state="草稿"></span>草稿<span class="dot"></span>11-16</span>
+          </button>
+          <button class="doc-item" type="button" data-doc data-title="我在凌晨两点删掉了 4000 字" data-state="大纲">
+            <b>我在凌晨两点删掉了 4000 字</b>
+            <span class="doc-item-meta"><span class="iw-state-dot" data-state="大纲"></span>大纲<span class="dot"></span>11-15</span>
+          </button>
+          <button class="doc-item" type="button" data-doc data-title="周四直播的复盘" data-state="已发">
+            <b>周四直播的复盘</b>
+            <span class="doc-item-meta"><span class="iw-state-dot" data-state="已发"></span>已发布<span class="dot"></span>11-14</span>
+          </button>
+        </div>
+      </aside>
+
+      <article class="editor" aria-label="文档编辑器">
+        <div class="editor-head">
+          <span class="doc-state"><span class="iw-state-dot" data-state="草稿"></span>草稿 · 自动保存</span>
+          <span class="iw-mono" style="font-size:8.5px;color:var(--iw-ink-4)">本地 · 10:04</span>
+          <div class="actions">
+            <button class="iw-icon-btn" type="button" aria-label="更多操作"><svg class="ic"><use href="#i-more"/></svg></button>
+          </div>
+        </div>
+
+        <nav class="iw-stepper" id="stepper" aria-label="创作流程">
+          <button class="iw-step is-done" type="button" data-step="1"><span class="n">1</span>说清想法</button>
+          <span class="iw-step-sep"></span>
+          <button class="iw-step is-done" type="button" data-step="2"><span class="n">2</span>整理素材</button>
+          <span class="iw-step-sep"></span>
+          <button class="iw-step" type="button" data-step="3" aria-current="step"><span class="n">3</span>写出母稿</button>
+          <span class="iw-step-sep"></span>
+          <button class="iw-step" type="button" data-step="4"><span class="n">4</span>适配渠道</button>
+          <span class="iw-step-sep"></span>
+          <button class="iw-step" type="button" data-step="5"><span class="n">5</span>定稿发布</button>
+        </nav>
+
+        <div class="editor-scroll">
+          <input class="doc-title" id="docTitle" value="AI 剪辑的第三次浪潮" aria-label="文档标题">
+          <div class="doc-meta-line">
+            <span>母稿</span><span class="sep"></span>
+            <span id="wordCount">1,840 字</span><span class="sep"></span>
+            <span>ENGINE deepseek-v3</span><span class="sep"></span>
+            <span>更新于 10:04</span>
+          </div>
+
+          <textarea class="doc-editor" id="docBody" aria-label="正文" spellcheck="false">剪辑工具每降一次价，判断力就贵一分。
+
+第一次浪潮把时间线搬进浏览器，第二次把模板做成生意。现在，模型能在你说完之前剪完，但没有人能替你决定：哪三秒必须留下。
+
+我试过让模型直接出片。它很快，快到我开始怀念那些删不掉的废镜头——正是它们提醒我，这期到底想说什么。
+
+工具越顺手，判断力越贵。</textarea>
+
+          <div class="doc-grid">
+            <div>
+              <div class="iw-meta" style="font-family:var(--iw-font-mono);font-size:8.5px;letter-spacing:.05em">改写记录 · 5 步可回退</div>
+              <div class="iw-timeline" style="margin-top:6px">
+                <div class="iw-tl-row" data-actor="ui"><span class="iw-tl-dot"></span><div class="iw-tl-body"><b>你</b> 补了一句具体数字<div class="iw-tl-meta">10:02 · UI · 可回退</div></div></div>
+                <div class="iw-tl-row" data-actor="chat"><span class="iw-tl-dot"></span><div class="iw-tl-body"><b>写手</b> 把开头从背景改成了结论<div class="iw-tl-meta">10:03 · CHAT · diff +12 −18</div></div></div>
+                <div class="iw-tl-row" data-actor="mcp"><span class="iw-tl-dot"></span><div class="iw-tl-body"><b>素材库</b> 取回 2 条引用与 1 张封面<div class="iw-tl-meta">10:03 · MCP · 3 items</div></div></div>
+              </div>
+            </div>
+            <div class="doc-side">
+              <div class="iw-meta" style="font-family:var(--iw-font-mono);font-size:8.5px;letter-spacing:.05em">发布检查 · 5 渠道</div>
+              <label class="channel-check"><input type="checkbox" checked><span class="iw-platform iw-platform--xhs">小红书</span><span class="iw-mono">19/20</span></label>
+              <label class="channel-check"><input type="checkbox" checked><span class="iw-platform iw-platform--wechat">公众号</span><span class="iw-mono">OK</span></label>
+              <label class="channel-check"><input type="checkbox" checked><span class="iw-platform iw-platform--bili">B站</span><span class="iw-mono">封面 16:9</span></label>
+              <label class="channel-check"><input type="checkbox"><span class="iw-platform iw-platform--zhihu">知乎</span><span class="iw-mono">待适配</span></label>
+              <label class="channel-check"><input type="checkbox"><span class="iw-platform iw-platform--douyin">抖音</span><span class="iw-mono">需授权</span></label>
+              <div class="iw-callout iw-callout--warn" style="font-size:10.5px;padding:8px 9px"><svg class="ic ic--sm" style="flex:none"><use href="#i-alert"/></svg><span>抖音授权过期，其余渠道不受影响。</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="editor-foot">
+          <span class="left"><svg class="ic ic--sm"><use href="#i-check"/></svg>已保存 · 本地</span>
+          <div class="right">
+            <button class="iw-btn iw-btn-ghost iw-btn-sm" type="button" data-action="preview">预览渠道版</button>
+            <button class="iw-btn iw-btn-primary iw-btn-sm" type="button" data-action="schedule">送去排期 <svg class="ic ic--sm"><use href="#i-arrow"/></svg></button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══ 排期 ═══════════════════════════════════════════════════════════ -->
+  <section class="view" id="view-schedule" aria-labelledby="schedule-title" hidden>
+    <div class="view-head">
+      <div class="eyebrow"><span class="line"></span>排期 · Schedule</div>
+      <h1 id="schedule-title">本周 5 条，<br>周五 20:00 还空着。</h1>
+      <p class="sub">排期只决定「什么时候发」，不确定「发什么」。母稿必须先到 <b>待审核</b>，才会进入日历。</p>
+    </div>
+
+    <div class="sched-layout">
+      <section class="calendar" aria-label="本周排期">
+        <header class="cal-head">
+          <h2>11 月第 3 周</h2>
+          <span class="iw-mono">11 / 16 — 11 / 22</span>
+          <div class="right">
+            <button class="iw-icon-btn" type="button" aria-label="上一周"><span aria-hidden="true">‹</span></button>
+            <button class="iw-btn iw-btn-sm iw-btn-secondary" type="button">本周</button>
+            <button class="iw-icon-btn" type="button" aria-label="下一周"><span aria-hidden="true">›</span></button>
+          </div>
+        </header>
+        <div class="cal-week" aria-hidden="true">
+          <div class="d">MON<b>11-16</b></div>
+          <div class="d">TUE<b>11-17</b></div>
+          <div class="d is-today">WED<b>11-18 · 今天</b></div>
+          <div class="d">THU<b>11-19</b></div>
+          <div class="d">FRI<b>11-20</b></div>
+          <div class="d">SAT<b>11-21</b></div>
+          <div class="d">SUN<b>11-22</b></div>
+        </div>
+        <div class="cal-grid" id="calGrid">
+          <div class="cal-day" data-day="11-16"><span class="dn">16</span><button class="cal-event" type="button"><span class="iw-state-dot" data-state="已发"></span>一个人做内容<span class="tm">12:30</span></button></div>
+          <div class="cal-day" data-day="11-17"><span class="dn">17</span><button class="cal-event" type="button"><span class="iw-state-dot" data-state="已发"></span>AI 剪辑<span class="tm">20:00</span></button><button class="cal-event" type="button"><span class="iw-state-dot" data-state="已发"></span>早间思考<span class="tm">08:00</span></button></div>
+          <div class="cal-day is-today is-selected" data-day="11-18"><span class="dn">18</span><button class="cal-event" type="button"><span class="iw-state-dot" data-state="待发"></span>失败选题<span class="tm">09:10</span></button><button class="cal-event" type="button"><span class="iw-state-dot" data-state="待发"></span>写作是逼近<span class="tm">10:02</span></button></div>
+          <div class="cal-day" data-day="11-19"><span class="dn">19</span><button class="cal-event" type="button"><span class="iw-state-dot" data-state="待发"></span>周四直播复盘<span class="tm">11:00</span></button></div>
+          <div class="cal-day" data-day="11-20"><span class="dn">20</span><button class="cal-slot" type="button" data-slot="周五 20:00">+ 20:00</button></div>
+          <div class="cal-day" data-day="11-21"><span class="dn">21</span><button class="cal-event" type="button"><span class="iw-state-dot" data-state="大纲"></span>夜读笔记<span class="tm">21:30</span></button></div>
+          <div class="cal-day" data-day="11-22"><span class="dn">22</span><span class="iw-mono" style="display:block;margin-top:7px;font-size:7.5px;color:var(--iw-ink-4)">留白</span></div>
+        </div>
+        <div class="sched-foot" id="schedFoot"><b>11-18 · 周三</b><span>2 条待确认 · 最早 09:10</span><span class="iw-mono" style="margin-left:auto;font-size:8.5px;color:var(--iw-ink-4)">点击日期查看</span></div>
+      </section>
+
+      <aside class="queue" aria-label="待排内容">
+        <section class="iw-card">
+          <header class="iw-card-hd"><h3>待排 · 3</h3><div class="right"><span class="iw-badge iw-badge--warn">2 待审</span></div></header>
+          <div class="iw-card-bd">
+            <div class="q-item"><span class="iw-platform iw-platform--xhs">小红书</span><span class="t">我的 3 个失败选题<small>19 字 · 图 3 张</small></span><button class="iw-btn iw-btn-sm iw-btn-ghost" type="button" data-action="slot">排期</button></div>
+            <div class="q-item"><span class="iw-platform iw-platform--wechat">公众号</span><span class="t">写作不是输出，是逼近<small>1,840 字 · 无封面</small></span><button class="iw-btn iw-btn-sm iw-btn-ghost" type="button" data-action="slot">排期</button></div>
+            <div class="q-item"><span class="iw-platform iw-platform--bili">B站</span><span class="t">AI 剪辑的第三次浪潮<small>脚本 6 段 · 待配音</small></span><button class="iw-btn iw-btn-sm iw-btn-ghost" type="button" data-action="slot">排期</button></div>
+          </div>
+        </section>
+
+        <section class="iw-card">
+          <header class="iw-card-hd"><h3>时间建议</h3><span class="iw-meta">示例</span></header>
+          <div class="iw-card-bd">
+            <div class="iw-callout" style="font-size:11px"><svg class="ic ic--sm" style="flex:none"><use href="#i-clock"/></svg><span>周五 20:00 空着，且是本周 B站 互动最高的时段。</span></div>
+            <div class="iw-row" style="margin-top:10px">
+              <button class="iw-btn iw-btn-primary iw-btn-sm" type="button" data-action="slot">占用周五 20:00</button>
+              <button class="iw-btn iw-btn-ghost iw-btn-sm" type="button" data-action="auto">自动排</button>
+            </div>
+            <div class="iw-meta" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--iw-line-soft)">排期仅写入本地；真实发布需渠道授权。</div>
+          </div>
+        </section>
+
+        <section class="iw-card">
+          <header class="iw-card-hd"><h3>冲突检查</h3><span class="iw-meta">0</span></header>
+          <div class="iw-card-bd" style="display:grid;gap:6px">
+            <div class="rail-row" style="border:0;padding:0"><span class="iw-state-dot" data-state="已发"></span><span class="t">同渠道 2 小时间隔</span><span class="iw-mono">通过</span></div>
+            <div class="rail-row" style="border:0;padding:0"><span class="iw-state-dot" data-state="已发"></span><span class="t">同标题重复</span><span class="iw-mono">通过</span></div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ═══ 发布 ═══════════════════════════════════════════════════════════ -->
+  <section class="view" id="view-publish" aria-labelledby="publish-title" hidden>
+    <div class="view-head">
+      <div class="eyebrow"><span class="line"></span>发布 · Publish</div>
+      <h1 id="publish-title">6 条已发，<br>1 条等你转人工。</h1>
+      <p class="sub">没有回执就不能写「已发布」。读数缺失时写「未归一」，不写 0。</p>
+    </div>
+
+    <div class="publish-stats">
+      <div class="iw-stat"><div class="k">已发布</div><div class="v">6 <small>条</small></div><div class="f"><span class="iw-delta-up">+2</span> 较上周 · 示例</div></div>
+      <div class="iw-stat"><div class="k">待审核</div><div class="v">3 <small>条</small></div><div class="f">2 条停在「一起修改」</div></div>
+      <div class="iw-stat"><div class="k">发布中</div><div class="v">1 <small>条</small></div><div class="f"><svg class="ic ic--sm"><use href="#i-clock"/></svg>知乎 · 已 02:14</div></div>
+      <div class="iw-stat"><div class="k">需要处理</div><div class="v" style="color:var(--iw-risk-ink)">1 <small>条</small></div><div class="f"><span class="iw-badge iw-badge--risk">转人工</span></div></div>
+    </div>
+
+    <div class="publish-bar">
+      <div class="iw-seg" id="pubFilter" role="group" aria-label="按状态筛选">
+        <button type="button" aria-pressed="true" data-pub="all">全部 11</button>
+        <button type="button" aria-pressed="false" data-pub="已发布">已发布 6</button>
+        <button type="button" aria-pressed="false" data-pub="待审核">待审核 3</button>
+        <button type="button" aria-pressed="false" data-pub="失败">失败 1</button>
+      </div>
+      <div class="right">
+        <button class="iw-btn iw-btn-sm iw-btn-secondary" type="button" data-action="sync">刷新回执</button>
+        <button class="iw-btn iw-btn-sm iw-btn-primary" type="button" data-view="content">去写新内容</button>
+      </div>
+    </div>
+
+    <div class="publish-table-card">
+      <div style="overflow-x:auto">
+        <table class="iw-table" id="pubTable">
+          <thead><tr><th>标题</th><th>渠道</th><th>状态</th><th>引擎</th><th>时间</th><th style="text-align:right">操作</th></tr></thead>
+          <tbody>
+            <tr data-status="已发布">
+              <td><span class="t-title">AI 剪辑的第三次浪潮</span></td>
+              <td><span class="iw-platform iw-platform--bili">B站</span></td>
+              <td><span class="iw-badge iw-badge--ok">已发布</span></td>
+              <td><span class="iw-mono">deepseek-v3</span></td>
+              <td><span class="iw-mono">11-17 20:00</span></td>
+              <td style="text-align:right"><button class="iw-btn iw-btn-sm iw-btn-ghost" type="button" data-action="receipt">回执</button></td>
+            </tr>
+            <tr data-status="已发布">
+              <td><span class="t-title">一个人做内容的第 100 天</span></td>
+              <td><span class="iw-platform iw-platform--xhs">小红书</span></td>
+              <td><span class="iw-badge iw-badge--ok">已发布</span></td>
+              <td><span class="iw-mono">deepseek-v3</span></td>
+              <td><span class="iw-mono">11-17 12:30</span></td>
+              <td style="text-align:right"><button class="iw-btn iw-btn-sm iw-btn-ghost" type="button" data-action="receipt">回执</button></td>
+            </tr>
+            <tr data-status="待审核">
+              <td><span class="t-title">我的 3 个失败选题</span></td>
+              <td><span class="iw-platform iw-platform--wechat">公众号</span></td>
+              <td><span class="iw-badge iw-badge--warn">待审核</span></td>
+              <td><span class="iw-mono">doubao-pro</span></td>
+              <td><span class="iw-mono">11-18 09:10</span></td>
+              <td style="text-align:right"><button class="iw-btn iw-btn-sm iw-btn-secondary" type="button" data-view="content">去审核</button></td>
+            </tr>
+            <tr data-status="待审核">
+              <td><span class="t-title">写作不是输出，是逼近</span></td>
+              <td><span class="iw-platform iw-platform--zhihu">知乎</span></td>
+              <td><span class="iw-badge iw-badge--accent">发布中</span></td>
+              <td><span class="iw-mono">deepseek-v3</span></td>
+              <td><span class="iw-mono">11-18 10:02</span></td>
+              <td style="text-align:right"><button class="iw-btn iw-btn-sm iw-btn-ghost" type="button" data-action="stop">停止</button></td>
+            </tr>
+            <tr data-status="失败">
+              <td><span class="t-title">周四直播的复盘</span></td>
+              <td><span class="iw-platform iw-platform--douyin">抖音</span></td>
+              <td><span class="iw-badge iw-badge--risk">失败转人工</span></td>
+              <td><span class="iw-mono">doubao-pro</span></td>
+              <td><span class="iw-mono">11-18 08:44</span></td>
+              <td style="text-align:right"><button class="iw-btn iw-btn-sm iw-btn-primary" type="button" data-action="human">转人工</button></td>
+            </tr>
+            <tr data-status="已发布">
+              <td><span class="t-title">凌晨两点删掉的 4000 字</span></td>
+              <td><span class="iw-platform iw-platform--xhs">小红书</span></td>
+              <td><span class="iw-badge iw-badge--ok">已发布</span></td>
+              <td><span class="iw-mono">deepseek-v3</span></td>
+              <td><span class="iw-mono">11-16 21:10</span></td>
+              <td style="text-align:right"><button class="iw-btn iw-btn-sm iw-btn-ghost" type="button" data-action="receipt">回执</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="publish-foot"><span id="pubCount">显示 6 / 11 条</span><span>·</span><span>回执同步于 10:06</span><span class="right">渠道读数 <span class="iw-badge iw-badge--warn">24h 后回采</span></span></div>
+    </div>
+  </section>
+
+  <!-- ═══ 复盘 ═══════════════════════════════════════════════════════════ -->
+  <section class="view" id="view-review" aria-labelledby="review-title" hidden>
+    <div class="view-head">
+      <div class="eyebrow"><span class="line"></span>复盘 · Review</div>
+      <h1 id="review-title">先看结构，<br>再看数字。</h1>
+      <p class="sub">读数只回答「发生了什么」。真正的复盘要回到母稿：开头、结构、删掉了什么。</p>
+    </div>
+
+    <div class="review-grid">
+      <div style="display:grid;gap:14px">
+        <section class="iw-card">
+          <header class="iw-card-hd"><h3>近 7 天发布</h3><span class="iw-meta">6 条</span><div class="right"><span class="iw-badge iw-badge--plain">示例数据</span></div></header>
+          <div class="iw-card-bd">
+            <div class="iw-chart-bars" role="img" aria-label="近 7 天发布量：12 日 2 条，13 日 1 条，14 日 0 条，15 日 1 条，16 日 2 条，17 日 0 条，18 日 0 条">
+              <div class="iw-chart-bar"><b>2</b><i style="height:38%"></i><span>12</span></div>
+              <div class="iw-chart-bar"><b>1</b><i style="height:19%"></i><span>13</span></div>
+              <div class="iw-chart-bar is-zero"><b>0</b><i style="height:3%"></i><span>14</span></div>
+              <div class="iw-chart-bar"><b>1</b><i style="height:19%"></i><span>15</span></div>
+              <div class="iw-chart-bar"><b>2</b><i style="height:38%"></i><span>16</span></div>
+              <div class="iw-chart-bar is-zero"><b>0</b><i style="height:3%"></i><span>17</span></div>
+              <div class="iw-chart-bar is-zero"><b>0</b><i style="height:3%"></i><span>18</span></div>
+            </div>
+            <div class="iw-chart-legend">
+              <span><i></i>已发布</span>
+              <span class="is-muted"><i></i>无发布</span>
+              <span style="margin-left:auto">口径：母稿首次成功回执 · 不含转发</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="iw-card">
+          <header class="iw-card-hd"><h3>哪条值得重写</h3><span class="iw-meta">按结构信号</span></header>
+          <div class="iw-card-bd">
+            <div class="insight-row"><span class="n">01</span><span class="t">「我的 3 个失败选题」——开头 12 秒仍在铺垫，建议把结论提到第一句。</span><span class="v down">-18%</span></div>
+            <div class="insight-row"><span class="n">02</span><span class="t">「AI 剪辑」——第 3 段的数字最具体，可提到开头做钩子。</span><span class="v up">+24%</span></div>
+            <div class="insight-row"><span class="n">03</span><span class="t">「凌晨两点删掉 4000 字」——结尾没有行动指令，可补一句「你最近删了什么」。</span><span class="v">持平</span></div>
+          </div>
+        </section>
+      </div>
+
+      <div style="display:grid;gap:14px">
+        <section class="iw-card">
+          <header class="iw-card-hd"><h3>本周结论</h3><span class="iw-meta">3 条</span></header>
+          <div class="iw-card-bd" style="display:grid;gap:8px">
+            <div class="iw-callout iw-callout--ok"><svg class="ic ic--sm" style="flex:none"><use href="#i-check"/></svg><span>观点类开头改用结论后，平均停留 +24%。继续保持。</span></div>
+            <div class="iw-callout iw-callout--warn"><svg class="ic ic--sm" style="flex:none"><use href="#i-alert"/></svg><span>教程类 3 条里有 2 条超过 6 分钟，完播率明显下降。</span></div>
+            <div class="iw-callout"><svg class="ic ic--sm" style="flex:none"><use href="#i-spark"/></svg><span>金句卡的收藏率是普通卡片的 2.3 倍，但样本只有 4 条。</span></div>
+          </div>
+        </section>
+
+        <section class="iw-card">
+          <header class="iw-card-hd"><h3>下一步</h3><span class="iw-meta">建议</span></header>
+          <div class="iw-card-bd">
+            <div class="iw-empty" style="padding:16px 12px;text-align:left">
+              下周只做一件事：把「失败选题」重写成 90 秒短版，开头先给结论。
+            </div>
+            <button class="iw-btn iw-btn-primary iw-btn-sm iw-btn-block" type="button" data-view="content" style="margin-top:9px">打开母稿 <svg class="ic ic--sm"><use href="#i-arrow"/></svg></button>
+            <div class="iw-meta" style="margin-top:10px;text-align:center">复盘数据为示例，不代表真实表现</div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 命令面板 -->
+<div class="cmdk" id="cmdk" role="dialog" aria-modal="true" aria-label="命令面板" hidden>
+  <div class="cmdk-scrim" data-close-cmdk></div>
+  <div class="cmdk-panel">
+    <div class="cmdk-input">
+      <svg class="ic"><use href="#i-search"/></svg>
+      <input id="cmdkInput" type="text" placeholder="搜索或输入命令…" aria-label="搜索或输入命令" autocomplete="off">
+      <kbd>ESC</kbd>
+    </div>
+    <div class="cmdk-list" id="cmdkList">
+      <div class="cmdk-group">跳转</div>
+      <button class="cmdk-item" type="button" data-cmd-view="ideas"><svg class="ic"><use href="#i-spark"/></svg>打开灵感墙<span class="k">G I</span></button>
+      <button class="cmdk-item" type="button" data-cmd-view="content"><svg class="ic"><use href="#i-pen"/></svg>打开内容工作区<span class="k">G C</span></button>
+      <button class="cmdk-item" type="button" data-cmd-view="schedule"><svg class="ic"><use href="#i-calendar"/></svg>打开排期<span class="k">G S</span></button>
+      <button class="cmdk-item" type="button" data-cmd-view="publish"><svg class="ic"><use href="#i-send"/></svg>打开发布中心<span class="k">G P</span></button>
+      <div class="cmdk-group">操作</div>
+      <button class="cmdk-item" type="button" data-cmd-action="new"><svg class="ic"><use href="#i-plus"/></svg>记一条新灵感<span class="k">⌘ N</span></button>
+      <button class="cmdk-item" type="button" data-cmd-action="theme"><svg class="ic"><use href="#i-sun"/></svg>切换明暗主题<span class="k">⌘ ⇧ L</span></button>
+    </div>
+    <div class="cmdk-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>↵</kbd> 执行</span>
+      <span style="margin-left:auto">本地命令 · 不联网</span>
+    </div>
+  </div>
+</div>
+
+<!-- 转人工抽屉 -->
+<div class="app-drawer" id="humanDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+  <div class="scrim" data-close-drawer></div>
+  <aside class="iw-drawer">
+    <header class="iw-drawer-hd">
+      <span class="iw-state-dot" data-state="草稿"></span>
+      <h2 id="drawerTitle">转人工 · 抖音</h2>
+      <div class="right"><button class="iw-icon-btn" type="button" data-close-drawer aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    </header>
+    <div class="iw-drawer-bd">
+      <div class="iw-callout iw-callout--risk" style="margin-bottom:14px"><svg class="ic ic--sm" style="flex:none"><use href="#i-alert"/></svg><span>渠道返回 401：授权已过期。其余 9 个渠道不受影响。</span></div>
+      <div class="iw-field fld">
+        <span class="iw-field-label">失败标题</span>
+        <input class="iw-input" value="周四直播的复盘" readonly>
+      </div>
+      <div class="iw-field fld">
+        <span class="iw-field-label">处理方式</span>
+        <select class="iw-select">
+          <option>重新授权后重试</option>
+          <option>改为手动发布</option>
+          <option>取消本次发布</option>
+        </select>
+      </div>
+      <div class="iw-field fld">
+        <span class="iw-field-label">备注（可选）</span>
+        <textarea class="iw-textarea" rows="3" placeholder="例如：等品牌方确认后再发"></textarea>
+      </div>
+      <div class="iw-meta" style="margin-top:8px">处理记录会写进内容时间线，不会自动重发。</div>
+    </div>
+    <footer class="iw-drawer-ft">
+      <button class="iw-btn iw-btn-primary iw-btn-sm" type="button" data-action="reauth">重新授权</button>
+      <button class="iw-btn iw-btn-ghost iw-btn-sm" type="button" data-close-drawer>稍后处理</button>
+      <span class="iw-mono" style="margin-left:auto;font-size:8.5px;color:var(--iw-ink-4)">LOCAL · 演示</span>
+    </footer>
+  </aside>
+</div>
+
+<div class="kit-toast" id="toast" role="status" aria-live="polite"><span class="iw-toast" id="toastText">已保存</span></div>
+
+<script src="kit.js"></script>
+</body>
+</html>

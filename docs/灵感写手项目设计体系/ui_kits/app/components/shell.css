@@ -1,0 +1,25 @@
+/* 应用壳 · 增量样式
+   在 kit.css 之后加载；只补充焦点可见性与窄屏行为，不重写骨架。 */
+
+.app-brand:focus-visible,
+.app-nav button:focus-visible,
+.app-kbd:focus-visible,
+.app-avatar:focus-visible {
+  outline: 2px solid var(--iw-accent);
+  outline-offset: 2px;
+  border-radius: var(--iw-radius-sm);
+}
+
+.app-nav { scrollbar-width: none; }
+.app-nav::-webkit-scrollbar { display: none; }
+
+@media (max-width: 760px) {
+  .app-brand span { display: none; }
+  .app-page { padding-left: 16px; padding-right: 16px; }
+  .app-kbd span { display: none; }
+  .app-kbd { width: 30px; padding: 0; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-top { transition: none; }
+}
