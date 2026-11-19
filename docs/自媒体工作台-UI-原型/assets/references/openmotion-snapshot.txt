@@ -1,0 +1,157 @@
+uid=1_0 RootWebArea "OpenDesign Motion — AI Video & Motion Design" url="http://127.0.0.1:56877/?session=project&project=project#project/project?v=1&t=0&tab=design&rc=0"
+  uid=1_1 banner
+    uid=1_2 button "收起侧边栏" expandable expanded
+    uid=1_3 navigation "页面导航"
+      uid=1_4 button "后退" disableable disabled
+      uid=1_5 button "前进" disableable disabled
+    uid=1_6 button "返回首页"
+    uid=1_7 link "加入 OpenMotion 飞书群" url="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=b6cs46dc-acb2-48ed-941d-c45642ead841"
+    uid=1_8 link "在 GitHub 查看 OpenMotion, 11,903 个 GitHub Star" url="https://github.com/nexu-io/openmotion"
+    uid=1_9 button "选择模型" expandable haspopup="dialog"
+  uid=1_10 navigation "应用导航"
+    uid=1_11 button "首页" expandable expanded haspopup="dialog" pressed
+    uid=1_12 button "资产"
+    uid=1_13 button "模板库"
+    uid=1_14 button "品牌套件"
+    uid=1_15 button "Skills"
+    uid=1_16 button "MCP · 接入 Agent"
+    uid=1_17 button "帮助"
+    uid=1_18 button "设置"
+    uid=1_19 button "模型供应商"
+    uid=1_20 button "账户菜单" expandable haspopup="menu"
+  uid=1_21 complementary "工作区导航"
+    uid=1_22 "首页"
+    uid=1_23 button "关闭项目列表" expandable expanded
+    uid=1_24 "项目"
+    uid=1_25 button "新建项目"
+    uid=1_26 searchbox "搜索项目"
+    uid=1_27 navigation "项目列表"
+      uid=1_28 button "OpenMotion 示例短片"
+      uid=1_29 button "「OpenMotion 示例短片」的操作" expandable haspopup="menu"
+    uid=1_30 button "全部项目"
+    uid=1_31 button "导入项目"
+  uid=1_32 status "自动保存已开启" atomic live="polite" relevant="additions text"
+  uid=1_34 textbox "项目名称" value="OpenMotion 示例短片"
+  uid=1_35 button "撤销" disableable disabled
+  uid=1_36 button "重做" disableable disabled
+  uid=1_37 button "版本历史" expandable haspopup="dialog"
+  uid=1_38 button "面板与布局" expandable haspopup="menu"
+  uid=1_39 button "MCP" expandable haspopup="dialog"
+  uid=1_40 button "导出" haspopup="dialog"
+  uid=1_41 generic
+    uid=1_42 separator "调整行高" orientation="horizontal" value="50" valuemax="100" valuemin="0" valuetext=""
+    uid=1_43 separator "调整列宽" orientation="vertical" value="50" valuemax="100" valuemin="0" valuetext=""
+    uid=1_44 separator "调整列宽" orientation="vertical" value="50" valuemax="100" valuemin="0" valuetext=""
+    uid=1_45 region "片段"
+      uid=1_46 navigation "左侧面板"
+        uid=1_47 button "展开左侧面板" expandable
+        uid=1_48 button "片段" expandable
+        uid=1_49 button "我的素材" expandable
+        uid=1_50 button "字幕" expandable
+        uid=1_51 button "转写" expandable
+        uid=1_52 button "官方动效库" expandable
+    uid=1_53 region "预览"
+      uid=1_54 tab "预览" selectable selected
+      uid=1_55 button "缩放: 100%" expandable haspopup="menu"
+      uid=1_56 button "沉浸预览" expandable
+      uid=1_57 tabpanel "预览"
+    uid=1_58 region "属性"
+      uid=1_59 navigation "右侧面板"
+        uid=1_60 button "展开右侧面板" expandable
+        uid=1_61 button "属性" expandable
+        uid=1_62 button "图层" expandable
+    uid=1_63 region "时间轴"
+      uid=1_64 tabpanel "时间轴"
+    uid=1_65 status atomic live="polite" relevant="additions text"
+      uid=1_66 "已打开图层"
+    uid=1_67 alert atomic live="assertive" relevant="additions text"
+    uid=1_68 generic
+      uid=1_69 generic "合成预览"
+        uid=1_70 Iframe "HyperFrames Composition"
+          uid=1_71 RootWebArea "OpenMotion Welcome" url="http://127.0.0.1:56877/api/projects/project/preview?__hf_shader_capture_scale=1&__hf_shader_loading=player"
+            uid=1_72 "OpenMotion"
+            uid=1_73 heading "Let’s create Motion design" level="1"
+            uid=1_74 "Great work starts here."
+            uid=1_75 "Introducing OpenMotion"
+            uid=1_76 "＋"
+            uid=1_77 "↖"
+            uid=1_78 "✦ Motion design⌄"
+            uid=1_79 "↑"
+            uid=1_80 "Introducing"
+            uid=1_81 "O"
+            uid=1_82 "p"
+            uid=1_83 "e"
+            uid=1_84 "n"
+            uid=1_85 "M"
+            uid=1_86 "o"
+            uid=1_87 "t"
+            uid=1_88 "i"
+            uid=1_89 "o"
+            uid=1_90 "n"
+            uid=1_91 "M"
+            uid=1_92 "O"
+            uid=1_93 "T"
+            uid=1_94 "I"
+            uid=1_95 "O"
+            uid=1_96 "N"
+      uid=1_97 generic "合成画布"
+      uid=1_98 slider "预览进度" orientation="horizontal" value="0" valuemax="37.29999923706055" valuemin="0" valuetext="0"
+      uid=1_99 "00:00"
+      uid=1_100 "/"
+      uid=1_101 "00:37"
+      uid=1_102 button "播放"
+      uid=1_103 button "静音" expandable haspopup="dialog"
+      uid=1_104 button "播放速度" expandable haspopup="menu"
+      uid=1_105 button "启用循环播放"
+    uid=1_106 generic
+      uid=1_107 button "选择" pressed
+      uid=1_108 button "分割" disableable disabled
+      uid=1_109 button "向左裁剪至播放头" disableable disabled
+      uid=1_110 button "向右裁剪至播放头" disableable disabled
+      uid=1_111 button "手动字幕"
+      uid=1_112 button "添加音乐"
+      uid=1_113 button "录音与转写" expandable haspopup="dialog"
+      uid=1_114 button "打开转写"
+      uid=1_115 button "吸附" pressed
+      uid=1_116 button "主轨磁吸"
+      uid=1_117 button "主轨联动"
+      uid=1_118 button "字幕显示设置" expandable haspopup="dialog"
+      uid=1_119 button "选择片段以缩放时间轴" disableable disabled
+      uid=1_120 button "时间轴适应宽度"
+      uid=1_121 button "缩小"
+      uid=1_122 slider "时间轴缩放" orientation="horizontal" value="36" valuemax="100" valuemin="0" valuetext="36"
+      uid=1_123 button "放大"
+      uid=1_124 generic
+        uid=1_125 "00:00"
+        uid=1_126 "."
+        uid=1_127 "00"
+        uid=1_128 "00:00"
+        uid=1_129 "00:05"
+        uid=1_130 "00:10"
+        uid=1_131 "00:15"
+        uid=1_132 "00:20"
+        uid=1_133 "00:25"
+        uid=1_134 "00:30"
+        uid=1_135 "00:35"
+        uid=1_136 "00:40"
+        uid=1_137 row "轨道 1 Welcome Intro，0.0 至 4.7 秒 Welcome Statement，4.7 至 7.8 秒 Welcome Gallery，7.8 至 10.7 秒 Welcome Reel，10.7 至 19.3 秒 Welcome Choice，19.3 至 25.5 秒 Welcome Editor，25.5 至 29.9 秒 Welcome Outro，29.9 至 37.3 秒" level="1"
+          uid=1_138 "V1"
+          uid=1_139 button "锁定轨道 · 轨道 1"
+          uid=1_140 button "隐藏轨道 1"
+          uid=1_141 button "删除轨道 · 轨道 1"
+          uid=1_142 button "Welcome Intro，0.0 至 4.7 秒" description="Space picks up. Up and Down choose a new track. Enter drops. Escape cancels." keyshortcuts="Space"
+          uid=1_143 button "Welcome Statement，4.7 至 7.8 秒" description="Space picks up. Up and Down choose a new track. Enter drops. Escape cancels." keyshortcuts="Space"
+          uid=1_144 button "Welcome Gallery，7.8 至 10.7 秒" description="Space picks up. Up and Down choose a new track. Enter drops. Escape cancels." keyshortcuts="Space"
+          uid=1_145 button "Welcome Reel，10.7 至 19.3 秒" description="Space picks up. Up and Down choose a new track. Enter drops. Escape cancels." keyshortcuts="Space"
+          uid=1_146 button "Welcome Choice，19.3 至 25.5 秒" description="Space picks up. Up and Down choose a new track. Enter drops. Escape cancels." keyshortcuts="Space"
+          uid=1_147 button "Welcome Editor，25.5 至 29.9 秒" description="Space picks up. Up and Down choose a new track. Enter drops. Escape cancels." keyshortcuts="Space"
+          uid=1_148 button "Welcome Outro，29.9 至 37.3 秒" description="Space picks up. Up and Down choose a new track. Enter drops. Escape cancels." keyshortcuts="Space"
+        uid=1_149 row "轨道 2 Welcome Soundtrack，0.0 至 37.3 秒" level="1"
+          uid=1_150 "A1"
+          uid=1_151 button "锁定轨道 · 轨道 2"
+          uid=1_152 button "静音 · 轨道 2" expandable haspopup="dialog"
+          uid=1_153 button "删除轨道 · 轨道 2"
+          uid=1_154 button "Welcome Soundtrack，0.0 至 37.3 秒" description="Space picks up. Up and Down choose a new track. Enter drops. Escape cancels." keyshortcuts="Space"
+      uid=1_155 separator "调整轨道控制区宽度" orientation="vertical" value="132" valuemax="320" valuemin="104" valuetext=""
+    uid=1_156 generic
+    uid=1_157 generic

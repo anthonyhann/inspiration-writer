@@ -72,6 +72,53 @@
   @media (max-width: 1240px) { .tpl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 900px) { .tpl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 600px) { .tpl-grid { grid-template-columns: minmax(0, 1fr); } }
+
+  .tpl-kinds { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; flex-wrap: wrap; }
+  .tpl-kinds .chip { height: 28px; }
+  .tpl-kinds .chip b { font-weight: 500; opacity: .55; margin-left: 4px; font-family: var(--font-mono); font-size: 10px; }
+  .tpl-filters { border: 1px solid var(--line); background: var(--panel); border-radius: var(--radius-lg); padding: 10px 12px; margin: 0 0 12px; display: grid; gap: 7px; }
+  .filter-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .filter-lbl { font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-4); letter-spacing: .04em; flex: none; width: 26px; }
+  .tpl-filters .chip-row { gap: 4px; }
+  .tpl-filters .chip { height: 24px; font-size: 10.5px; }
+  .tpl-search { margin-left: auto; display: flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 999px; padding: 0 9px; height: 28px; background: var(--bg); }
+  .tpl-search .ic { color: var(--ink-4); flex: none; }
+  .tpl-search input { border: 0; background: none; outline: 0; width: 170px; font-size: 11px; color: var(--ink); font-family: var(--font-body); }
+  .tpl-search input::placeholder { color: var(--ink-4); }
+  .tpl-count { font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-4); flex: none; }
+  .tpl-empty { padding: 34px 16px; text-align: center; color: var(--ink-3); border: 1px dashed var(--line); border-radius: var(--radius-lg); font-size: 12px; }
+  .vt-code { margin: 9px 0 6px; padding: 7px 8px; border: 1px solid currentColor; border-radius: 5px; font-family: var(--font-mono); font-size: 7.5px; line-height: 1.7; opacity: .72; border-color: color-mix(in oklab, currentColor 20%, transparent); }
+  .vt-code span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 700px) {
+    .filter-lbl { width: auto; }
+    .tpl-search { margin-left: 0; width: 100%; }
+    .tpl-search input { width: 100%; }
+    .tpl-count { margin-left: auto; }
+  }
+  .tpl-grid--video { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tpl-grid--image { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .vtpl-art { position: relative; aspect-ratio: 16 / 9; overflow: hidden; padding: 13px 14px; background: var(--fg); color: var(--bg); display: flex; flex-direction: column; justify-content: space-between; }
+  .vtpl-art.g2 { background: var(--surface); color: var(--fg); }
+  .vtpl-art.g3 { background: color-mix(in oklab, var(--accent) 16%, var(--surface)); color: var(--fg); }
+  .vtpl-art.g4 { background: color-mix(in oklab, var(--fg) 88%, var(--accent)); color: var(--bg); }
+  .vtpl-art .vt-k { font-family: var(--font-mono); font-size: 8px; letter-spacing: .12em; opacity: .5; }
+  .vtpl-art .vt-h { font-size: 17px; font-weight: 600; line-height: 1.2; letter-spacing: -.02em; max-width: 88%; }
+  .vtpl-art .vt-f { display: flex; align-items: center; gap: 5px; }
+  .vtpl-art .vt-f i { width: 12px; height: 2px; background: currentColor; opacity: .3; border-radius: 2px; }
+  .vtpl-art .vt-f i:nth-child(2) { opacity: .55; }
+  .vtpl-art .vt-f i:nth-child(3) { opacity: .85; }
+  .vtpl-art .vt-d { position: absolute; right: 10px; bottom: 9px; font-family: var(--font-mono); font-size: 8px; padding: 2px 5px; border-radius: 4px; background: color-mix(in oklab, var(--bg) 14%, transparent); }
+  .vtpl-art.g2 .vt-d { background: color-mix(in oklab, var(--fg) 8%, transparent); }
+  .itpl-art { position: relative; aspect-ratio: 4 / 3; overflow: hidden; padding: 14px; background: var(--surface); color: var(--fg); display: flex; flex-direction: column; justify-content: space-between; }
+  .itpl-art.g2 { background: var(--fg); color: var(--bg); }
+  .itpl-art.g3 { background: color-mix(in oklab, var(--accent) 12%, var(--surface)); }
+  .itpl-art .it-k { font-family: var(--font-mono); font-size: 8px; letter-spacing: .12em; opacity: .55; }
+  .itpl-art .it-h { font-size: 18px; font-weight: 600; line-height: 1.18; letter-spacing: -.02em; }
+  .itpl-art .it-r { height: 1px; background: currentColor; opacity: .18; }
+  .itpl-art .it-m { font-family: var(--font-mono); font-size: 8px; opacity: .5; }
+  @media (max-width: 1240px) { .tpl-grid--video { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tpl-grid--image { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 900px) { .tpl-grid--image { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .tpl-grid--video, .tpl-grid--image { grid-template-columns: minmax(0, 1fr); } }
 </style>
   <script src="assets/auth.js"></script>
 </head>
@@ -86,11 +133,17 @@
           <div>
             <div class="eyebrow">创作 · 模板库</div>
             <h1>模板库</h1>
-            <p class="lead">29 种结构，8 套配色。模板只管排版，不改你的语气。</p>
+            <p class="lead" data-tpl-lead>29 种图文结构，10 套视频镜头，7 套图片版式。模板只管排版，不改你的语气。</p>
           </div>
         </div>
 
-        <div class="tpl-bar">
+        <div class="tpl-kinds" data-tpl-kind role="tablist" aria-label="模板类型">
+          <button class="chip is-on" type="button" data-kind="article" aria-pressed="true">图文模板 <b>29</b></button>
+          <button class="chip" type="button" data-kind="video" aria-pressed="false">视频模板 <b>10</b></button>
+          <button class="chip" type="button" data-kind="image" aria-pressed="false">图片模板 <b>7</b></button>
+        </div>
+
+        <div class="tpl-bar" data-article-bar>
           <div class="chip-row" data-cat role="group" aria-label="按结构筛选">
             <button class="chip is-on" type="button" data-c="all">全部 29</button>
             <button class="chip" type="button" data-c="观点评论">观点评论</button>
@@ -115,7 +168,7 @@
           </div>
         </div>
 
-        <div class="tpl-grid" data-grid data-od-id="templates-grid">
+        <div class="tpl-grid" data-grid data-article-grid data-od-id="templates-grid">
           <article class="tpl" data-cat="观点评论" data-tpl="三条分水岭">
             <div class="tpl-art v1"><div class="tagline">观点评论 · 001</div><div class="rule"></div><div class="num">03</div><div class="big">AI 编程工具的<br>三条分水岭</div></div>
             <div class="tpl-meta">
@@ -189,12 +242,166 @@
           </article>
         </div>
 
-        <div class="row-between mt-4">
+        <div class="row-between mt-4" data-article-foot>
           <span class="mono" style="color:var(--ink-4)" data-grid-meta>显示 8 / 29 个结构 · 当前配色 石墨</span>
           <div class="row" style="gap:4px">
             <button class="btn btn-ghost btn-sm" type="button">上一页</button>
             <button class="btn btn-secondary btn-sm" type="button">下一页</button>
           </div>
+        </div>
+
+        <div class="tpl-filters" data-video-bar hidden>
+          <div class="filter-line">
+            <span class="filter-lbl">场景</span>
+            <div class="chip-row" data-vscene role="group" aria-label="按场景筛选视频模板">
+              <button class="chip is-on" type="button" data-vc="all">全部 10</button>
+              <button class="chip" type="button" data-vc="product">产品视频</button>
+              <button class="chip" type="button" data-vc="narrated">口播讲解</button>
+              <button class="chip" type="button" data-vc="explainer">动画解说</button>
+              <button class="chip" type="button" data-vc="industry">行业模板</button>
+              <button class="chip" type="button" data-vc="visual">视觉艺术</button>
+              <button class="chip" type="button" data-vc="vlog">生活 Vlog</button>
+            </div>
+          </div>
+          <div class="filter-line">
+            <span class="filter-lbl">风格</span>
+            <div class="chip-row" data-vstyle role="group" aria-label="按风格筛选视频模板">
+              <button class="chip is-on" type="button" data-vs="all">全部风格</button>
+              <button class="chip" type="button" data-vs="editorial">现代图文</button>
+              <button class="chip" type="button" data-vs="paper">纸面透视</button>
+              <button class="chip" type="button" data-vs="dark3d">深色 3D</button>
+              <button class="chip" type="button" data-vs="console">科技控制台</button>
+              <button class="chip" type="button" data-vs="vivid">鲜色角色</button>
+              <button class="chip" type="button" data-vs="kinetic">活力色彩</button>
+            </div>
+          </div>
+          <div class="filter-line">
+            <span class="filter-lbl">类型</span>
+            <div class="chip-row" data-vtype role="group" aria-label="按类型筛选视频模板">
+              <button class="chip is-on" type="button" data-vt="all">全部类型</button>
+              <button class="chip" type="button" data-vt="full">完整模板</button>
+              <button class="chip" type="button" data-vt="fragment">动效片段</button>
+            </div>
+          </div>
+          <div class="filter-line">
+            <span class="filter-lbl">画幅</span>
+            <div class="chip-row" data-vratio role="group" aria-label="按画幅筛选视频模板">
+              <button class="chip is-on" type="button" data-vr="all">全部画幅</button>
+              <button class="chip" type="button" data-vr="16:9">16:9</button>
+              <button class="chip" type="button" data-vr="9:16">9:16</button>
+              <button class="chip" type="button" data-vr="1:1">1:1</button>
+            </div>
+            <div class="tpl-search">
+              <svg class="ic" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.4"></circle><path d="m10.6 10.6 3 3"></path></svg>
+              <input type="search" data-vsearch placeholder="按名称、风格或标签搜索…" aria-label="搜索视频模板">
+            </div>
+            <span class="tpl-count" data-vcount>10 / 10</span>
+          </div>
+        </div>
+        <div class="tpl-empty" data-video-empty hidden>没有匹配的视频模板，换个场景、类型或画幅。</div>
+        <div class="tpl-grid tpl-grid--video" data-video-grid hidden>
+          <article class="tpl" data-tpl="二十四秒讲清一件事" data-vtype="full" data-vcat="narrated" data-vstyle="editorial" data-vratio="9:16" data-vtags="口播 现代图文 竖屏">
+            <div class="vtpl-art g1"><div class="vt-k">口播 · 9:16</div><div class="vt-h">二十四秒<br>讲清一件事</div><div class="vt-f"><i></i><i></i><i></i></div><span class="vt-d">00:24 · 6 镜</span></div>
+            <div class="tpl-meta"><div class="r1"><h3>二十四秒讲清一件事</h3><span class="mono">V01</span></div><div class="r2"><span>口播讲解</span><span class="dot-sep"></span><span>现代图文 · 9:16</span></div><div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open-video="二十四秒讲清一件事">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use-video="二十四秒讲清一件事">用这个</button></div></div>
+          </article>
+          <article class="tpl" data-tpl="开箱：新工具第一晚" data-vtype="full" data-vcat="product" data-vstyle="kinetic" data-vratio="16:9" data-vtags="开箱 产品 活力色彩">
+            <div class="vtpl-art g2"><div class="vt-k">纪录 · 16:9</div><div class="vt-h">开箱：<br>新工具第一晚</div><div class="vt-f"><i></i><i></i><i></i></div><span class="vt-d">00:40 · 8 镜</span></div>
+            <div class="tpl-meta"><div class="r1"><h3>开箱：新工具第一晚</h3><span class="mono">V02</span></div><div class="r2"><span>产品视频</span><span class="dot-sep"></span><span>活力色彩 · 16:9</span></div><div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open-video="开箱：新工具第一晚">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use-video="开箱：新工具第一晚">用这个</button></div></div>
+          </article>
+          <article class="tpl" data-tpl="三条分水岭 · 竖屏" data-vtype="full" data-vcat="narrated" data-vstyle="paper" data-vratio="9:16" data-vtags="观点 纸面透视 竖屏">
+            <div class="vtpl-art g3"><div class="vt-k">观点 · 9:16</div><div class="vt-h">三条<br>分水岭</div><div class="vt-f"><i></i><i></i><i></i></div><span class="vt-d">00:24 · 6 镜</span></div>
+            <div class="tpl-meta"><div class="r1"><h3>三条分水岭 · 竖屏</h3><span class="mono">V03</span></div><div class="r2"><span>口播讲解</span><span class="dot-sep"></span><span>纸面透视 · 9:16</span></div><div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open-video="三条分水岭 · 竖屏">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use-video="三条分水岭 · 竖屏">用这个</button></div></div>
+          </article>
+          <article class="tpl" data-tpl="一周复盘 · 数字卡" data-vtype="full" data-vcat="explainer" data-vstyle="dark3d" data-vratio="9:16" data-vtags="复盘 数据 深色3D">
+            <div class="vtpl-art g4"><div class="vt-k">复盘 · 9:16</div><div class="vt-h">一周复盘<br>数字卡</div><div class="vt-f"><i></i><i></i><i></i></div><span class="vt-d">00:30 · 5 镜</span></div>
+            <div class="tpl-meta"><div class="r1"><h3>一周复盘 · 数字卡</h3><span class="mono">V04</span></div><div class="r2"><span>动画解说</span><span class="dot-sep"></span><span>深色 3D · 9:16</span></div><div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open-video="一周复盘 · 数字卡">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use-video="一周复盘 · 数字卡">用这个</button></div></div>
+          </article>
+          <article class="tpl" data-tpl="教程：三步改稿" data-vtype="full" data-vcat="industry" data-vstyle="paper" data-vratio="16:9" data-vtags="教程 行业 纸面透视">
+            <div class="vtpl-art g2"><div class="vt-k">教程 · 16:9</div><div class="vt-h">三步<br>改稿</div><div class="vt-f"><i></i><i></i><i></i></div><span class="vt-d">00:45 · 7 镜</span></div>
+            <div class="tpl-meta"><div class="r1"><h3>教程：三步改稿</h3><span class="mono">V05</span></div><div class="r2"><span>行业模板</span><span class="dot-sep"></span><span>纸面透视 · 16:9</span></div><div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open-video="教程：三步改稿">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use-video="教程：三步改稿">用这个</button></div></div>
+          </article>
+          <article class="tpl" data-tpl="口播开场 · 反常识" data-vtype="fragment" data-vcat="narrated" data-vstyle="editorial" data-vratio="9:16" data-vtags="口播 开场 现代图文">
+            <div class="vtpl-art g1"><div class="vt-k">口播 · 9:16</div><div class="vt-h">反常识<br>开场</div><div class="vt-f"><i></i><i></i><i></i></div><span class="vt-d">00:15 · 3 镜</span></div>
+            <div class="tpl-meta"><div class="r1"><h3>口播开场 · 反常识</h3><span class="mono">V06</span></div><div class="r2"><span>口播讲解</span><span class="dot-sep"></span><span>现代图文 · 9:16</span></div><div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open-video="口播开场 · 反常识">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use-video="口播开场 · 反常识">用这个</button></div></div>
+          </article>
+          <article class="tpl" data-tpl="数据口播 · 三条曲线" data-vtype="full" data-vcat="explainer" data-vstyle="console" data-vratio="16:9" data-vtags="数据 口播 科技控制台">
+            <div class="vtpl-art g3"><div class="vt-k">数据 · 16:9</div><div class="vt-h">三条曲线<br>一条结论</div><div class="vt-f"><i></i><i></i><i></i></div><span class="vt-d">00:30 · 5 镜</span></div>
+            <div class="tpl-meta"><div class="r1"><h3>数据口播 · 三条曲线</h3><span class="mono">V07</span></div><div class="r2"><span>动画解说</span><span class="dot-sep"></span><span>科技控制台 · 16:9</span></div><div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open-video="数据口播 · 三条曲线">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use-video="数据口播 · 三条曲线">用这个</button></div></div>
+          </article>
+          <article class="tpl" data-tpl="教程 · 一屏三步" data-vtype="fragment" data-vcat="explainer" data-vstyle="kinetic" data-vratio="9:16" data-vtags="教程 活力色彩 竖屏">
+            <div class="vtpl-art g4"><div class="vt-k">教程 · 9:16</div><div class="vt-h">一屏<br>三步</div><div class="vt-f"><i></i><i></i><i></i></div><span class="vt-d">00:20 · 4 镜</span></div>
+            <div class="tpl-meta"><div class="r1"><h3>教程 · 一屏三步</h3><span class="mono">V08</span></div><div class="r2"><span>动画解说</span><span class="dot-sep"></span><span>活力色彩 · 9:16</span></div><div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open-video="教程 · 一屏三步">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use-video="教程 · 一屏三步">用这个</button></div></div>
+          </article>
+          <article class="tpl" data-tpl="代码可视化 · 终端流" data-vtype="fragment" data-vcat="visual" data-vstyle="console" data-vratio="16:9" data-vtags="代码动画 代码可视化 深色 终端">
+            <div class="vtpl-art g4"><div class="vt-k">代码动画 · 16:9</div><div class="vt-code"><span>const cut = await ai.cut("scene-03")</span><span>timeline.insert(cut, { fx: "terminal" })</span><span>render({ ratio: "16:9" })</span></div><div class="vt-h">代码<br>可视化</div><div class="vt-f"><i></i><i></i><i></i></div><span class="vt-d">00:18 · 4 镜</span></div>
+            <div class="tpl-meta"><div class="r1"><h3>代码可视化 · 终端流</h3><span class="mono">V09</span></div><div class="r2"><span>视觉艺术</span><span class="dot-sep"></span><span>科技控制台 · 16:9</span></div><div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open-video="代码可视化 · 终端流">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use-video="代码可视化 · 终端流">用这个</button></div></div>
+          </article>
+          <article class="tpl" data-tpl="工作日记录 · 一天" data-vtype="full" data-vcat="vlog" data-vstyle="vivid" data-vratio="16:9" data-vtags="Vlog 生活 工作台 鲜色">
+            <div class="vtpl-art g1"><div class="vt-k">Vlog · 16:9</div><div class="vt-h">工作日<br>记录</div><div class="vt-f"><i></i><i></i><i></i></div><span class="vt-d">00:30 · 5 镜</span></div>
+            <div class="tpl-meta"><div class="r1"><h3>工作日记录 · 一天</h3><span class="mono">V10</span></div><div class="r2"><span>生活 Vlog</span><span class="dot-sep"></span><span>鲜色角色 · 16:9</span></div><div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open-video="工作日记录 · 一天">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use-video="工作日记录 · 一天">用这个</button></div></div>
+          </article>
+        </div>
+
+        <div class="tpl-filters" data-image-bar hidden>
+          <div class="filter-line">
+            <span class="filter-lbl">用途</span>
+            <div class="chip-row" data-icat role="group" aria-label="按用途筛选图片模板">
+              <button class="chip is-on" type="button" data-ic="all">全部 7</button>
+              <button class="chip" type="button" data-ic="cover">封面首图</button>
+              <button class="chip" type="button" data-ic="data">数据图表</button>
+              <button class="chip" type="button" data-ic="quote">金句卡片</button>
+              <button class="chip" type="button" data-ic="steps">步骤图</button>
+              <button class="chip" type="button" data-ic="compare">对比清单</button>
+              <button class="chip" type="button" data-ic="podcast">播客封面</button>
+              <button class="chip" type="button" data-ic="code">代码卡</button>
+            </div>
+          </div>
+          <div class="filter-line">
+            <span class="filter-lbl">画幅</span>
+            <div class="chip-row" data-iratio role="group" aria-label="按画幅筛选图片模板">
+              <button class="chip is-on" type="button" data-ir="all">全部画幅</button>
+              <button class="chip" type="button" data-ir="3:4">3:4</button>
+              <button class="chip" type="button" data-ir="1:1">1:1</button>
+              <button class="chip" type="button" data-ir="4:3">4:3</button>
+              <button class="chip" type="button" data-ir="16:9">16:9</button>
+            </div>
+            <div class="tpl-search">
+              <svg class="ic" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.4"></circle><path d="m10.6 10.6 3 3"></path></svg>
+              <input type="search" data-isearch placeholder="按名称、用途或标签搜索…" aria-label="搜索图片模板">
+            </div>
+            <span class="tpl-count" data-icount>7 / 7</span>
+          </div>
+        </div>
+        <div class="tpl-empty" data-image-empty hidden>没有匹配的图片模板，换个用途或画幅。</div>
+        <div class="tpl-grid tpl-grid--image" data-image-grid hidden>
+          <article class="tpl" data-tpl="三条分水岭 · 封面" data-icat="cover" data-iratio="3:4" data-itags="封面 首图 大字">
+            <div class="itpl-art g1"><div class="it-k">封面 · 3:4</div><div class="it-h">AI 编程工具的<br>三条分水岭</div><div class="it-r"></div><div class="it-m">观点 · 大字封面</div></div>
+            <div class="tpl-meta"><div class="r1"><h3>三条分水岭 · 封面</h3><span class="mono">I01</span></div><div class="r2"><span>封面首图</span><span class="dot-sep"></span><span>3:4</span></div><div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open-image="三条分水岭 · 封面">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use-image="三条分水岭 · 封面">用这个</button></div></div>
+          </article>
+          <article class="tpl" data-tpl="一周实验 · 数据卡" data-icat="data" data-iratio="4:3" data-itags="数据 信息图 复盘">
+            <div class="itpl-art g3"><div class="it-k">信息图 · 4:3</div><div class="it-h">一周实验<br>7 发 3 达标</div><div class="it-r"></div><div class="it-m">+182 关注 · 复盘</div></div>
+            <div class="tpl-meta"><div class="r1"><h3>一周实验 · 数据卡</h3><span class="mono">I02</span></div><div class="r2"><span>数据图表</span><span class="dot-sep"></span><span>4:3</span></div><div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open-image="一周实验 · 数据卡">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use-image="一周实验 · 数据卡">用这个</button></div></div>
+          </article>
+          <article class="tpl" data-tpl="引用卡 · 单句" data-icat="quote" data-iratio="1:1" data-itags="金句 引用 方图">
+            <div class="itpl-art g2"><div class="it-k">金句 · 1:1</div><div class="it-h">「先让它动，<br>再让它稳。」</div><div class="it-r"></div><div class="it-m">观点 · 单句卡</div></div>
+            <div class="tpl-meta"><div class="r1"><h3>引用卡 · 单句</h3><span class="mono">I03</span></div><div class="r2"><span>金句卡片</span><span class="dot-sep"></span><span>1:1</span></div><div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open-image="引用卡 · 单句">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use-image="引用卡 · 单句">用这个</button></div></div>
+          </article>
+          <article class="tpl" data-tpl="教程步骤 · 三格" data-icat="steps" data-iratio="3:4" data-itags="步骤 教程">
+            <div class="itpl-art g1"><div class="it-k">步骤图 · 3:4</div><div class="it-h">改稿的<br>三个动作</div><div class="it-r"></div><div class="it-m">删 · 换 · 收</div></div>
+            <div class="tpl-meta"><div class="r1"><h3>教程步骤 · 三格</h3><span class="mono">I04</span></div><div class="r2"><span>步骤图</span><span class="dot-sep"></span><span>3:4</span></div><div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open-image="教程步骤 · 三格">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use-image="教程步骤 · 三格">用这个</button></div></div>
+          </article>
+          <article class="tpl" data-tpl="复盘 · 前后对比" data-icat="compare" data-iratio="4:3" data-itags="对比 复盘">
+            <div class="itpl-art g3"><div class="it-k">对比图 · 4:3</div><div class="it-h">改前 12 分钟<br>改后 4 分钟</div><div class="it-r"></div><div class="it-m">流程 · 前后对比</div></div>
+            <div class="tpl-meta"><div class="r1"><h3>复盘 · 前后对比</h3><span class="mono">I05</span></div><div class="r2"><span>对比清单</span><span class="dot-sep"></span><span>4:3</span></div><div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open-image="复盘 · 前后对比">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use-image="复盘 · 前后对比">用这个</button></div></div>
+          </article>
+          <article class="tpl" data-tpl="播客封面 · 声波" data-icat="podcast" data-iratio="1:1" data-itags="播客 封面 声波">
+            <div class="itpl-art g2"><div class="it-k">封面 · 1:1</div><div class="it-h">灵感写手<br>播客</div><div class="it-r"></div><div class="it-m">声波 · EP. 12</div></div>
+            <div class="tpl-meta"><div class="r1"><h3>播客封面 · 声波</h3><span class="mono">I06</span></div><div class="r2"><span>播客封面</span><span class="dot-sep"></span><span>1:1</span></div><div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open-image="播客封面 · 声波">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use-image="播客封面 · 声波">用这个</button></div></div>
+          </article>
+          <article class="tpl" data-tpl="代码截图卡 · 终端" data-icat="code" data-iratio="16:9" data-itags="代码 截图 控制台">
+            <div class="itpl-art g2"><div class="it-k">代码卡 · 16:9</div><div class="it-h">$ ai cut<br>scene-03</div><div class="it-r"></div><div class="it-m">代码 · 终端流</div></div>
+            <div class="tpl-meta"><div class="r1"><h3>代码截图卡 · 终端</h3><span class="mono">I07</span></div><div class="r2"><span>代码卡</span><span class="dot-sep"></span><span>16:9</span></div><div class="tpl-acts"><button class="btn btn-ghost btn-sm" type="button" data-open-image="代码截图卡 · 终端">预览</button><button class="btn btn-secondary btn-sm" type="button" data-use-image="代码截图卡 · 终端">用这个</button></div></div>
+          </article>
         </div>
 
         <p class="hint mt-3">点击卡片里的文字即可改样例；2x / 4x 导出会按渠道尺寸重排，不拉伸字体。</p>
@@ -315,6 +522,95 @@
     toast("已套用，正在打开工作区");
     setTimeout(() => { location.href = "studio.html"; }, 600);
   });
+
+
+  const kinds = $$("[data-tpl-kind] .chip");
+  const vState = { scene: "all", style: "all", type: "all", ratio: "all", q: "" };
+  const iState = { cat: "all", ratio: "all", q: "" };
+  const applyVideo = () => {
+    let n = 0;
+    $$("[data-video-grid] .tpl").forEach((t) => {
+      const hay = (t.innerText + " " + (t.dataset.vtags || "")).toLowerCase();
+      const ok = (vState.scene === "all" || t.dataset.vcat === vState.scene)
+        && (vState.style === "all" || t.dataset.vstyle === vState.style)
+        && (vState.type === "all" || t.dataset.vtype === vState.type)
+        && (vState.ratio === "all" || t.dataset.vratio === vState.ratio)
+        && (!vState.q || hay.includes(vState.q));
+      t.hidden = !ok;
+      if (ok) n++;
+    });
+    const c = $("[data-vcount]"); if (c) c.textContent = `${n} / 10`;
+    const e = $("[data-video-empty]"); if (e) e.hidden = n > 0;
+  };
+  const applyImage = () => {
+    let n = 0;
+    $$("[data-image-grid] .tpl").forEach((t) => {
+      const hay = (t.innerText + " " + (t.dataset.itags || "")).toLowerCase();
+      const ok = (iState.cat === "all" || t.dataset.icat === iState.cat)
+        && (iState.ratio === "all" || t.dataset.iratio === iState.ratio)
+        && (!iState.q || hay.includes(iState.q));
+      t.hidden = !ok;
+      if (ok) n++;
+    });
+    const c = $("[data-icount]"); if (c) c.textContent = `${n} / 7`;
+    const e = $("[data-image-empty]"); if (e) e.hidden = n > 0;
+  };
+  $$("[data-vc]").forEach((b) => b.addEventListener("click", () => {
+    vState.scene = b.dataset.vc;
+    $$("[data-vc]").forEach((x) => { x.classList.toggle("is-on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+    applyVideo();
+  }));
+  $$("[data-vs]").forEach((b) => b.addEventListener("click", () => {
+    vState.style = b.dataset.vs;
+    $$("[data-vs]").forEach((x) => { x.classList.toggle("is-on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+    applyVideo();
+  }));
+  $$("[data-vt]").forEach((b) => b.addEventListener("click", () => {
+    vState.type = b.dataset.vt;
+    $$("[data-vt]").forEach((x) => { x.classList.toggle("is-on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+    applyVideo();
+  }));
+  $$("[data-vr]").forEach((b) => b.addEventListener("click", () => {
+    vState.ratio = b.dataset.vr;
+    $$("[data-vr]").forEach((x) => { x.classList.toggle("is-on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+    applyVideo();
+  }));
+  $("[data-vsearch]").addEventListener("input", (e) => { vState.q = e.target.value.trim().toLowerCase(); applyVideo(); });
+  $$("[data-ic]").forEach((b) => b.addEventListener("click", () => {
+    iState.cat = b.dataset.ic;
+    $$("[data-ic]").forEach((x) => { x.classList.toggle("is-on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+    applyImage();
+  }));
+  $$("[data-ir]").forEach((b) => b.addEventListener("click", () => {
+    iState.ratio = b.dataset.ir;
+    $$("[data-ir]").forEach((x) => { x.classList.toggle("is-on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+    applyImage();
+  }));
+  $("[data-isearch]").addEventListener("input", (e) => { iState.q = e.target.value.trim().toLowerCase(); applyImage(); });
+  const kindLead = { article: "29 种图文结构，46 套模板。模板只管排版，不改你的语气。", video: "10 套镜头结构，从开场到收束。套用后进入剪辑，改提示词就能重生成。", image: "7 套封面与配图，按渠道比例排好。套用后回到写稿台换标题。" };
+  const setKind = (kind) => {
+    kinds.forEach((b) => { const on = b.dataset.kind === kind; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", String(on)); });
+    $("[data-article-bar]").hidden = kind !== "article";
+    const articleFoot = $("[data-article-foot]");
+    if (articleFoot) articleFoot.hidden = kind !== "article";
+    $("[data-article-grid]").hidden = kind !== "article";
+    $("[data-video-bar]").hidden = kind !== "video";
+    $("[data-image-bar]").hidden = kind !== "image";
+    $("[data-video-grid]").hidden = kind !== "video";
+    $("[data-image-grid]").hidden = kind !== "image";
+    if (kind === "video") applyVideo();
+    if (kind === "image") applyImage();
+    $("[data-tpl-lead]").textContent = kindLead[kind] || kindLead.article;
+  };
+  kinds.forEach((b) => b.addEventListener("click", () => setKind(b.dataset.kind)));
+  $$("[data-open-video]").forEach((b) => b.addEventListener("click", () => toast(`预览 ${b.dataset.openVideo} · 24 秒 / 6 镜（示例）`)));
+  $$("[data-open-image]").forEach((b) => b.addEventListener("click", () => toast(`预览 ${b.dataset.openImage} · 封面样例（示例）`)));
+  $$("[data-use-video]").forEach((b) => b.addEventListener("click", () => {
+    location.href = "edit.html?template=" + encodeURIComponent(b.dataset.useVideo) + "&title=" + encodeURIComponent(b.dataset.useVideo);
+  }));
+  $$("[data-use-image]").forEach((b) => b.addEventListener("click", () => {
+    location.href = "studio.html?from=templates&image=" + encodeURIComponent(b.dataset.useImage);
+  }));
 
 })();
 </script>

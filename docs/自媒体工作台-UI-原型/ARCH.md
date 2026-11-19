@@ -1,8 +1,9 @@
-# 灵感写手 · 技术文档（ARCH）v1.1（与 v2 原型对齐）
+# 灵感写手 · 技术文档（ARCH）v1.2（与 v2 原型对齐）
 
 > 开发依据。与 [PRD.md](./PRD.md) 配套：PRD 定「做什么/长什么样」，本文档定「怎么实现、约束在哪」。
 > 当前状态：M0 已完成（packages/core ops DSL + 时间线，7/7 测试绿）。
-> 当前交互原型：[v2/index.html](./v2/index.html)（13 页，见 §2.2 路由映射）；**设计规范真源**：`../灵感写手项目设计体系/`（DESIGN.md / COMPONENTS.md / IMPLEMENTATION.md / colors_and_type.css 设计令牌 / components.css 组件样式 / theme.json）——前端实现直接接入该体系（令牌分层与主题启动见 IMPLEMENTATION.md），不再自定样式。
+> 当前交互原型：[v2/index.html](./v2/index.html)（**14 页，见 §2.2 路由映射**；`assets/references/` 为 open design 参考图）；**设计规范真源**：`../灵感写手项目设计体系/`（DESIGN.md / COMPONENTS.md / IMPLEMENTATION.md / colors_and_type.css 设计令牌 / components.css 组件样式 / theme.json）——前端实现直接接入该体系（令牌分层与主题启动见 IMPLEMENTATION.md），不再自定样式。
+> v1.2 变更（吸收原型 v2.1）：**新增剪辑（edit）页**的工程实现设计（§5.8：三轨时间线+AI 导演+MP4 导出）；路由映射 14 页；数据模型/ops/API 补剪辑域；里程碑 M3 并入剪辑页。
 > v1.1 变更：鉴权模型改本机账号+会话（含 API）、新增 §2.2 原型页面↔路由映射、数据模型补本机账号表、发布中心 ego 术语对齐。
 
 ---
@@ -46,7 +47,7 @@ agent ──MCP(Streamable HTTP)──▶ packages/mcp ──▶ 同一 service 
 - 密码：本机argon2/scrypt 哈希落 `settings` 表，绝不明文；无云端、无找回邮箱——重置=本机验证后重设
 - MCP：独立长令牌（不依赖浏览器会话），设置页可重置
 
-### 2.2 原型页面 ↔ Web 路由映射（13 页）
+### 2.2 原型页面 ↔ Web 路由映射（14 页）
 
 | 原型 v2 | 路由 | 说明 |
 |---|---|---|
@@ -54,7 +55,8 @@ agent ──MCP(Streamable HTTP)──▶ packages/mcp ──▶ 同一 service 
 | index.html | `/`（灵感） | 输入台/墙/收集箱/节奏/继续/助手面板 |
 | content.html | `/content` | 作品看板/表格 |
 | studio.html | `/studio/:itemId` | 写稿台（五步流程主战场） |
-| templates.html | `/templates` | 模版库 29×8 |
+| edit.html | `/edit/:itemId` | 剪辑（AI 导演 + 三轨时间线 + MP4 导出） |
+| templates.html | `/templates` | 模版库 46 套三型 |
 | style.html | `/style` | 风格卡 + 渠道特性卡 |
 | schedule.html | `/schedule` | 月历/事件抽屉/待发 |
 | publish.html | `/publish` | 四列看板/审核抽屉 |
@@ -90,7 +92,6 @@ metrics(id PK, item_id, platform, at, views, likes, comments, shares, saves,
       tier TEXT, external_id)    -- tier=读数口径五档，external_id 判导入去重
 skills(id PK, name, rule, source, status, created_at)
 styles(id PK, name, category, card JSON, reference, source, created_at)
-templates(id PK, name, category, platform, schema JSON, thumb, builtin)
 hotspots(id PK, source, track, title, heat, url, cover_path, body, author,
       metrics JSON, metrics_tier, fetched_at, dedup_key, keyword,
       risk_paused)                 -- 采集结果统一表（赛道爆文+作者文章）；dedup_key=标题归一哈希
@@ -98,7 +99,11 @@ collect_jobs(id PK, kind(track|author), params JSON, status, done/total, per_sou
 fact_cards(id PK, source_item_id, facts JSON, structure JSON, created_at)  -- 二创事实卡
 media_jobs(id PK, item_id, kind(video|audio), asset_path, transcript, segments JSON,
       style, status, stage, error, created_at)                            -- 音视频转写
-templates(id PK, style_key, palette_key, category, slots JSON, builtin, version)
+edit_projects(id PK, item_id, timeline JSON, exported_path, export_meta JSON,
+      status, created_at, updated_at)   -- 剪辑工程：timeline={tracks:[{kind:video|text|audio,
+      clips:[{id, asset?, shot?, text?, start_ms, dur_ms, fx}]}]}，导演指令改此 JSON（走 ops 可撤回）
+templates(id PK, style_key, palette_key, kind(shot|layout|cover), slots JSON, builtin, version)
+      -- 46 套三型：shot=视频镜头结构 8 / layout=图片版式 7 / cover=封面配图
       -- 29 风格 × 8 配色；style_key∈{杂志,便签,极简线,手账,撞色块,暗夜,报纸,胶片,标签,
       --  奶油,复古,森系,ins,日系,韩系,极简,波普,文艺,轻奢,商务,科技,教育,医疗,财经,法律,美食,旅游,时尚,母婴}
       -- palette_key∈{珊瑚,抹茶,水墨,琥珀,梅子,青石,铁锈,松针}
@@ -143,6 +148,12 @@ to_recreate {hotspotId, channel?}         # 送去二创：拆事实卡→生成
 export_selection {hotspotIds[], format: csv|json|markdown}
 polish_local {draftId}                    # 端侧 1.5B 润色（可回退，落时间线）
 transcribe_media {itemId, style, prompt?} # 音视频转文档任务
+
+剪辑域（M3）：
+import_script_to_edit {itemId}            # 写稿台分镜 → 剪辑时间线（一键铺轨）
+director_edit {itemId, instruction}       # AI 导演指令 → 时间线 ops（改镜/改字幕/调时长/动效；每步可撤回）
+update_clip {itemId, clipId, text?|fx?|dur_ms?|start_ms?}  # 人工改片段（拖动/点选动效，落时间线）
+export_video {itemId, size, withCover}    # MP4 导出（含封面），产物挂排期
 ```
 发布动作本身是 op（actor=publish）：**审核通过、备料开始、就绪、转人工、回写成功**各一条——时间线可完整审计一次发布。发布任务（publish_jobs）挂 channel_draft 而非母稿。
 
@@ -237,7 +248,24 @@ interface HarnessRunner {
 ```
 每次调用结果带 route 与 degraded 标记落库（productions.engine / receipts）。
 
-### 5.7 模板系统与音视频管线（M3）
+### 5.7 剪辑页（edit，M3）
+
+**核心机制：导演指令 = 时间线 ops（复用工程式改稿内核）**
+```
+写稿台分镜(production.shots) → import_script_to_edit：每镜一 clip（画面引用分镜图/生成视频片段，
+  字幕轨=口播 voice，音频轨=旁白/BGM 位）
+AI 导演：指令（「第2镜推近」「第3镜换开场」「字幕跟镜头」）→ LLM 结构化为时间线 ops
+  → edit_projects.timeline JSON 就地修改（走 Timeline.apply，actor=director，每步可撤回/重做）
+人工：拖动片段改时长/点选加动效/字幕编辑 → update_clip ops（actor=ui）
+预览：前端按 timeline JSON 渲染（ffmpeg.wasm 拉片段帧 + 字幕叠加），试听 3 秒
+导出：服务端 ffmpeg 合成 MP4（1080p 等尺寸，见 export_meta）+ 封面帧导出 → 产物挂排期
+```
+- 动效两层：clip.fx（transform/滤镜，导出时 ffmpeg filter）+ 代码动画（Canvas 渲染帧序列，会新增一镜）
+- 素材库=本地图库（采集下载+上传）+ 分镜生成图；拖入走 update_clip
+- 降级链：导演 LLM 不可用→时间线只接受人工操作（照常可用）；导出 ffmpeg 不可用→提示装本地 ffmpeg 并保留工程
+- 撤销语义与写稿台一致（三方合并：撤销导演改镜不抹掉之后的人工调时长）
+
+### 5.8 模板系统与音视频管线（M3）
 
 **模板系统（packages/templates）**
 - 数据：`styles/29 种风格 token`（版式/字体/装饰/留白特征）+ `palettes/8 套配色 token`（前景/背景/强调/分隔），组合 232 种；分页卡片槽位（封面卡/内容卡/结尾卡）
@@ -276,6 +304,9 @@ POST /api/hotspots/to-idea | /to-recreate       送创作 | 送二创（事实�
 POST /api/media/transcribe                      音视频转文档（前端 ffmpeg.wasm 抽流→ASR→LLM 风格化）
 GET  /api/media/:id | /api/media/:id/subtitle   转写状态 | 字幕导出
 POST /api/polish/:draftId                       端侧润色（前后对照+回退）
+POST /api/edit/:itemId/import-script           写稿台分镜导入剪辑
+POST /api/edit/:itemId/director                AI 导演指令（SSE 流式；指令→时间线 ops，可撤回）
+GET  /api/edit/:itemId | POST /api/edit/:itemId/export  剪辑工程与导出（MP4+封面，服务端 ffmpeg）
 GET  /api/accounts/:id/metrics                  读数（含 tier 口径标注）
 POST /api/publish/:jobId/review | /retry | /fallback
 GET  /api/publish/:jobId                        ego 备料进度
@@ -343,7 +374,7 @@ review_publish(op) → approved
 | M0 ✅ | 仓库+core 内核 | 已完成 |
 | M1 | server+web 骨架、**两遍式**成稿文字闭环（写作参数/SSE 进度/contenteditable）、时间线三方合并+diff UI、发布中心骨架（状态机+人工出包） | 3 周 |
 | M2 | **采集引擎**（18 赛道+头条作者，风控刹车/去重/配图下载）、**二创流水线**（事实卡+残留检测）、**端侧润色**、生图（含图生图+Agnes） | 3 周 |
-| M3 | **渠道定稿**（十平台特性卡+校验闸）、**模板系统**（29 风格×8 配色+分页卡片+2x/4x 导出）、ego-lite 半自动+Easel 发布通道、**音视频转文档**（ffmpeg.wasm+ASR+智能截图） | 3 周 |
+| M3 | **渠道定稿**（十平台特性卡+校验闸）、**模板系统**（46 套三型+分页卡片+2x/4x 导出）、**剪辑页**（三轨时间线+AI 导演+MP4 导出）、ego-lite 半自动+Easel 发布通道、**音视频转文档**（ffmpeg.wasm+ASR+智能截图） | 3.5 周 |
 | M4 | 排期/复盘/账号/Skill 导出、MCP server、harness 三执行器（codex/hermes/grok）、打磨、FSL 开源发布 | 3 周 |
 
 harness 执行器（codex/hermes/grok）排 M3：先以 API 型四路跑通产品闭环，harness 型做「成稿引擎升级」。若 UI 设计先行完成，M1 可与 UI 产出并行。

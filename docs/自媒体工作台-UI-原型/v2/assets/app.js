@@ -8,7 +8,8 @@
       items: [
         { id: "inspiration", label: "灵感", href: "index.html", icon: "spark", count: "6" },
         { id: "content", label: "内容", href: "content.html", icon: "folder", count: "14" },
-        { id: "templates", label: "模版库", href: "templates.html", icon: "layout", count: "29" },
+        { id: "edit", label: "剪辑", href: "edit.html", icon: "video", count: "6" },
+        { id: "templates", label: "模版库", href: "templates.html", icon: "layout", count: "46" },
         { id: "style", label: "风格", href: "style.html", icon: "pen", count: "11" }
       ]
     },
@@ -38,12 +39,13 @@
     { id: "inspiration", label: "灵感", href: "index.html", icon: "spark" },
     { id: "collect", label: "选题", href: "collect.html", icon: "radar", hint: "实时" },
     { id: "content", label: "内容", href: "content.html", icon: "folder" },
+    { id: "edit", label: "剪辑", href: "edit.html", icon: "video", hint: "6 镜" },
     { id: "schedule", label: "排期", href: "schedule.html", icon: "calendar" },
     { id: "publish", label: "发布", href: "publish.html", icon: "send", hint: "3 待审核" },
     { id: "review", label: "复盘", href: "review.html", icon: "chart" },
     { id: "style", label: "风格", href: "style.html", icon: "pen" },
     { id: "accounts", label: "账号", href: "accounts.html", icon: "user", hint: "10 个" },
-    { id: "templates", label: "模版库", href: "templates.html", icon: "layout", hint: "29 套" },
+    { id: "templates", label: "模版库", href: "templates.html", icon: "layout", hint: "46 套" },
     { id: "skills", label: "Skill能力", href: "skills.html", icon: "terminal", hint: "4 生效" },
     { id: "settings", label: "设置", href: "settings.html", icon: "settings" }
   ];
@@ -91,6 +93,17 @@
     drag: '<circle cx="6" cy="4" r="1"/><circle cx="10" cy="4" r="1"/><circle cx="6" cy="8" r="1"/><circle cx="10" cy="8" r="1"/><circle cx="6" cy="12" r="1"/><circle cx="10" cy="12" r="1"/>',
     eye: '<path d="M1.6 8S4 3.8 8 3.8 14.4 8 14.4 8 12 12.2 8 12.2 1.6 8 1.6 8Z"/><circle cx="8" cy="8" r="1.8"/>',
     upload: '<path d="M8 10.4V2.2M4.6 5.6 8 2.2l3.4 3.4M2.4 13.2h11.2"/>',
+    pause: '<path d="M5 3.4v9.2M11 3.4v9.2"/>',
+    volume: '<path d="M2.6 6.2h2.8L8.9 3v10L5.4 9.8H2.6Z"/><path d="M11.2 6.1a3 3 0 0 1 0 3.8M12.8 4.4a5.7 5.7 0 0 1 0 7.2"/>',
+    scissors: '<circle cx="4.2" cy="4.2" r="1.8"/><circle cx="4.2" cy="11.8" r="1.8"/><path d="M5.6 5.4 13.6 12M5.6 10.6 13.6 4"/>',
+    undo: '<path d="M3 6.2h6.2a3.6 3.6 0 0 1 0 7.2H6.4"/><path d="M5.4 3.4 2.6 6.2l2.8 2.8"/>',
+    redo: '<path d="M13 6.2H6.8a3.6 3.6 0 0 0 0 7.2h2.8"/><path d="M10.6 3.4l2.8 2.8-2.8 2.8"/>',
+    layers: '<path d="M8 2 14 5.4 8 8.8 2 5.4Z"/><path d="M2 8.4 8 11.8l6-3.4M2 11.2 8 14.6l6-3.4"/>',
+    music: '<path d="M6 12.6V4.2l6-1.4v8.4"/><circle cx="4.2" cy="12.6" r="1.8"/><circle cx="10.2" cy="11.2" r="1.8"/>',
+    mic: '<rect x="5.8" y="1.8" width="4.4" height="7.4" rx="2.2"/><path d="M3.6 7.8a4.4 4.4 0 0 0 8.8 0M8 12.2v2"/>',
+    "zoom-in": '<circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 13.7 13.7M7 5v4M5 7h4"/>',
+    "zoom-out": '<circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 13.7 13.7M5 7h4"/>',
+    expand: '<path d="M2.2 6V2.2H6M10 2.2h3.8V6M13.8 10v3.8H10M6 13.8H2.2V10"/>',
     stop: '<rect x="4" y="4" width="8" height="8" rx="1.2"/>'
   };
 

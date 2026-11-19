@@ -1,0 +1,1576 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>剪辑 · 灵感写手</title>
+<script>try{var t=localStorage.getItem("iw.theme");if(t==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .edbar { display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 56px; flex: none; background: var(--panel); border-bottom: 1px solid var(--line-soft); }
+  .edbar h1 { font-family: var(--font-display); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  .edbar .back { width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 50%; color: var(--ink-3); display: grid; place-items: center; flex: none; }
+  .edbar .back:hover { color: var(--ink); background: var(--panel-2); }
+  .edbar .sub { margin-top: 2px; font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-4); letter-spacing: .01em; }
+  .edbar .right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .edbar .engine { font-size: 10.5px; color: var(--ink-3); border: 1px solid var(--line-soft); border-radius: 980px; padding: 5px 9px; white-space: nowrap; }
+  .edbar .engine i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--ok-ink, #1f7a4d); margin-right: 5px; vertical-align: 1px; }
+
+  .edbar .ratio { height: 26px; padding: 2px; border-radius: 8px; background: var(--well); border-color: var(--line-soft); }
+  .edbar .ratio button { height: 20px; padding: 0 6px; font-size: 9px; border-radius: 5px; }
+  .edbar .ratio button[aria-pressed="true"] { background: var(--panel); color: var(--ink); border: 1px solid var(--line); }
+  .edbar .icon-btn:disabled { opacity: .35; cursor: default; }
+  .ebin-tabs button { font-size: 10.5px; }
+  .fx-cats { display: flex; flex-wrap: wrap; gap: 3px; margin: 0 0 8px; }
+  .fx-cats .chip { height: 22px; padding: 0 7px; font-size: 9.5px; }
+  .fx-search { display: flex; align-items: center; gap: 5px; height: 27px; border: 1px solid var(--line); border-radius: 7px; padding: 0 8px; margin: 0 0 8px; background: var(--bg); }
+  .fx-search input { width: 100%; border: 0; outline: 0; background: none; font-size: 10.5px; color: var(--ink); font-family: var(--font-body); }
+  .fx-search input::placeholder { color: var(--ink-4); }
+  .fx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .fx { text-align: left; border: 1px solid var(--line-soft); border-radius: 7px; background: var(--bg); padding: 0 0 6px; overflow: hidden; }
+  .fx:hover { border-color: var(--ink-3); background: var(--panel-2); }
+  .fx:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .fx-art { position: relative; aspect-ratio: 16/9; background: #14171b; color: #e8e3d8; padding: 6px 7px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+  .fx:nth-child(3n) .fx-art { background: #e9e2d4; color: #26231f; }
+  .fx:nth-child(4n) .fx-art { background: #1b2327; color: #d9e6e3; }
+  .fx-k { font-family: var(--font-mono); font-size: 6.5px; letter-spacing: .1em; opacity: .55; }
+  .fx-word { font-size: 11px; font-weight: 600; line-height: 1.15; letter-spacing: -.01em; }
+  .fx-word span { background: var(--accent); color: var(--accent-on, #fff); padding: 0 2px; border-radius: 2px; }
+  .fx-d { position: absolute; right: 5px; top: 4px; font-family: var(--font-mono); font-size: 5.5px; opacity: .5; }
+  .fx-nm { font-size: 10px; font-weight: 500; padding: 5px 6px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fx-mt { font-family: var(--font-mono); font-size: 8px; color: var(--ink-4); padding: 1px 6px 0; }
+  .clip-fx { position: absolute; left: 4px; top: 4px; max-width: 56px; padding: 1px 3px; border-radius: 3px; background: var(--accent); color: var(--accent-on, #fff); font-family: var(--font-mono); font-size: 6px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 3; }
+  .canvas.is-portrait { height: 100%; width: auto; max-width: 100%; aspect-ratio: 9/16; }
+  .canvas.is-square { height: 100%; width: auto; max-width: 100%; aspect-ratio: 1/1; }
+  .dir-scrim { position: fixed; inset: 0; z-index: 118; background: color-mix(in oklab, var(--ink) 18%, transparent); backdrop-filter: blur(2px); }
+  .dir { position: fixed; right: 0; top: 0; bottom: 0; z-index: 119; width: min(360px, 92vw); background: var(--panel); border-left: 1px solid var(--line); display: flex; flex-direction: column; box-shadow: -18px 0 48px rgba(10,12,16,.14); animation: dirIn 180ms cubic-bezier(.28,0,.22,1); }
+  @keyframes dirIn { from { transform: translateX(18px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .dir-hd { display: flex; align-items: flex-start; gap: 8px; padding: 14px 15px 11px; border-bottom: 1px solid var(--line-soft); }
+  .dir-hd .eyebrow { font-family: var(--font-mono); font-size: 8px; letter-spacing: .12em; color: var(--ink-4); }
+  .dir-hd h2 { font-family: var(--font-display); font-size: 18px; font-weight: 600; letter-spacing: -.01em; margin-top: 2px; }
+  .dir-hd .right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .dir-bd { flex: 1; min-height: 0; overflow: auto; padding: 13px 15px 10px; }
+  .dir-intro { font-size: 11px; line-height: 1.55; color: var(--ink-3); border: 1px solid var(--line-soft); background: var(--well); border-radius: 8px; padding: 9px 10px; margin-bottom: 12px; }
+  .dir-chat { display: flex; flex-direction: column; gap: 7px; margin-bottom: 15px; }
+  .dmsg { max-width: 88%; border-radius: 10px; padding: 7px 9px; font-size: 11px; line-height: 1.5; }
+  .dmsg p { margin: 0; }
+  .dmsg.ai { align-self: flex-start; background: var(--well); color: var(--ink-2); border-bottom-left-radius: 3px; }
+  .dmsg.user { align-self: flex-end; background: var(--ink); color: var(--panel); border-bottom-right-radius: 3px; }
+  .dir-sub { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 8px; letter-spacing: .08em; color: var(--ink-4); margin: 0 0 7px; }
+  .dir-sub b { margin-left: auto; font-weight: 500; letter-spacing: 0; }
+  .dir-log { display: flex; flex-direction: column; gap: 6px; }
+  .chg { border: 1px solid var(--line-soft); border-radius: 7px; background: var(--bg); padding: 7px 8px; }
+  .chg.is-undone { opacity: .48; }
+  .chg-hd { display: flex; align-items: center; gap: 5px; }
+  .chg-hd span { font-family: var(--font-mono); font-size: 7.5px; color: var(--ink-4); }
+  .chg-hd b { font-size: 10.5px; font-weight: 500; }
+  .chg-hd button { margin-left: auto; border: 0; background: none; color: var(--accent-active); font-size: 9.5px; padding: 2px 3px; border-radius: 4px; }
+  .chg-hd button:hover { background: var(--well); }
+  .chg code { display: block; margin-top: 4px; font-family: var(--font-mono); font-size: 8px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dir-ft { flex: none; border-top: 1px solid var(--line-soft); padding: 10px 15px 13px; background: var(--panel); }
+  .dir-quick { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .dir-quick .chip { height: 22px; font-size: 9.5px; padding: 0 7px; }
+  .dir-input { display: flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); padding: 3px 3px 3px 9px; }
+  .dir-input input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 11px; color: var(--ink); font-family: var(--font-body); }
+  .dir-input input::placeholder { color: var(--ink-4); }
+  .dir-input button { width: 28px; height: 28px; border-radius: 7px; border: 0; background: var(--ink); color: var(--panel); display: grid; place-items: center; flex: none; }
+  .dir-ft .hint { font-size: 9px; margin-top: 6px; }
+  @media (prefers-reduced-motion: reduce) { .dir { animation: none; } }
+  @media (max-width: 1120px) { .edbar [data-import-script] { display: none; } }
+  @media (max-width: 1020px) { .edbar .ratio { display: none; } }
+
+  .ed { flex: 1; min-height: 0; display: grid; grid-template-columns: 244px minmax(0, 1fr) 286px; background: var(--canvas); }
+  .ebin, .einsp { min-height: 0; background: var(--panel); display: flex; flex-direction: column; }
+  .ebin { position: relative; height: 100%; border-right: 1px solid var(--line-soft); }
+  .einsp { border-left: 1px solid var(--line-soft); }
+  .bin-split { position: absolute; top: 0; bottom: 0; right: -7px; width: 14px; cursor: col-resize; z-index: 6; outline: none; }
+  .bin-split::before { content: ""; position: absolute; top: 0; bottom: 0; left: 7px; width: 1px; background: var(--line); transition: background var(--motion-fast) var(--ease-standard), width var(--motion-fast) var(--ease-standard); }
+  .bin-split::after { content: ""; position: absolute; top: 50%; left: 50%; width: 4px; height: 44px; transform: translate(-50%, -50%); border-radius: 3px; background: var(--ink-3); box-shadow: 0 0 0 2px var(--panel); transition: background var(--motion-fast) var(--ease-standard), height var(--motion-fast) var(--ease-standard); }
+  .bin-split:hover::before, .bin-split:focus-visible::before { background: var(--accent); width: 2px; }
+  .bin-split:hover::after, .bin-split:focus-visible::after { background: var(--accent); height: 46px; }
+  body.is-resizing { cursor: col-resize; user-select: none; }
+  @media (max-width: 1040px) { .ebin-tabs button { font-size: 10px; padding: 0 4px; } }
+  @media (max-width: 820px) { .bin-split { display: none; } }
+  .ebin-hd, .einsp-hd { padding: 11px 13px 9px; display: flex; align-items: center; gap: 7px; flex: none; }
+  .ebin-hd h2, .einsp-hd h2 { font-size: 12px; font-weight: 600; }
+  .ebin-hd .right, .einsp-hd .right { margin-left: auto; display: flex; align-items: center; gap: 5px; }
+  .ebin-tabs { display: flex; gap: 2px; padding: 0 10px 9px; flex: none; overflow-x: auto; scrollbar-width: none; }
+  .ebin-tabs::-webkit-scrollbar { display: none; }
+  .ebin-tabs button { flex: 0 0 auto; height: 26px; padding: 0 5px; white-space: nowrap; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--ink-3); font-size: 10.5px; }
+  .ebin-tabs button:hover { background: var(--panel-2); color: var(--ink); }
+  .ebin-tabs button[aria-selected="true"] { background: var(--well); color: var(--ink); border-color: var(--line-soft); font-weight: 600; }
+  @media (max-width: 1040px) {
+    .ebin-tabs { flex-wrap: wrap; overflow: visible; row-gap: 3px; padding: 0 8px 9px; }
+    .ebin-tabs button { font-size: 10px; padding: 0 4px; }
+  }
+  .ebin-bd { flex: 1; overflow-y: auto; padding: 0 10px 12px; }
+  .import-note { display: flex; gap: 7px; align-items: flex-start; margin: 0 10px 9px; padding: 8px 9px; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); background: var(--well); font-size: 10.5px; line-height: 1.5; color: var(--ink-3); }
+  .import-note b { color: var(--ink); font-weight: 600; }
+  .import-note .ic { color: var(--accent); flex: none; margin-top: 1px; }
+  .asset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .asset { text-align: left; border: 1px solid transparent; border-radius: 7px; padding: 2px; background: none; min-width: 0; }
+  .asset:hover { background: var(--panel-2); border-color: var(--line-soft); }
+  .asset:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .asset .thumb { position: relative; aspect-ratio: 16 / 10; border-radius: 5px; overflow: hidden; background: var(--well); }
+  .asset .thumb svg { width: 100%; height: 100%; display: block; }
+  .asset .thumb .dur { position: absolute; right: 4px; bottom: 4px; background: rgba(8,10,14,.72); color: #fff; border-radius: 3px; padding: 1px 3px; font-family: var(--font-mono); font-size: 8px; }
+  .asset .thumb .kind { position: absolute; left: 4px; top: 4px; width: 17px; height: 17px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: rgba(8,10,14,.62); }
+  .asset .thumb .kind .ic { width: 10px; height: 10px; }
+  .asset .nm { margin-top: 4px; font-size: 10.5px; line-height: 1.3; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .asset .mt { margin-top: 1px; font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .asset .plus { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(8,10,14,.46); opacity: 0; transition: opacity var(--motion-fast) var(--ease-standard); }
+  .asset:hover .plus { opacity: 1; }
+  .asset .plus span { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.92); color: #15171c; display: grid; place-items: center; }
+  .gen { padding: 2px 2px 0; }
+  .gen .field + .field { margin-top: 10px; }
+  .gen .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .gen .chips .chip { height: 25px; font-size: 10.5px; }
+  .gen .gen-actions { display: flex; gap: 6px; align-items: center; margin-top: 10px; }
+  .gen .gen-actions .hint { margin-left: auto; font-size: 9.5px; }
+  .script-list { display: grid; gap: 6px; }
+  .shot { display: grid; grid-template-columns: 22px 1fr auto; gap: 7px; align-items: center; text-align: left; border: 1px solid var(--line-soft); border-radius: 6px; background: var(--panel); padding: 7px; }
+  .shot:hover { border-color: var(--line); background: var(--panel-2); }
+  .shot .n { font-family: var(--font-mono); font-size: 9px; color: var(--ink-4); }
+  .shot .t { font-size: 10.5px; line-height: 1.35; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .shot .d { font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-4); }
+  .clip-list { display: grid; gap: 5px; }
+  .clip-row { display: grid; grid-template-columns: 42px minmax(0,1fr) 12px; gap: 7px; align-items: center; text-align: left; border: 1px solid var(--line-soft); border-radius: 7px; background: var(--panel); padding: 5px; }
+  .clip-row:hover { border-color: var(--line); background: var(--panel-2); }
+  .clip-row.is-on { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 6%, var(--panel)); }
+  .clip-thumb { width: 42px; height: 26px; border-radius: 4px; overflow: hidden; background: var(--well); }
+  .clip-thumb svg { width: 100%; height: 100%; display: block; }
+  .clip-nm { display: block; font-size: 10px; line-height: 1.3; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .clip-meta { display: block; margin-top: 2px; font-family: var(--font-mono); font-size: 8px; color: var(--ink-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .clip-go { display: flex; color: var(--ink-4); }
+  .cap-row { grid-template-columns: 20px minmax(0,1fr) 12px; }
+  .cap-n { font-family: var(--font-mono); font-size: 8px; color: var(--ink-4); }
+  .cap-sec { display: flex; align-items: center; gap: 5px; margin: 9px 0 6px; font-size: 9.5px; color: var(--ink-3); }
+  .cap-sec b { font-weight: 600; color: var(--ink); }
+  .cap-styles { display: grid; gap: 5px; }
+  .cap-card { text-align: left; border: 1px solid var(--line-soft); border-radius: 7px; background: var(--panel); padding: 6px; }
+  .cap-card:hover { border-color: var(--ink-3); background: var(--panel-2); }
+  .cap-card.is-on { border-color: var(--accent); }
+  .cap-pv { display: block; min-height: 32px; border-radius: 4px; background: var(--well); padding: 6px 8px; font-size: 11.5px; line-height: 1.4; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cap-pv.serif { font-family: var(--font-display); font-size: 13px; }
+  .cap-pv b { background: color-mix(in oklab, var(--accent) 22%, transparent); border-radius: 3px; padding: 0 3px; }
+  .cap-pv em { display: block; margin-top: 2px; font-family: var(--font-mono); font-size: 8.5px; font-style: normal; color: var(--ink-3); line-height: 1.3; }
+  .cap-nm { display: block; margin-top: 4px; font-size: 9.5px; color: var(--ink-3); }
+  .stage { min-height: 0; display: flex; flex-direction: column; padding: 12px 14px 10px; gap: 8px; }
+  .stage-hd { display: flex; align-items: center; gap: 7px; flex: none; height: 22px; }
+  .stage-hd .crumb { font-family: var(--font-mono); font-size: 9px; color: var(--ink-4); }
+  .stage-hd .frame { font-size: 10.5px; color: var(--ink-3); }
+  .stage-hd .right { margin-left: auto; display: flex; align-items: center; gap: 5px; }
+  .stage-hd .mini { height: 22px; border: 1px solid var(--line-soft); border-radius: 5px; background: var(--panel); color: var(--ink-3); font-size: 9.5px; padding: 0 7px; display: inline-flex; align-items: center; gap: 4px; }
+  .stage-hd .mini:hover { color: var(--ink); border-color: var(--line); }
+  .stage-hd .mini[aria-pressed="true"] { color: var(--ink); border-color: var(--ink-3); background: var(--well); }
+  .canvas-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .canvas { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 100%; background: #0b0d10; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 30px rgba(12,16,22,.14); }
+  .canvas > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .canvas .safe { position: absolute; inset: 9% 7%; border: 1px dashed rgba(255,255,255,.34); border-radius: 3px; pointer-events: none; display: none; }
+  .canvas.is-safe .safe { display: block; }
+  .canvas .frame-badge { position: absolute; left: 12px; top: 11px; display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,.78); font-family: var(--font-mono); font-size: 9px; letter-spacing: .02em; }
+  .canvas .frame-badge span { background: rgba(12,14,18,.44); border: 1px solid rgba(255,255,255,.13); padding: 3px 6px; border-radius: 4px; backdrop-filter: blur(6px); }
+  .canvas .res { position: absolute; right: 12px; top: 11px; color: rgba(255,255,255,.72); font-family: var(--font-mono); font-size: 9px; background: rgba(12,14,18,.44); border: 1px solid rgba(255,255,255,.13); border-radius: 4px; padding: 3px 6px; backdrop-filter: blur(6px); }
+  .canvas .copy { position: absolute; left: 7%; top: 23%; max-width: 62%; color: #fff; }
+  .canvas .copy .kicker { font-family: var(--font-mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.58); }
+  .canvas .copy h2 { margin-top: 8px; font-family: var(--font-display); font-size: clamp(20px, 3.2vw, 38px); font-weight: 600; line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
+  .canvas .copy p { margin-top: 9px; font-size: 11px; color: rgba(255,255,255,.6); }
+  .canvas .prompt { position: absolute; left: 9%; right: 9%; bottom: 8%; display: flex; align-items: center; gap: 7px; min-height: 46px; padding: 6px 7px 6px 11px; border-radius: 10px; background: rgba(9,11,15,.62); border: 1px solid rgba(255,255,255,.2); box-shadow: 0 10px 28px rgba(0,0,0,.22); backdrop-filter: blur(10px); }
+  .canvas .prompt .ic { color: rgba(255,255,255,.72); flex: none; }
+  .canvas .prompt input { min-width: 0; flex: 1; border: 0; background: none; outline: none; color: #fff; font-size: 11px; }
+  .canvas .prompt input::placeholder { color: rgba(255,255,255,.44); }
+  .canvas .prompt .model { flex: none; color: rgba(255,255,255,.68); font-family: var(--font-mono); font-size: 8.5px; border: 1px solid rgba(255,255,255,.16); border-radius: 4px; padding: 3px 5px; white-space: nowrap; }
+  .canvas .prompt .send { flex: none; width: 30px; height: 30px; border: 0; border-radius: 50%; background: #f3f1ea; color: #15171c; display: grid; place-items: center; }
+  .canvas .prompt .send:hover { background: #fff; }
+  .canvas .prompt .send:disabled { opacity: .5; cursor: wait; }
+  .canvas .play { position: absolute; inset: 0; display: grid; place-items: center; border: 0; background: none; }
+  .canvas .play span { width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.36); color: #fff; display: grid; place-items: center; backdrop-filter: blur(4px); transition: background var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard); }
+  .canvas .play:hover span { background: rgba(255,255,255,.24); transform: scale(1.04); }
+  .canvas.is-playing .play { display: none; }
+  .canvas .gen-state { position: absolute; left: 50%; top: 46%; transform: translate(-50%,-50%); display: none; align-items: center; gap: 7px; background: rgba(9,11,15,.72); border: 1px solid rgba(255,255,255,.18); border-radius: 980px; padding: 6px 11px; color: #fff; font-size: 10px; backdrop-filter: blur(8px); }
+  .canvas.is-gen .gen-state { display: inline-flex; }
+  .transport { flex: none; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 2px; }
+  .transport .time { font-family: var(--font-mono); font-size: 10px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .transport .time em { color: var(--ink-4); font-style: normal; }
+  .transport .spacer { flex: 1; }
+  .transport .icon-btn { width: 26px; height: 26px; border: 0; background: none; color: var(--ink-3); border-radius: 5px; display: grid; place-items: center; }
+  .transport .icon-btn:hover { background: var(--panel); color: var(--ink); }
+  .transport .icon-btn.is-on { color: var(--accent); }
+  .transport .rate { font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-3); border: 1px solid var(--line-soft); border-radius: 4px; padding: 3px 5px; background: var(--panel); }
+  .tl { flex: none; height: 230px; min-height: 0; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); background: var(--panel); overflow: hidden; display: flex; flex-direction: column; }
+  .tl-tools { flex: none; height: 34px; display: flex; align-items: center; gap: 3px; padding: 0 7px; border-bottom: 1px solid var(--line-soft); }
+  .tl-tools .tool { height: 24px; border: 0; border-radius: 5px; background: none; color: var(--ink-3); font-size: 10px; display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; }
+  .tl-tools .tool:hover { background: var(--well); color: var(--ink); }
+  .tl-tools .tool.is-on { background: var(--well); color: var(--ink); }
+  .tl-tools .sep { width: 1px; height: 15px; background: var(--line-soft); margin: 0 3px; }
+  .tl-tools .right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .tl-tools .hint { font-size: 9px; color: var(--ink-4); }
+  .tl-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 64px minmax(0,1fr); }
+  .tl-labels { border-right: 1px solid var(--line-soft); padding-top: 22px; }
+  .tl-label { height: 56px; display: flex; align-items: center; gap: 5px; padding: 0 8px; font-family: var(--font-mono); font-size: 9px; color: var(--ink-3); border-bottom: 1px solid var(--line-soft); }
+  .tl-label .ic { color: var(--ink-4); }
+  .tl-scroll { position: relative; min-width: 0; overflow: hidden; padding-top: 22px; cursor: crosshair; }
+  .ruler { position: absolute; left: 0; right: 0; top: 0; height: 22px; border-bottom: 1px solid var(--line-soft); background: var(--panel); }
+  .ruler span { position: absolute; top: 5px; transform: translateX(-50%); font-family: var(--font-mono); font-size: 8px; color: var(--ink-4); }
+  .ruler span:first-child { transform: none; }
+  .ruler span:last-child { transform: translateX(-100%); }
+  .track { height: 56px; border-bottom: 1px solid var(--line-soft); position: relative; }
+  .track:hover { background: color-mix(in oklab, var(--accent) 2.4%, transparent); }
+  .clip { position: absolute; top: 7px; height: 42px; border-radius: 5px; border: 1px solid color-mix(in oklab, var(--accent) 20%, var(--line)); background: color-mix(in oklab, var(--accent) 9%, var(--panel)); overflow: hidden; cursor: grab; min-width: 20px; }
+  .clip:hover { border-color: color-mix(in oklab, var(--accent) 45%, var(--line)); }
+  .clip.is-on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 24%, transparent); z-index: 3; }
+  .clip:active { cursor: grabbing; }
+  .clip .clip-art { position: absolute; inset: 0; opacity: .7; }
+  .clip .clip-art svg { width: 100%; height: 100%; display: block; }
+  .clip .clip-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9,11,15,.04) 20%, rgba(9,11,15,.54)); }
+  .clip .clip-label { position: absolute; left: 5px; right: 5px; bottom: 4px; color: #fff; font-size: 8.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+  .clip .clip-time { position: absolute; right: 4px; top: 3px; color: rgba(255,255,255,.7); font-family: var(--font-mono); font-size: 7.5px; }
+  .clip--text { top: 13px; height: 30px; background: color-mix(in oklab, var(--ok-ink, #1f7a4d) 10%, var(--panel)); border-color: color-mix(in oklab, var(--ok-ink, #1f7a4d) 35%, var(--line)); }
+  .clip--text .clip-label { top: 0; bottom: 0; display: flex; align-items: center; color: var(--ink-2); text-shadow: none; font-size: 8.5px; }
+  .clip--audio { top: 8px; height: 40px; background: color-mix(in oklab, var(--accent) 7%, var(--panel)); }
+  .clip--audio .clip-art { opacity: .55; background-image: repeating-linear-gradient(90deg, color-mix(in oklab, var(--accent) 48%, transparent) 0 1px, transparent 1px 3px); }
+  .clip--audio .clip-label { bottom: 3px; color: var(--ink-2); text-shadow: none; }
+  .clip--audio .clip-time { color: var(--ink-3); }
+  .playhead { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--accent); z-index: 5; pointer-events: none; }
+  .playhead::before { content: ""; position: absolute; top: 0; left: -4px; border: 4px solid transparent; border-top-color: var(--accent); }
+  .insp-bd { flex: 1; overflow-y: auto; padding: 0 12px 12px; }
+  .insp-name { font-size: 12px; font-weight: 600; line-height: 1.3; }
+  .insp-kind { margin-top: 2px; font-family: var(--font-mono); font-size: 9px; color: var(--ink-4); }
+  .insp-tabs { display: flex; gap: 2px; padding: 0 12px 9px; }
+  .insp-tabs button { flex: 1; height: 25px; border: 1px solid transparent; border-radius: 5px; background: none; color: var(--ink-3); font-size: 10.5px; }
+  .insp-tabs button:hover { background: var(--panel-2); color: var(--ink); }
+  .insp-tabs button[aria-selected="true"] { background: var(--well); color: var(--ink); border-color: var(--line-soft); font-weight: 600; }
+  .pane { display: none; }
+  .pane.is-on { display: block; }
+  .pane .field + .field { margin-top: 11px; }
+  .pane .field > label { justify-content: space-between; }
+  .pane .field > label b { color: var(--ink-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .pane .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pane .two .field + .field { margin-top: 0; }
+  .pane .range { margin: 5px 0 2px; }
+  .pane .actions { display: flex; gap: 6px; margin-top: 12px; }
+  .pane .actions .btn { flex: 1; }
+  .pane .danger { color: var(--danger); }
+  .pane .danger:hover { background: color-mix(in oklab, var(--danger) 7%, var(--panel)); border-color: color-mix(in oklab, var(--danger) 35%, var(--line)); }
+  .insp-empty { padding: 22px 6px; text-align: center; color: var(--ink-4); font-size: 11px; line-height: 1.6; }
+  .insp-ft { flex: none; border-top: 1px solid var(--line-soft); padding: 9px 12px; display: flex; gap: 6px; align-items: center; }
+  .insp-ft .hint { font-size: 9px; }
+  .ed-scrim { position: fixed; inset: 0; background: rgba(12,14,18,.42); z-index: 80; }
+  .ed-modal { position: fixed; z-index: 81; left: 50%; top: 50%; transform: translate(-50%,-50%); width: min(390px, calc(100vw - 32px)); background: var(--panel); border: 1px solid var(--line-soft); border-radius: var(--radius-md); box-shadow: var(--shadow-pop, 0 22px 60px rgba(0,0,0,.18)); overflow: hidden; }
+  .ed-modal-hd { display: flex; align-items: center; gap: 8px; padding: 13px 15px; border-bottom: 1px solid var(--line-soft); }
+  .ed-modal-hd h2 { font-size: 14px; font-weight: 600; }
+  .ed-modal-hd .right { margin-left: auto; }
+  .ed-modal-bd { padding: 14px 15px; display: grid; gap: 12px; }
+  .ed-modal-ft { display: flex; align-items: center; gap: 6px; padding: 11px 15px; border-top: 1px solid var(--line-soft); }
+  .ed-modal-ft .right { margin-left: auto; display: flex; gap: 6px; }
+  .xp-bar { height: 4px; border-radius: 3px; background: var(--well); overflow: hidden; }
+  .xp-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s var(--ease-standard); }
+  .xp-done { display: none; align-items: center; gap: 7px; font-size: 11px; color: var(--ok-ink, #1f7a4d); }
+  .ed-modal.is-done .xp-done { display: flex; }
+  .ed-modal.is-done .xp-live { display: none; }
+  .mono { font-family: var(--font-mono); }
+  .right { margin-left: auto; }
+  @media (max-width: 1220px) {
+    .ed { grid-template-columns: 244px minmax(0,1fr) 254px; }
+    .edbar .engine { display: none; }
+    .canvas .prompt { left: 6%; right: 6%; }
+  }
+  @media (max-width: 1040px) {
+    .ed { grid-template-columns: 244px minmax(0,1fr); }
+    .einsp { display: none; }
+    .canvas .copy h2 { font-size: clamp(18px, 3.6vw, 30px); }
+  }
+  @media (max-width: 820px) {
+    .ed { grid-template-columns: 1fr; }
+    .ebin { display: none; }
+    .edbar { padding: 0 12px; }
+    .edbar .sub { display: none; }
+    .edbar .right .btn:not(.btn-primary) { display: none; }
+    .tl { height: 196px; }
+    .canvas .prompt .model { display: none; }
+    .stage { padding: 8px 10px; }
+  }
+  @media (max-height: 760px) {
+    .tl { height: 196px; }
+    .canvas .copy { top: 18%; }
+    .canvas .prompt { bottom: 6%; }
+  }
+</style>
+<script src="assets/auth.js"></script>
+</head>
+<body data-page="edit" data-nav="edit" data-group="创作" data-title="剪辑" data-demo="1">
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="page page--flush" id="page" data-od-id="edit-page">
+      <div class="edbar">
+        <a class="back" href="content.html" aria-label="返回内容库" data-od-id="edit-back"></a>
+        <div>
+          <div style="display:flex;align-items:center;gap:7px">
+            <h1>剪辑</h1>
+            <span class="badge" data-od-id="edit-status"><span class="bd"></span>草稿</span>
+            <span class="mono" style="font-size:9px;color:var(--ink-4)" data-save>已保存 · 18:22</span>
+          </div>
+          <div class="sub"><span data-project-meta>prj-0182 · 创作 / 剪辑 · 6 镜 · 24 秒 · 16:9</span></div>
+        </div>
+        <div class="right">
+          <span class="engine"><i></i>WorkBuddy · Video 2</span>
+          <div class="seg ratio" data-ratio role="group" aria-label="画幅">
+            <button type="button" data-r="16:9" aria-pressed="true">16:9</button>
+            <button type="button" data-r="9:16" aria-pressed="false">9:16</button>
+            <button type="button" data-r="1:1" aria-pressed="false">1:1</button>
+          </div>
+          <button class="icon-btn" data-undo disabled aria-label="撤销上一步" title="撤销"><span data-undo-icon></span></button>
+          <button class="icon-btn" data-redo disabled aria-label="重做" title="重做"><span data-redo-icon></span></button>
+          <button class="btn btn-ghost btn-sm" data-director data-od-id="edit-director"><span data-director-icon></span> AI 导演</button>
+          <button class="btn btn-ghost btn-sm" data-import-script>从脚本导入</button>
+          <button class="btn btn-secondary btn-sm" data-preview>预览</button>
+          <button class="btn btn-primary btn-sm" data-export data-od-id="edit-export">导出</button>
+        </div>
+      </div>
+
+      <div class="ed">
+        <aside class="ebin" aria-label="素材库">
+          <div class="ebin-hd">
+            <h2 data-bin-title>片段</h2>
+            <span class="badge badge--line" data-bin-count data-asset-count>6</span>
+            <div class="right">
+              <button class="icon-btn" style="width:24px;height:24px" data-upload aria-label="上传素材"></button>
+            </div>
+          </div>
+          <div class="ebin-tabs" role="tablist" aria-label="剪辑面板">
+            <button role="tab" aria-selected="true" data-bin-tab="clips">片段</button>
+            <button role="tab" aria-selected="false" data-bin-tab="assets">素材</button>
+            <button role="tab" aria-selected="false" data-bin-tab="generate">生成</button>
+            <button role="tab" aria-selected="false" data-bin-tab="effects">动效</button>
+            <button role="tab" aria-selected="false" data-bin-tab="captions">字幕</button>
+            <button role="tab" aria-selected="false" data-bin-tab="script">脚本</button>
+          </div>
+          <div class="import-note" data-import-note hidden></div>
+          <div class="ebin-bd">
+            <div data-bin-pane="clips">
+              <div class="fx-search"><span data-clip-search-icon></span><input type="search" data-clip-search placeholder="按镜头名搜索…" aria-label="搜索片段"></div>
+              <div class="clip-list" data-clip-list></div>
+              <p class="hint" style="margin-top:9px;line-height:1.55">点击镜头定位到时间线；拖动画面片段可改时间。</p>
+            </div>
+            <div data-bin-pane="assets" hidden>
+              <div class="asset-grid" data-asset-grid>
+                <button class="asset" data-asset data-title="开场：夜色里的终端" data-dur="3" data-kind="grid" data-type="video">
+                  <div class="thumb" data-art="grid"><span class="dur">00:03</span><span class="kind" data-kind-icon></span><span class="plus"><span data-plus></span></span></div>
+                  <div class="nm">开场 · 终端</div><div class="mt">生成 · 3 秒</div>
+                </button>
+                <button class="asset" data-asset data-title="文件树展开" data-dur="4" data-kind="arcs" data-type="video">
+                  <div class="thumb" data-art="arcs"><span class="dur">00:04</span><span class="kind" data-kind-icon></span><span class="plus"><span data-plus></span></span></div>
+                  <div class="nm">文件树展开</div><div class="mt">生成 · 4 秒</div>
+                </button>
+                <button class="asset" data-asset data-title="测试先亮" data-dur="5" data-kind="bars" data-type="video">
+                  <div class="thumb" data-art="bars"><span class="dur">00:05</span><span class="kind" data-kind-icon></span><span class="plus"><span data-plus></span></span></div>
+                  <div class="nm">测试先亮</div><div class="mt">生成 · 5 秒</div>
+                </button>
+                <button class="asset" data-asset data-title="三人 diff" data-dur="4" data-kind="contour" data-type="video">
+                  <div class="thumb" data-art="contour"><span class="dur">00:04</span><span class="kind" data-kind-icon></span><span class="plus"><span data-plus></span></span></div>
+                  <div class="nm">三人 diff</div><div class="mt">生成 · 4 秒</div>
+                </button>
+                <button class="asset" data-asset data-title="单行回退" data-dur="5" data-kind="dots" data-type="video">
+                  <div class="thumb" data-art="dots"><span class="dur">00:05</span><span class="kind" data-kind-icon></span><span class="plus"><span data-plus></span></span></div>
+                  <div class="nm">单行回退</div><div class="mt">生成 · 5 秒</div>
+                </button>
+                <button class="asset" data-asset data-title="标题卡" data-dur="3" data-kind="type" data-type="image">
+                  <div class="thumb" data-art="type"><span class="dur">00:03</span><span class="kind" data-kind-icon></span><span class="plus"><span data-plus></span></span></div>
+                  <div class="nm">标题卡</div><div class="mt">图片 · 3 秒</div>
+                </button>
+                <button class="asset" data-asset data-title="封面 · 三条线" data-dur="2" data-kind="contour" data-type="image">
+                  <div class="thumb" data-art="contour"><span class="dur">00:02</span><span class="kind" data-kind-icon></span><span class="plus"><span data-plus></span></span></div>
+                  <div class="nm">封面 · 三条线</div><div class="mt">图片 · 2 秒</div>
+                </button>
+                <button class="asset" data-asset data-title="口播 · 女声" data-dur="24" data-kind="mesh" data-type="audio">
+                  <div class="thumb" data-art="mesh"><span class="dur">00:24</span><span class="kind" data-kind-icon></span><span class="plus"><span data-plus></span></span></div>
+                  <div class="nm">口播 · 女声</div><div class="mt">音频 · 24 秒</div>
+                </button>
+              </div>
+              <p class="hint" style="margin-top:10px;line-height:1.55">点击素材加入时间线；拖动片段可改时间。</p>
+            </div>
+
+            <div data-bin-pane="generate" hidden>
+              <div class="gen">
+                <div class="field">
+                  <label for="gen-prompt">描述这一镜</label>
+                  <textarea class="textarea" id="gen-prompt" data-gen-prompt placeholder="例如：夜色里的终端，光标停在 diff 的第一行，镜头缓慢推近。"></textarea>
+                </div>
+                <div class="field">
+                  <label>模型</label>
+                  <select class="select select--sm" data-gen-model>
+                    <option>WorkBuddy · Video 2</option>
+                    <option>WorkBuddy · Video 2 Turbo</option>
+                    <option>本地导出 · 无生成</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>时长</label>
+                  <div class="chips" data-gen-dur>
+                    <button class="chip" data-d="3">3 秒</button>
+                    <button class="chip is-on" data-d="4">4 秒</button>
+                    <button class="chip" data-d="5">5 秒</button>
+                  </div>
+                </div>
+                <div class="gen-actions">
+                  <button class="btn btn-secondary btn-sm" data-gen-run>生成镜头</button>
+                  <span class="hint">示例 · 不消耗额度</span>
+                </div>
+              </div>
+            </div>
+
+            <div data-bin-pane="effects" hidden>
+              <div class="fx-search"><span data-fx-search-icon></span><input type="search" data-fx-search placeholder="按名称、分类或标签搜索…" aria-label="搜索动效"></div>
+              <div class="fx-cats" role="group" aria-label="动效分类">
+                <button class="chip is-on" type="button" data-fxc="all">全部</button>
+                <button class="chip" type="button" data-fxc="caption">字幕</button>
+                <button class="chip" type="button" data-fxc="code">代码动画</button>
+                <button class="chip" type="button" data-fxc="visual">视觉特效</button>
+                <button class="chip" type="button" data-fxc="transition">转场</button>
+                <button class="chip" type="button" data-fxc="text">文字</button>
+              </div>
+              <div class="fx-grid" data-fx-grid>
+                <button class="fx" type="button" data-fx-name="逐词高亮" data-fx-type="text" data-fx-cat="caption" data-fx-tags="字幕 逐词 口播"><div class="fx-art"><span class="fx-k">CAPTION</span><span class="fx-d">00:08</span><div class="fx-word">逐词<span>亮</span></div></div><div class="fx-nm">逐词高亮</div><div class="fx-mt">字幕 · 8 秒</div></button>
+                <button class="fx" type="button" data-fx-name="镜头跟随字幕" data-fx-type="text" data-fx-cat="caption" data-fx-tags="字幕 跟随 镜头"><div class="fx-art"><span class="fx-k">CAPTION</span><span class="fx-d">00:06</span><div class="fx-word">字幕跟着<br>镜头走</div></div><div class="fx-nm">镜头跟随字幕</div><div class="fx-mt">字幕 · 6 秒</div></button>
+                <button class="fx" type="button" data-fx-name="擦除转场" data-fx-type="transition" data-fx-cat="transition" data-fx-tags="转场 擦除 切换"><div class="fx-art"><span class="fx-k">TRANSITION</span><span class="fx-d">00:01</span><div class="fx-word">擦除<br>转场</div></div><div class="fx-nm">擦除转场</div><div class="fx-mt">转场 · 1 秒</div></button>
+                <button class="fx" type="button" data-fx-name="编辑强调" data-fx-type="text" data-fx-cat="caption" data-fx-tags="字幕 强调 关键词"><div class="fx-art"><span class="fx-k">CAPTION</span><span class="fx-d">00:05</span><div class="fx-word">把<u>关键词</u><br>顶出来</div></div><div class="fx-nm">编辑强调</div><div class="fx-mt">字幕 · 5 秒</div></button>
+                <button class="fx" type="button" data-fx-name="故障 RGB" data-fx-type="visual" data-fx-cat="visual" data-fx-tags="视觉 故障 RGB 转场"><div class="fx-art"><span class="fx-k">VISUAL</span><span class="fx-d">00:04</span><div class="fx-word">故障<br>RGB</div></div><div class="fx-nm">故障 RGB</div><div class="fx-mt">视觉 · 4 秒</div></button>
+                <button class="fx" type="button" data-fx-name="渐变填充" data-fx-type="visual" data-fx-cat="visual" data-fx-tags="视觉 渐变 背景"><div class="fx-art"><span class="fx-k">VISUAL</span><span class="fx-d">00:04</span><div class="fx-word">渐变<br>填充</div></div><div class="fx-nm">渐变填充</div><div class="fx-mt">视觉 · 4 秒</div></button>
+                <button class="fx" type="button" data-fx-name="高亮标记" data-fx-type="text" data-fx-cat="text" data-fx-tags="文字 高亮 标记"><div class="fx-art"><span class="fx-k">TEXT</span><span class="fx-d">00:05</span><div class="fx-word">高亮<br><span>标记</span></div></div><div class="fx-nm">高亮标记</div><div class="fx-mt">文字 · 5 秒</div></button>
+                <button class="fx" type="button" data-fx-name="代码滚动" data-fx-type="code" data-fx-cat="code" data-fx-tags="代码动画 终端 代码"><div class="fx-art"><span class="fx-k">CODE</span><span class="fx-d">00:06</span><div class="fx-word">代码<br>滚动</div></div><div class="fx-nm">代码滚动</div><div class="fx-mt">代码动画 · 6 秒</div></button>
+              </div>
+              <p class="hint" style="margin-top:9px;line-height:1.55">选中时间线片段再点动效；代码动画会新增一镜。</p>
+            </div>
+
+            <div data-bin-pane="captions" hidden>
+              <div class="fx-search"><span data-cap-search-icon></span><input type="search" data-cap-search placeholder="按字幕文案搜索…" aria-label="搜索字幕"></div>
+              <div class="cap-sec"><b>字幕样式</b><span>选中一条再套用</span></div>
+              <div class="cap-styles">
+                <button class="cap-card" type="button" data-cap-style="逐词高亮"><span class="cap-pv">把 <b>关键词</b> 顶出来</span><span class="cap-nm">逐词高亮 · 强调字幕</span></button>
+                <button class="cap-card" type="button" data-cap-style="大字标题"><span class="cap-pv serif">判断比功能更贵</span><span class="cap-nm">大字标题 · 衬线</span></button>
+                <button class="cap-card" type="button" data-cap-style="关键词强调"><span class="cap-pv">先亮的是 <b>测试</b></span><span class="cap-nm">关键词强调 · 高亮块</span></button>
+                <button class="cap-card" type="button" data-cap-style="双语字幕"><span class="cap-pv">判断比功能更贵<br><em>Judgment costs more.</em></span><span class="cap-nm">双语字幕 · 主副行</span></button>
+                <button class="cap-card" type="button" data-cap-style="极简白字"><span class="cap-pv">三条分水岭</span><span class="cap-nm">极简白字 · 无底</span></button>
+              </div>
+              <div class="cap-sec" style="margin-top:12px"><b>时间线字幕</b><span data-cap-count>3</span></div>
+              <div class="clip-list" data-cap-list></div>
+              <button class="btn btn-secondary btn-sm" type="button" data-cap-add style="width:100%;margin-top:8px">添加一条字幕</button>
+              <p class="hint" style="margin-top:9px;line-height:1.55">选中字幕再点样式，只改这一条；没选中就新建一条。</p>
+            </div>
+            <div data-bin-pane="script" hidden>
+              <div class="import-note" style="margin:0 0 9px">
+                <span data-note-icon></span>
+                <span><b>三条分水岭</b><br>6 镜 · 24 秒 · 口播。点击分镜加入时间线。</span>
+              </div>
+              <div class="script-list" data-script-list>
+                <button class="shot" data-script-shot data-title="开场：夜色里的终端" data-dur="3" data-kind="grid"><span class="n">01</span><span class="t">夜色里的终端，光标停在 diff 第一行</span><span class="d">3s</span></button>
+                <button class="shot" data-script-shot data-title="文件树展开" data-dur="4" data-kind="arcs"><span class="n">02</span><span class="t">文件树展开，三条分支同时亮起</span><span class="d">4s</span></button>
+                <button class="shot" data-script-shot data-title="测试先亮" data-dur="5" data-kind="bars"><span class="n">03</span><span class="t">测试先亮，红点一个个转绿</span><span class="d">5s</span></button>
+                <button class="shot" data-script-shot data-title="三人 diff" data-dur="4" data-kind="contour"><span class="n">04</span><span class="t">三人围在 diff 前，谁都没有先开口</span><span class="d">4s</span></button>
+                <button class="shot" data-script-shot data-title="单行回退" data-dur="5" data-kind="dots"><span class="n">05</span><span class="t">单行回退，光标闪烁了两次</span><span class="d">5s</span></button>
+                <button class="shot" data-script-shot data-title="标题卡" data-dur="3" data-kind="type"><span class="n">06</span><span class="t">标题卡：判断比功能更贵</span><span class="d">3s</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="bin-split" data-bin-split role="separator" aria-orientation="vertical" aria-label="调整左栏宽度" aria-valuemin="200" aria-valuemax="420" aria-valuenow="244" tabindex="0" title="拖动调整宽度 · 双击复位"></div>
+        </aside>
+
+        <section class="stage" aria-label="预览与时间线">
+          <div class="stage-hd">
+            <span class="crumb">project / edit</span>
+            <span class="frame" data-frame-label>镜 01 / 06 · 开场</span>
+            <div class="right">
+              <button class="mini" data-safe-toggle aria-pressed="false" title="显示字幕安全区">安全区</button>
+              <button class="mini" data-zoom title="适配窗口">适合</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <div class="canvas" data-canvas>
+              <svg viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                  <linearGradient id="ed-sky" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#0b1017"/><stop offset=".55" stop-color="#15212b"/><stop offset="1" stop-color="#2a1b15"/>
+                  </linearGradient>
+                  <radialGradient id="ed-sun" cx="50%" cy="50%" r="50%">
+                    <stop offset="0" stop-color="#f3c7a4" stop-opacity=".95"/><stop offset=".6" stop-color="#d97945" stop-opacity=".55"/><stop offset="1" stop-color="#d97945" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="ed-ground" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#0b0f14"/><stop offset="1" stop-color="#07090c"/>
+                  </linearGradient>
+                </defs>
+                <rect width="960" height="540" fill="url(#ed-sky)"/>
+                <circle cx="706" cy="172" r="150" fill="url(#ed-sun)"/>
+                <circle cx="706" cy="172" r="52" fill="#f2c6a2" opacity=".82"/>
+                <g stroke="#ffffff" stroke-opacity=".1" stroke-width="1">
+                  <path d="M72 92v356M228 92v356M384 92v356M540 92v356M696 92v356M852 92v356"/>
+                  <path d="M72 128h816M72 286h816M72 444h816"/>
+                </g>
+                <path d="M0 390 170 350 330 376 510 330 682 366 820 338 960 366V540H0Z" fill="url(#ed-ground)" opacity=".94"/>
+                <path d="M0 432 170 402 330 424 510 388 682 418 820 396 960 420" fill="none" stroke="#8ec3d8" stroke-opacity=".24" stroke-width="1"/>
+                <g fill="#f5e3d2" opacity=".8">
+                  <circle cx="792" cy="120" r="1.6"/><circle cx="834" cy="146" r="1.2"/><circle cx="868" cy="108" r="1.4"/><circle cx="750" cy="96" r="1.1"/>
+                </g>
+                <g font-family="SF Mono, ui-monospace, monospace" font-size="10" fill="#ffffff" fill-opacity=".26">
+                  <text x="72" y="88">03 / 06</text><text x="744" y="88">EDL · 00:08:12</text>
+                </g>
+              </svg>
+              <div class="safe" aria-hidden="true"></div>
+              <div class="frame-badge"><span data-frame-badge>镜 01 / 06</span><span>·</span><span>示例画面</span></div>
+              <div class="res">16:9 · 1080p</div>
+              <div class="copy">
+                <div class="kicker">AI 编程工具 · 观察</div>
+                <h2 data-canvas-title>三条分水岭</h2>
+                <p data-canvas-sub>把判断拍成 24 秒 · 口播 · 6 镜</p>
+              </div>
+              <div class="gen-state" data-gen-state><span data-gen-spin></span>正在生成这一镜…</div>
+              <button class="play" data-play aria-label="播放"></button>
+              <div class="prompt">
+                <span data-prompt-icon></span>
+                <input type="text" data-canvas-prompt placeholder="描述这一镜要改什么，或让助手重写旁白…" aria-label="描述这一镜">
+                <span class="model">Video 2</span>
+                <button class="send" data-canvas-send aria-label="发送生成指令"></button>
+              </div>
+            </div>
+          </div>
+          <div class="transport">
+            <span class="time"><span data-time>00:00.0</span> <em>/</em> <span data-total>00:24.0</span></span>
+            <button class="icon-btn" data-play-sm aria-label="播放"></button>
+            <button class="icon-btn is-on" data-loop aria-label="循环播放" aria-pressed="true"></button>
+            <button class="icon-btn" data-mute aria-label="静音"></button>
+            <span class="spacer"></span>
+            <span class="rate">1.0×</span>
+            <button class="icon-btn" data-stage-full aria-label="全屏预览"></button>
+          </div>
+          <div class="tl" data-timeline aria-label="时间线">
+            <div class="tl-tools">
+              <button class="tool is-on" data-tool="select">选择</button>
+              <button class="tool" data-tool="split">切割</button>
+              <button class="tool" data-tool="delete">删除</button>
+              <span class="sep"></span>
+              <button class="tool" data-add-caption>加字幕</button>
+              <span class="right"><span class="hint">拖动片段改时间 · 空格播放</span></span>
+            </div>
+            <div class="tl-body">
+              <div class="tl-labels">
+                <div class="tl-label"><span data-label-video></span>V1</div>
+                <div class="tl-label"><span data-label-text></span>T1</div>
+                <div class="tl-label"><span data-label-audio></span>A1</div>
+              </div>
+              <div class="tl-scroll" data-tl-scroll>
+                <div class="ruler" data-ruler></div>
+                <div class="track" data-track="video">
+                  <div class="clip" data-clip data-type="video" data-start="0" data-dur="3" data-title="01 开场 · 终端" data-kind="grid"><div class="clip-art" data-art="grid"></div><div class="clip-shade"></div><div class="clip-time">3.0s</div><div class="clip-label">01 开场 · 终端</div></div>
+                  <div class="clip" data-clip data-type="video" data-start="3" data-dur="4" data-title="02 文件树展开" data-kind="arcs"><div class="clip-art" data-art="arcs"></div><div class="clip-shade"></div><div class="clip-time">4.0s</div><div class="clip-label">02 文件树展开</div></div>
+                  <div class="clip" data-clip data-type="video" data-start="7" data-dur="5" data-title="03 测试先亮" data-kind="bars"><div class="clip-art" data-art="bars"></div><div class="clip-shade"></div><div class="clip-time">5.0s</div><div class="clip-label">03 测试先亮</div></div>
+                  <div class="clip" data-clip data-type="video" data-start="12" data-dur="4" data-title="04 三人 diff" data-kind="contour"><div class="clip-art" data-art="contour"></div><div class="clip-shade"></div><div class="clip-time">4.0s</div><div class="clip-label">04 三人 diff</div></div>
+                  <div class="clip" data-clip data-type="video" data-start="16" data-dur="5" data-title="05 单行回退" data-kind="dots"><div class="clip-art" data-art="dots"></div><div class="clip-shade"></div><div class="clip-time">5.0s</div><div class="clip-label">05 单行回退</div></div>
+                  <div class="clip" data-clip data-type="video" data-start="21" data-dur="3" data-title="06 标题卡" data-kind="type"><div class="clip-art" data-art="type"></div><div class="clip-shade"></div><div class="clip-time">3.0s</div><div class="clip-label">06 标题卡</div></div>
+                </div>
+                <div class="track" data-track="text">
+                  <div class="clip clip--text" data-clip data-type="text" data-start="0" data-dur="7" data-title="三条分水岭，不在功能表里"><div class="clip-label">三条分水岭，不在功能表里</div></div>
+                  <div class="clip clip--text" data-clip data-type="text" data-start="7" data-dur="9" data-title="先亮的是测试，后亮的是功能"><div class="clip-label">先亮的是测试，后亮的是功能</div></div>
+                  <div class="clip clip--text" data-clip data-type="text" data-start="16" data-dur="8" data-title="判断比功能更贵"><div class="clip-label">判断比功能更贵</div></div>
+                </div>
+                <div class="track" data-track="audio">
+                  <div class="clip clip--audio" data-clip data-type="audio" data-start="0" data-dur="24" data-title="口播 · 女声 · 24 秒"><div class="clip-art"></div><div class="clip-label">口播 · 女声 · 24 秒</div></div>
+                </div>
+                <div class="playhead" data-playhead style="left:33.333%"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="einsp" aria-label="检查器" data-inspector>
+          <div class="ebin-hd">
+            <h2>检查器</h2>
+            <div class="right"><span class="mono" style="font-size:8.5px;color:var(--ink-4)" data-insp-id>CLIP 01</span></div>
+          </div>
+          <div style="padding:0 12px 9px">
+            <div class="insp-name" data-insp-name>01 开场 · 终端</div>
+            <div class="insp-kind" data-insp-kind>视频 · 3.0 秒 · 生成</div>
+          </div>
+          <div class="insp-tabs" role="tablist" aria-label="检查器分类">
+            <button role="tab" aria-selected="true" data-ins-tab="video">画面</button>
+            <button role="tab" aria-selected="false" data-ins-tab="text">字幕</button>
+            <button role="tab" aria-selected="false" data-ins-tab="audio">音频</button>
+          </div>
+          <div class="insp-bd">
+            <div class="pane is-on" data-pane="video">
+              <div class="field">
+                <label for="clip-prompt">生成提示词</label>
+                <textarea class="textarea" id="clip-prompt" data-clip-prompt style="min-height:96px">夜色里的终端，光标停在 diff 的第一行；镜头从屏幕右侧缓慢推近，冷色环境光。</textarea>
+              </div>
+              <div class="field">
+                <label>镜头运动</label>
+                <select class="select select--sm" data-clip-motion>
+                  <option>缓慢推近</option><option>横向移动</option><option>静止</option><option>手持轻晃</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>转场</label>
+                <select class="select select--sm" data-clip-trans>
+                  <option>硬切</option><option>淡入</option><option>擦除</option><option>闪白</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>时长 <b><span data-dur-val>3.0</span> 秒</b></label>
+                <input class="range" type="range" min="1" max="12" step="0.5" value="3" data-clip-dur>
+              </div>
+              <div class="actions">
+                <button class="btn btn-secondary btn-sm" data-regenerate>重新生成</button>
+                <button class="btn btn-ghost btn-sm" data-clip-copy>复制片段</button>
+              </div>
+            </div>
+            <div class="pane" data-pane="text">
+              <div class="field">
+                <label for="caption-text">字幕文案</label>
+                <textarea class="textarea" id="caption-text" data-caption-text style="min-height:78px">三条分水岭，不在功能表里</textarea>
+              </div>
+              <div class="two">
+                <div class="field"><label>样式</label><select class="select select--sm"><option>无衬线 · 常规</option><option>衬线 · 强调</option><option>等宽 · 数据</option></select></div>
+                <div class="field"><label>位置</label><select class="select select--sm"><option>底部居中</option><option>底部左对齐</option><option>画面中部</option></select></div>
+              </div>
+              <div class="field">
+                <label>字号 <b>32</b></label>
+                <input class="range" type="range" min="18" max="56" step="1" value="32" data-caption-size>
+              </div>
+              <div class="actions"><button class="btn btn-secondary btn-sm" data-caption-apply>应用到时间线</button></div>
+            </div>
+            <div class="pane" data-pane="audio">
+              <div class="field">
+                <label>口播音色</label>
+                <select class="select select--sm"><option>女声 · 温和</option><option>男声 · 叙述</option><option>无口播</option></select>
+              </div>
+              <div class="field">
+                <label>音量 <b>−2 dB</b></label>
+                <input class="range" type="range" min="0" max="100" step="1" value="82">
+              </div>
+              <div class="field">
+                <label>配乐</label>
+                <select class="select select--sm"><option>无 · 仅口播</option><option>轻鼓 · 90 BPM</option><option>氛围 · 低音量</option></select>
+              </div>
+              <div class="actions"><button class="btn btn-secondary btn-sm" data-audio-preview>试听 3 秒</button></div>
+            </div>
+            <div class="insp-empty" data-insp-empty hidden>没有选中片段。<br>在时间线上点一下，或从左侧拖入素材。</div>
+          </div>
+          <div class="insp-ft">
+            <button class="btn btn-ghost btn-sm danger" data-clip-delete>删除片段</button>
+            <span class="hint right">⌫ 删除</span>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="dir-scrim" data-dir-scrim hidden></div>
+<aside class="dir" data-dir hidden aria-label="AI 导演">
+  <div class="dir-hd">
+    <div>
+      <div class="eyebrow">AI DIRECTOR</div>
+      <h2>AI 导演</h2>
+    </div>
+    <span class="badge badge--line">改动可见</span>
+    <div class="right"><button class="icon-btn" style="width:26px;height:26px" data-dir-close aria-label="关闭 AI 导演"></button></div>
+  </div>
+  <div class="dir-bd">
+    <div class="dir-intro">直接说你要改什么。导演会改时间线，并把每一步写成可撤回的记录。</div>
+    <div class="dir-chat" data-dir-chat>
+      <div class="dmsg ai"><p>我已经把 6 个镜头排到 24 秒。要改哪一镜，直接说。</p></div>
+    </div>
+    <div class="dir-sub">改动记录 <b data-dir-count>0 处</b></div>
+    <div class="dir-log" data-dir-log></div>
+  </div>
+  <div class="dir-ft">
+    <div class="dir-quick">
+      <button class="chip" type="button" data-dir-q="第三镜压到 3 秒">第三镜压到 3 秒</button>
+      <button class="chip" type="button" data-dir-q="改成 9:16">改成 9:16</button>
+      <button class="chip" type="button" data-dir-q="加一句结尾钩子">加一句结尾钩子</button>
+      <button class="chip" type="button" data-dir-q="字幕更口语">字幕更口语</button>
+      <button class="chip" type="button" data-dir-q="删掉第 5 镜">删掉第 5 镜</button>
+    </div>
+    <div class="dir-input"><input type="text" data-dir-input placeholder="告诉导演要改什么…" aria-label="给 AI 导演的指令"><button type="button" data-dir-send aria-label="发送"><span data-dir-send-icon></span></button></div>
+    <p class="hint">示例 · 改动直接作用于时间线，可用顶部撤销</p>
+  </div>
+</aside>
+
+<div class="ed-scrim" data-ed-scrim hidden></div>
+<div class="ed-modal" data-export-modal hidden role="dialog" aria-modal="true" aria-label="导出设置">
+  <div class="ed-modal-hd">
+    <h2>导出</h2>
+    <span class="badge badge--line">示例</span>
+    <div class="right"><button class="icon-btn" style="width:26px;height:26px" data-close-export aria-label="关闭"></button></div>
+  </div>
+  <div class="ed-modal-bd">
+    <div class="field"><label>分辨率</label><select class="select" data-export-res><option>1080 × 1920 · 竖屏</option><option>1080 × 1080 · 方形</option><option>1920 × 1080 · 横屏</option></select></div>
+    <div class="field"><label>格式</label><select class="select" data-export-fmt><option>MP4 · H.264</option><option>MOV · ProRes</option><option>GIF · 480p</option></select></div>
+    <label class="check"><input type="checkbox" checked data-export-subs>压制字幕</label>
+    <label class="check"><input type="checkbox" data-export-cover>同时导出封面</label>
+    <div class="xp-live">
+      <div style="display:flex;justify-content:space-between;font-size:9.5px;color:var(--ink-4);margin-bottom:5px"><span class="mono">24 秒 · 6 镜</span><span class="mono" data-xp-pct>待开始</span></div>
+      <div class="xp-bar"><i data-xp-bar></i></div>
+    </div>
+    <div class="xp-done"><span data-xp-check></span>导出完成 · 1080p MP4 · 48.2 MB（示例）</div>
+  </div>
+  <div class="ed-modal-ft">
+    <span class="hint">导出后可在排期里发布</span>
+    <div class="right">
+      <button class="btn btn-ghost btn-sm" data-close-export>取消</button>
+      <button class="btn btn-primary btn-sm" data-export-run>开始导出</button>
+      <a class="btn btn-secondary btn-sm" href="schedule.html" data-export-schedule hidden>去排期</a>
+    </div>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  const { $, $$, toast, store, icon, art, esc } = window.IW;
+  const TOTAL_MIN = 24;
+  let total = 24;
+  let time = 8;
+  let playing = false;
+  let raf = 0;
+  let selected = null;
+  const params = new URLSearchParams(location.search);
+  const from = params.get("from");
+  const queryTitle = (params.get("title") || "").trim();
+  const queryTemplate = (params.get("template") || "").trim();
+  let projectName = queryTitle || "三条分水岭";
+  let currentRatio = "16:9";
+  const hist = [];
+  const redoStack = [];
+  let restoring = false;
+
+  function fillIcon(el, name, size) { if (el) el.innerHTML = icon(name, size || 16); }
+  fillIcon($(".edbar .back"), "chevron-left");
+  fillIcon($("[data-upload]"), "upload", 13);
+  fillIcon($("[data-note-icon]"), "spark", 12);
+fillIcon($("[data-clip-search-icon]"), "search", 12);
+fillIcon($("[data-cap-search-icon]"), "search", 12);
+  $$("[data-plus]").forEach((el) => fillIcon(el, "plus", 12));
+  fillIcon($("[data-prompt-icon]"), "spark", 13);
+  fillIcon($("[data-canvas-send]"), "arrow", 13);
+  fillIcon($("[data-play]"), "play", 20);
+  fillIcon($("[data-play-sm]"), "play", 13);
+  fillIcon($("[data-loop]"), "refresh", 13);
+  fillIcon($("[data-mute]"), "volume", 13);
+  fillIcon($("[data-stage-full]"), "expand", 13);
+  fillIcon($("[data-label-video]"), "video", 11);
+  fillIcon($("[data-label-text]"), "text", 11);
+  fillIcon($("[data-label-audio]"), "music", 11);
+  fillIcon($("[data-gen-state] .ic, [data-gen-state] span"), "refresh", 12);
+  fillIcon($("[data-close-export]"), "x", 13);
+  fillIcon($("[data-export-run]"), "download", 12);
+  fillIcon($("[data-xp-check]"), "check", 13);
+  fillIcon($("[data-undo-icon]"), "undo", 14);
+  fillIcon($("[data-redo-icon]"), "redo", 14);
+  fillIcon($("[data-director-icon]"), "spark", 12);
+  fillIcon($("[data-dir-close]"), "x", 13);
+  fillIcon($("[data-dir-send-icon]"), "arrow", 12);
+  fillIcon($("[data-fx-search-icon]"), "search", 12);
+
+  $$("[data-art]").forEach((el) => { el.insertAdjacentHTML("afterbegin", art(el.dataset.art || "grid")); });
+  $$("[data-kind-icon]").forEach((el) => {
+    const asset = el.closest("[data-asset]");
+    el.innerHTML = icon(asset && asset.dataset.type === "audio" ? "music" : asset && asset.dataset.type === "image" ? "image" : "play", 9);
+  });
+
+  if (queryTemplate) setTimeout(() => toast("已套用视频模板 · " + queryTemplate), 80);
+  if (queryTitle) {
+    $("[data-canvas-title]").textContent = queryTitle;
+    $("[data-project-meta]").textContent = `${queryTitle} · prj-0182 · 创作 / 剪辑 · 6 镜 · 24 秒 · 16:9`;
+    const note = $("[data-import-note]");
+    note.hidden = false;
+    note.innerHTML = `<span class="ic">${icon("spark", 12)}</span><span><b>已从写稿台导入</b><br>${queryTitle} · 6 镜 · 24 秒</span>`;
+    if (from === "studio") {
+      setTimeout(() => $("[data-bin-tab=script]").click(), 0);
+    }
+  }
+  if (params.get("template")) {
+    $("[data-import-note]").hidden = false;
+    $("[data-import-note]").innerHTML = `<span class="ic">${icon("layout", 12)}</span><span><b>已套用视频模板</b><br>模板结构 3 段 · 24 秒 · 可继续改镜头</span>`;
+    toast("已套用视频模板，时间线已按模板铺好");
+  }
+
+  const savedMedia = store.get("mediaQueue", []);
+  if (Array.isArray(savedMedia) && savedMedia.length) {
+    const grid = $("[data-asset-grid]");
+    savedMedia.slice(0, 4).forEach((m, i) => {
+      const b = document.createElement("button");
+      b.className = "asset";
+      b.dataset.asset = "";
+      b.dataset.title = m.title || "已采集素材";
+      b.dataset.dur = m.type === "image" ? "3" : "4";
+      b.dataset.kind = m.kind || (m.type === "image" ? "contour" : "waves");
+      b.dataset.type = m.type === "image" ? "image" : "video";
+      b.innerHTML = `<div class="thumb" data-art="${b.dataset.kind}"><span class="dur">00:0${b.dataset.dur}</span><span class="kind">${icon(m.type === "image" ? "image" : "play", 9)}</span><span class="plus"><span>${icon("plus", 12)}</span></span></div><div class="nm">${m.title || "已采集素材"}</div><div class="mt">采集 · ${m.source || "素材库"}</div>`;
+      grid.appendChild(b);
+      grid.querySelector("[data-art]:last-child");
+      b.querySelector("[data-art]").insertAdjacentHTML("afterbegin", art(b.dataset.kind));
+    });
+  }
+
+  function mmss(t) { const s = Math.max(0, Math.round(t * 10) / 10); const m = Math.floor(s / 60); const r = (s % 60).toFixed(1).padStart(4, "0"); return `${String(m).padStart(2,"0")}:${r}`; }
+  function clips() { return $$(".clip"); }
+  function selectedClips() { return $$(".clip").filter((c) => c.dataset.type === "video" || c.dataset.type === "image"); }
+
+  function computeTotal() {
+    let max = TOTAL_MIN;
+    clips().forEach((c) => { max = Math.max(max, (+c.dataset.start || 0) + (+c.dataset.dur || 0)); });
+    total = Math.ceil(max);
+    $("[data-total]").textContent = mmss(total);
+    $("[data-project-meta]").textContent = `${projectName} · prj-0182 · 创作 / 剪辑 · ${clips().filter((c)=>c.dataset.type==="video"||c.dataset.type==="image").length} 镜 · ${total} 秒 · ${currentRatio}`;
+  }
+
+  function renderRuler() {
+    const r = $("[data-ruler]");
+    const step = total > 30 ? 8 : 4;
+    let html = "";
+    for (let s = 0; s <= total; s += step) html += `<span style="left:${(s / total) * 100}%">${mmss(s).replace(".0","")}</span>`;
+    if ((total % step) !== 0) html += `<span style="left:100%">${mmss(total).replace(".0","")}</span>`;
+    r.innerHTML = html;
+  }
+
+  function render() {
+    computeTotal();
+    clips().forEach((c) => {
+      const s = +c.dataset.start || 0;
+      const d = +c.dataset.dur || 1;
+      c.style.left = `${(s / total) * 100}%`;
+      c.style.width = `${(d / total) * 100}%`;
+      const t = c.querySelector(".clip-time");
+      if (t) t.textContent = `${d.toFixed(1)}s`;
+    });
+    renderRuler();
+    setTime(Math.min(time, total));
+  }
+
+  function setTime(t, fromPlay) {
+    time = Math.max(0, Math.min(total, t));
+    const p = $("[data-playhead]");
+    if (p) p.style.left = `${(time / total) * 100}%`;
+    $("[data-time]").textContent = mmss(time);
+    const active = clips().find((c) => {
+      const s = +c.dataset.start || 0;
+      return (c.dataset.type === "video" || c.dataset.type === "image") && time >= s && time < s + (+c.dataset.dur || 0);
+    });
+    if (active) {
+      const i = $$("[data-track=video] .clip").indexOf(active) + 1;
+      $("[data-frame-label]").textContent = `镜 ${String(i).padStart(2,"0")} / ${$$("[data-track=video] .clip").length} · ${active.dataset.title.replace(/^\d+\s*/, "")}`;
+      $("[data-frame-badge]").textContent = `镜 ${String(i).padStart(2,"0")} / ${$$("[data-track=video] .clip").length}`;
+    }
+  }
+
+  function tick() {
+    if (!playing) return;
+    const start = performance.now();
+    const base = time;
+    function frame(now) {
+      if (!playing) return;
+      let t = base + (now - start) / 1000;
+      if (t >= total) {
+        if ($("[data-loop]").getAttribute("aria-pressed") === "true") t = 0;
+        else { t = total; playing = false; $("[data-canvas]").classList.remove("is-playing"); }
+      }
+      setTime(t);
+      if (playing) raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  function setPlaying(v) {
+    playing = v;
+    $("[data-canvas]").classList.toggle("is-playing", v);
+    $("[data-play-sm]").innerHTML = icon(v ? "pause" : "play", 13);
+    if (v) tick(); else cancelAnimationFrame(raf);
+  }
+
+  function selectClip(el) {
+    if (!el) {
+      selected = null;
+      $$(".clip").forEach((c) => c.classList.remove("is-on"));
+      $("[data-insp-empty]").hidden = false;
+      $$(".einsp [data-pane]").forEach((p) => p.classList.remove("is-on"));
+      $("[data-insp-name]").textContent = "未选择片段";
+      $("[data-insp-kind]").textContent = "在时间线选择一个片段";
+      $("[data-insp-id]").textContent = "—";
+      if (typeof renderClipList === "function") { renderClipList(); renderCaptionList(); }
+      return;
+    }
+    selected = el;
+    $$(".clip").forEach((c) => c.classList.toggle("is-on", c === el));
+    $("[data-insp-empty]").hidden = true;
+    $("[data-insp-name]").textContent = el.dataset.title;
+    const type = el.dataset.type;
+    $("[data-insp-id]").textContent = "CLIP " + (clips().indexOf(el) + 1);
+    $("[data-insp-kind]").textContent = `${type === "text" ? "字幕" : type === "audio" ? "音频" : "视频"} · ${(+el.dataset.dur).toFixed(1)} 秒`;
+    setInsTab(type === "text" ? "text" : type === "audio" ? "audio" : "video");
+    if (type === "video" || type === "image") {
+      $("[data-clip-prompt]").value = el.dataset.prompt || "夜色里的终端，光标停在 diff 的第一行；镜头从屏幕右侧缓慢推近，冷色环境光。";
+      $("[data-clip-dur]").value = el.dataset.dur;
+      $("[data-dur-val]").textContent = (+el.dataset.dur).toFixed(1);
+      $("[data-canvas-title]").textContent = el.dataset.title.replace(/^\d+\s*·?\s*/, "");
+      $("[data-canvas-sub]").textContent = `镜 ${String(selectedClips().indexOf(el) + 1).padStart(2,"0")} · ${(+el.dataset.dur).toFixed(0)} 秒 · ${el.dataset.kind === "type" ? "标题卡" : "生成画面"}`;
+      setTime(+el.dataset.start || 0);
+    } else if (type === "text") {
+      $("[data-caption-text]").value = el.dataset.title;
+    }
+    if (typeof renderClipList === "function") { renderClipList(); renderCaptionList(); }
+  }
+
+  function setInsTab(name) {
+    $$("[data-ins-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.insTab === name)));
+    $$("[data-pane]").forEach((p) => p.classList.toggle("is-on", p.dataset.pane === name));
+  }
+
+  function activeBin() {
+    return $("[data-bin-tab][aria-selected='true']")?.dataset.binTab || "clips";
+  }
+
+  function syncBinMeta(tab) {
+    const counts = {
+      clips: $$('.clip[data-type="video"], .clip[data-type="image"]').length,
+      assets: $$("[data-asset-grid] .asset").length,
+      generate: 0,
+      effects: $$("[data-fx-name]").length,
+      captions: $$(".clip--text").length,
+      script: $$("[data-script-shot]").length
+    };
+    const titles = { clips: "片段", assets: "素材", generate: "生成", effects: "动效", captions: "字幕", script: "脚本" };
+    const title = $("[data-bin-title]");
+    if (title) title.textContent = titles[tab] || "片段";
+    const badge = $("[data-bin-count]");
+    if (badge) { badge.textContent = counts[tab] ? String(counts[tab]) : "—"; badge.hidden = !counts[tab]; }
+    const up = $("[data-upload]"); if (up) up.hidden = tab !== "assets";
+  }
+
+  function renderClipList() {
+    const wrap = $("[data-clip-list]"); if (!wrap) return;
+    const q = ($("[data-clip-search]")?.value || "").trim().toLowerCase();
+    const all = $$('.clip[data-type="video"], .clip[data-type="image"]');
+    const rows = all.filter((c) => !q || (c.dataset.title || "").toLowerCase().includes(q));
+    wrap.innerHTML = rows.length ? rows.map((c, i) => {
+      const start = +c.dataset.start || 0, dur = +c.dataset.dur || 0;
+      return `<button class="clip-row${c.classList.contains("is-on") ? " is-on" : ""}" type="button" data-clip-row="${i}">
+        <span class="clip-thumb">${art(c.dataset.kind || "grid")}</span>
+        <span><span class="clip-nm">${esc(c.dataset.title || "未命名镜头")}</span><span class="clip-meta">${mmss(start)} – ${mmss(start + dur)} · ${dur.toFixed(1)}s</span></span>
+        <span class="clip-go">${icon("arrow", 11)}</span>
+      </button>`;
+    }).join("") : '<p class="hint">没有匹配的片段。</p>';
+    $$("[data-clip-row]").forEach((b) => b.addEventListener("click", () => { const c = rows[+b.dataset.clipRow]; if (c) selectClip(c); }));
+    if (activeBin() === "clips") syncBinMeta("clips");
+  }
+
+  function renderCaptionList() {
+    const wrap = $("[data-cap-list]"); if (!wrap) return;
+    const q = ($("[data-cap-search]")?.value || "").trim().toLowerCase();
+    const all = $$(".clip--text");
+    const rows = all.filter((c) => !q || (c.dataset.title || "").toLowerCase().includes(q));
+    wrap.innerHTML = rows.length ? rows.map((c, i) => {
+      const start = +c.dataset.start || 0, dur = +c.dataset.dur || 0;
+      return `<button class="clip-row cap-row${c.classList.contains("is-on") ? " is-on" : ""}" type="button" data-cap-row="${i}">
+        <span class="cap-n">T${String(i + 1).padStart(2, "0")}</span>
+        <span><span class="clip-nm">${esc(c.dataset.title || "未命名字幕")}</span><span class="clip-meta">${mmss(start)} – ${mmss(start + dur)} · ${esc(c.dataset.captionStyle || "默认")}</span></span>
+        <span class="clip-go">${icon("arrow", 11)}</span>
+      </button>`;
+    }).join("") : '<p class="hint">还没有字幕，点下面新建一条。</p>';
+    const count = $("[data-cap-count]"); if (count) count.textContent = String(all.length);
+    $$("[data-cap-row]").forEach((b) => b.addEventListener("click", () => { const c = rows[+b.dataset.capRow]; if (c) selectClip(c); }));
+    if (activeBin() === "captions") syncBinMeta("captions");
+  }
+
+  function addClip(title, dur, kind, type) {
+    pushHistory();
+    const lane = type === "audio" ? $("[data-track=audio]") : type === "text" ? $("[data-track=text]") : $("[data-track=video]");
+    let start = 0;
+    if (type === "video" || type === "image") {
+      clips().filter((c) => c.dataset.type === "video" || c.dataset.type === "image").forEach((c) => { start = Math.max(start, (+c.dataset.start) + (+c.dataset.dur)); });
+    } else {
+      lane.querySelectorAll(".clip").forEach((c) => { start = Math.max(start, (+c.dataset.start) + (+c.dataset.dur)); });
+    }
+    const el = document.createElement("div");
+    el.className = "clip" + (type === "text" ? " clip--text" : type === "audio" ? " clip--audio" : "");
+    el.dataset.clip = "";
+    el.dataset.type = type || "video";
+    el.dataset.start = start;
+    el.dataset.dur = dur;
+    el.dataset.title = title;
+    el.dataset.kind = kind || "waves";
+    if (type === "text") el.innerHTML = `<div class="clip-label">${title}</div>`;
+    else el.innerHTML = `<div class="clip-art" data-art="${el.dataset.kind}"></div><div class="clip-shade"></div><div class="clip-time">${(+dur).toFixed(1)}s</div><div class="clip-label">${title}</div>`;
+    if (type !== "text" && type !== "audio") el.querySelector("[data-art]").insertAdjacentHTML("afterbegin", art(el.dataset.kind));
+    if (type === "audio") el.querySelector(".clip-art").style.backgroundImage = "repeating-linear-gradient(90deg, color-mix(in oklab, var(--accent) 48%, transparent) 0 1px, transparent 1px 3px)";
+    lane.appendChild(el);
+    bindClip(el);
+    render();
+    selectClip(el);
+    markSaved();
+    toast(`已加入「${title}」`);
+  }
+
+  function bindClip(el) {
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (el.dataset.dragged === "1") { el.dataset.dragged = "0"; return; }
+      selectClip(el);
+    });
+    el.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      const scroll = $("[data-tl-scroll]");
+      const rect = scroll.getBoundingClientRect();
+      const sx = e.clientX;
+      const start = +el.dataset.start;
+      let moved = false;
+      let historyPushed = false;
+      el.setPointerCapture(e.pointerId);
+      const move = (ev) => {
+        const delta = ((ev.clientX - sx) / rect.width) * total;
+        if (Math.abs(ev.clientX - sx) > 3) moved = true;
+        if (!moved) return;
+        if (!historyPushed) { pushHistory(); historyPushed = true; }
+        el.dataset.start = Math.max(0, Math.round((start + delta) * 2) / 2);
+        render();
+      };
+      const up = () => {
+        el.dataset.dragged = moved ? "1" : "0";
+        el.removeEventListener("pointermove", move);
+        el.removeEventListener("pointerup", up);
+        if (moved) { selectClip(el); markSaved(); }
+      };
+      el.addEventListener("pointermove", move);
+      el.addEventListener("pointerup", up);
+    });
+  }
+
+  function markSaved() {
+    const s = $("[data-save]");
+    if (!s) return;
+    s.textContent = "保存中…";
+    clearTimeout(markSaved.t);
+    markSaved.t = setTimeout(() => { s.textContent = "已保存 · 18:22"; }, 420);
+  }
+
+  function snapshotState() {
+    return { html: $("[data-tl-scroll]").innerHTML, ratio: currentRatio };
+  }
+  function updateHistory() {
+    const u = $("[data-undo]"), r = $("[data-redo]");
+    if (u) u.disabled = !hist.length;
+    if (r) r.disabled = !redoStack.length;
+  }
+  function pushHistory() {
+    if (restoring) return;
+    hist.push(snapshotState());
+    if (hist.length > 30) hist.shift();
+    redoStack.length = 0;
+    updateHistory();
+  }
+  function restoreState(state) {
+    restoring = true;
+    $("[data-tl-scroll]").innerHTML = state.html;
+    $$(".clip").forEach(bindClip);
+    currentRatio = state.ratio || "16:9";
+    paintRatio(currentRatio);
+    render();
+    selectClip(null);
+    restoring = false;
+    updateHistory();
+  }
+  function undoChange() {
+    if (!hist.length) { toast("没有可撤回的改动"); return; }
+    redoStack.push(snapshotState());
+    restoreState(hist.pop());
+    markSaved();
+    toast("已撤回上一步");
+  }
+  function redoChange() {
+    if (!redoStack.length) { toast("没有可重做的改动"); return; }
+    hist.push(snapshotState());
+    restoreState(redoStack.pop());
+    markSaved();
+    toast("已重做");
+  }
+  function paintRatio(r) {
+    currentRatio = r;
+    $$("[data-r]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.r === r)));
+    const canvas = $("[data-canvas]");
+    canvas.classList.toggle("is-portrait", r === "9:16");
+    canvas.classList.toggle("is-square", r === "1:1");
+    const res = canvas.querySelector(".res");
+    if (res) res.textContent = `${r} · 1080p`;
+    const sel = $("[data-export-res]");
+    if (sel) sel.value = r === "9:16" ? "1080 × 1920 · 竖屏" : r === "1:1" ? "1080 × 1080 · 方形" : "1920 × 1080 · 横屏";
+    computeTotal();
+  }
+  function applyRatio(r) {
+    if (r === currentRatio) return;
+    pushHistory();
+    paintRatio(r);
+    markSaved();
+    toast(`画幅切到 ${r}`);
+  }
+  function logChange(title, code) {
+    const log = $("[data-dir-log]");
+    if (!log) return;
+    const wrap = document.createElement("div");
+    wrap.className = "chg";
+    const hd = document.createElement("div");
+    hd.className = "chg-hd";
+    const time = document.createElement("span");
+    time.textContent = "刚刚";
+    const name = document.createElement("b");
+    name.textContent = title;
+    const back = document.createElement("button");
+    back.type = "button";
+    back.textContent = "撤回";
+    back.dataset.chgUndo = "";
+    hd.append(time, name, back);
+    const codeEl = document.createElement("code");
+    codeEl.textContent = code;
+    wrap.append(hd, codeEl);
+    log.prepend(wrap);
+    const count = log.querySelectorAll(".chg").length;
+    const badge = $("[data-dir-count]");
+    if (badge) badge.textContent = `${count} 处`;
+    back.addEventListener("click", () => {
+      if (wrap !== log.firstElementChild) { toast("先撤回后面的改动"); return; }
+      if (!hist.length) { toast("没有可撤回的改动"); return; }
+      undoChange();
+      wrap.classList.add("is-undone");
+      back.textContent = "已撤回";
+      back.disabled = true;
+      toast("已撤回这一步");
+    });
+  }
+  function directorMsg(role, text) {
+    const chat = $("[data-dir-chat]");
+    if (!chat) return;
+    const wrap = document.createElement("div");
+    wrap.className = "dmsg " + role;
+    const p = document.createElement("p");
+    p.textContent = text;
+    wrap.appendChild(p);
+    chat.appendChild(wrap);
+    chat.scrollTop = chat.scrollHeight;
+  }
+  function openDirector() {
+    const panel = $("[data-dir]"), scrim = $("[data-dir-scrim]");
+    if (!panel) return;
+    panel.hidden = false;
+    scrim.hidden = false;
+    setTimeout(() => { const input = $("[data-dir-input]"); if (input) input.focus(); }, 40);
+  }
+  function closeDirector() {
+    const panel = $("[data-dir]"), scrim = $("[data-dir-scrim]");
+    if (!panel) return;
+    panel.hidden = true;
+    scrim.hidden = true;
+    const btn = $("[data-director]");
+    if (btn) btn.focus();
+  }
+  function runDirector(raw) {
+    const text = String(raw || "").trim();
+    if (!text) return;
+    directorMsg("user", text);
+    const input = $("[data-dir-input]");
+    if (input) input.value = "";
+    setTimeout(() => {
+      let title = "", code = "", reply = "";
+      if (/9:16|竖屏/.test(text)) {
+        if (currentRatio === "9:16") reply = "现在已经是 9:16 了。";
+        else {
+          pushHistory(); paintRatio("9:16"); markSaved();
+          title = "画幅换成 9:16"; code = 'project.ratio = "9:16"';
+          reply = "竖屏更适合手机端，预览和导出尺寸一起切了。";
+        }
+      } else if (/第三|3\s*秒|缩短|压到/.test(text)) {
+        const list = selectedClips();
+        const wantsThird = /第三/.test(text);
+        const c = wantsThird ? list[2] : ((selected && selected.dataset.type === "video" ? selected : list[2]) || list[0]);
+        if (!c) reply = "时间线里还没有可调整的片段。";
+        else if (+c.dataset.dur <= 3) reply = `「${c.dataset.title}」已经在 3 秒以内了。`;
+        else {
+          pushHistory();
+          const old = +c.dataset.dur;
+          c.dataset.dur = 3;
+          render(); selectClip(c); markSaved();
+          const no = String(list.indexOf(c) + 1).padStart(2, "0");
+          title = `${c.dataset.title} ${old.toFixed(1)} → 3.0 秒`;
+          code = `timeline.trim({ clip: "${no}", to: 3.0 })`;
+          reply = wantsThird ? "第三镜收到 3 秒，整体节奏更紧。" : `「${c.dataset.title}」压到 3 秒，整体节奏更紧。`;
+        }
+      } else if (/钩子/.test(text)) {
+        addClip("先别急着装工具", 4, "", "text");
+        title = "加一句结尾钩子"; code = 'text.insert({ at: 24, text: "先别急着装工具" })';
+        reply = "结尾补了一句钩子，看到最后有落点。";
+      } else if (/删.*(5|五)/.test(text)) {
+        const list = selectedClips();
+        const c = list[4] || list[list.length - 1];
+        if (!c) reply = "没找到第 5 镜。";
+        else {
+          pushHistory();
+          c.remove(); selectClip(null); render(); markSaved();
+          title = "删掉第 5 镜"; code = 'timeline.remove({ clip: "05" })';
+          reply = "第 5 镜已删，时间线自动收拢。";
+        }
+      } else if (/字幕|口语/.test(text)) {
+        const c = $$("[data-track=text] .clip")[0];
+        if (!c) reply = "时间线里还没有字幕。";
+        else {
+          pushHistory();
+          const t = "三条分水岭，真不在功能表里";
+          c.dataset.title = t;
+          const label = c.querySelector(".clip-label");
+          if (label) label.textContent = t;
+          render(); selectClip(c); markSaved();
+          title = "字幕改得更口语"; code = 'text.update({ clip: "T1", value: "…" })';
+          reply = "把书面句改成口语句了，短一点更好念。";
+        }
+      } else if (selected && (selected.dataset.type === "video" || selected.dataset.type === "image")) {
+        pushHistory();
+        selected.dataset.prompt = text;
+        let badge = selected.querySelector(".clip-fx");
+        if (!badge) { badge = document.createElement("span"); badge.className = "clip-fx"; selected.appendChild(badge); }
+        badge.textContent = "导演改画面";
+        selected.dataset.effect = "导演改画面";
+        render(); markSaved();
+        title = "按描述改画面"; code = 'clip.prompt = "…"';
+        reply = "把这一镜的提示词改了，重新生成时会用新描述。";
+      } else {
+        reply = "先选一镜，或者告诉我「第三镜压到 3 秒」「改成 9:16」「删掉第 5 镜」。";
+      }
+      directorMsg("ai", reply);
+      if (title) logChange(title, code);
+      toast(reply);
+    }, 460);
+  }
+  function fxFilter() {
+    const input = $("[data-fx-search]");
+    const q = (input ? input.value : "").trim().toLowerCase();
+    $$(".fx[data-fx-name]").forEach((el) => {
+      const catOk = fxCat === "all" || el.dataset.fxCat === fxCat;
+      const qOk = !q || `${el.dataset.fxName} ${el.dataset.fxTags || ""}`.toLowerCase().includes(q);
+      el.hidden = !(catOk && qOk);
+    });
+  }
+  function applyFx(btn) {
+    const name = btn.dataset.fxName, type = btn.dataset.fxType;
+    if (type === "code") {
+      addClip("代码滚动 · 终端", 6, "grid", "video");
+      logChange("新增代码动画 · " + name, 'timeline.insert({ fx: "code" })');
+      toast("已插入一段代码动画");
+      return;
+    }
+    if (!selected) { toast("先在时间线选一个片段"); return; }
+    pushHistory();
+    selected.dataset.effect = name;
+    selected.dataset.effectType = type;
+    let badge = selected.querySelector(".clip-fx");
+    if (!badge) { badge = document.createElement("span"); badge.className = "clip-fx"; selected.appendChild(badge); }
+    badge.textContent = name;
+    if (type === "transition") {
+      selected.dataset.trans = name;
+      const sel = $("[data-clip-trans]");
+      if (sel) { const opt = Array.from(sel.options).find((o) => o.textContent.includes("擦除")); if (opt) sel.value = opt.value; }
+    }
+    render(); markSaved();
+    logChange("套用动效 · " + name, `clip.effect = "${name}"`);
+    toast(`已套用「${name}」`);
+  }
+
+  $$("[data-asset]").forEach((b) => b.addEventListener("click", () => {
+    const type = b.dataset.type || "video";
+    addClip(b.dataset.title, +b.dataset.dur, b.dataset.kind, type);
+  }));
+  $$("[data-script-shot]").forEach((b) => b.addEventListener("click", () => addClip(b.dataset.title, +b.dataset.dur, b.dataset.kind, "video")));
+
+  $$("[data-bin-tab]").forEach((b) => b.addEventListener("click", () => {
+    $$("[data-bin-tab]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    $$("[data-bin-pane]").forEach((p) => { p.hidden = p.dataset.binPane !== b.dataset.binTab; });
+    syncBinMeta(b.dataset.binTab);
+    if (b.dataset.binTab === "clips") renderClipList();
+    if (b.dataset.binTab === "captions") renderCaptionList();
+  }));
+  $("[data-import-script]").addEventListener("click", () => $("[data-bin-tab=script]").click());
+
+  $$("[data-gen-dur] .chip").forEach((b) => b.addEventListener("click", () => {
+    $$("[data-gen-dur] .chip").forEach((x) => x.classList.toggle("is-on", x === b));
+  }));
+  $("[data-gen-run]").addEventListener("click", () => {
+    const prompt = $("[data-gen-prompt]").value.trim();
+    const dur = +($("[data-gen-dur] .chip.is-on")?.dataset.d || 4);
+    if (!prompt) { $("[data-gen-prompt]").focus(); toast("先写一句要生成的画面"); return; }
+    const btn = $("[data-gen-run]");
+    btn.disabled = true; btn.textContent = "生成中…";
+    setTimeout(() => {
+      addClip("生成 · " + prompt.slice(0, 18), dur, "waves", "video");
+      btn.disabled = false; btn.textContent = "生成镜头";
+      toast("镜头已生成，去时间线看看");
+    }, 1100);
+  });
+
+  $("[data-canvas-send]").addEventListener("click", () => {
+    const input = $("[data-canvas-prompt]");
+    const text = input.value.trim();
+    if (!text) { input.focus(); toast("先写一句要改的画面"); return; }
+    const canvas = $("[data-canvas]");
+    canvas.classList.add("is-gen");
+    $("[data-canvas-send]").disabled = true;
+    setTimeout(() => {
+      canvas.classList.remove("is-gen");
+      $("[data-canvas-send]").disabled = false;
+      addClip("生成 · " + text.slice(0, 16), 4, "mesh", "video");
+      input.value = "";
+      toast("已按你的描述生成一镜");
+    }, 1200);
+  });
+
+  $("[data-play]").addEventListener("click", () => setPlaying(true));
+  $("[data-play-sm]").addEventListener("click", () => setPlaying(!playing));
+  $("[data-preview]").addEventListener("click", () => { setTime(0); setPlaying(true); });
+  $("[data-upload]").addEventListener("click", () => toast("上传素材：选择本机视频或图片（示例）"));
+  $("[data-zoom]").addEventListener("click", () => toast("时间线已适配窗口（示例）"));
+  $("[data-loop]").addEventListener("click", (e) => { e.currentTarget.setAttribute("aria-pressed", String(e.currentTarget.getAttribute("aria-pressed") !== "true")); });
+  $("[data-mute]").addEventListener("click", (e) => { e.currentTarget.classList.toggle("is-on"); toast(e.currentTarget.classList.contains("is-on") ? "已静音（示例）" : "已恢复声音（示例）"); });
+  $("[data-safe-toggle]").addEventListener("click", (e) => {
+    const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+    e.currentTarget.setAttribute("aria-pressed", String(on));
+    $("[data-canvas]").classList.toggle("is-safe", on);
+  });
+  $("[data-stage-full]").addEventListener("click", () => toast("全屏预览（示例）"));
+
+  $$("[data-ins-tab]").forEach((b) => b.addEventListener("click", () => setInsTab(b.dataset.insTab)));
+  $("[data-clip-dur]").addEventListener("input", (e) => {
+    if (!selected) return;
+    selected.dataset.dur = e.target.value;
+    $("[data-dur-val]").textContent = (+e.target.value).toFixed(1);
+    $("[data-insp-kind]").textContent = `视频 · ${(+e.target.value).toFixed(1)} 秒`;
+    render(); markSaved();
+  });
+  $("[data-clip-prompt]").addEventListener("change", (e) => { if (selected) { selected.dataset.prompt = e.target.value; markSaved(); toast("提示词已更新"); } });
+  $("[data-regenerate]").addEventListener("click", (e) => {
+    if (!selected) return;
+    const b = e.currentTarget; b.disabled = true; b.textContent = "生成中…";
+    setTimeout(() => { b.disabled = false; b.textContent = "重新生成"; toast("已重新生成这一镜（示例）"); markSaved(); }, 1000);
+  });
+  $("[data-clip-copy]").addEventListener("click", () => { if (selected) { addClip(selected.dataset.title + " · 副本", +selected.dataset.dur, selected.dataset.kind, selected.dataset.type); } });
+  $("[data-caption-apply]").addEventListener("click", () => { if (selected && selected.dataset.type === "text") { pushHistory(); selected.dataset.title = $("[data-caption-text]").value; selected.querySelector(".clip-label").textContent = selected.dataset.title; render(); markSaved(); toast("字幕已更新"); } });
+  $("[data-caption-size]").addEventListener("input", () => {});
+  $("[data-audio-preview]").addEventListener("click", () => toast("播放 3 秒试听（示例）"));
+
+  function deleteSelected() {
+    if (!selected) { toast("先选一个片段"); return; }
+    pushHistory();
+    const t = selected.dataset.title;
+    selected.remove();
+    selectClip(null);
+    render(); markSaved();
+    toast(`已删除「${t}」`);
+  }
+  $("[data-clip-delete]").addEventListener("click", deleteSelected);
+  $("[data-tool=delete]").addEventListener("click", deleteSelected);
+
+  $("[data-tool=split]").addEventListener("click", () => {
+    if (!selected) { toast("先选一个片段"); return; }
+    const s = +selected.dataset.start, d = +selected.dataset.dur;
+    if (time <= s + 0.4 || time >= s + d - 0.4) { toast("把播放头放到片段中间再切"); return; }
+    pushHistory();
+    const left = Math.round((time - s) * 2) / 2;
+    const right = Math.round((d - left) * 2) / 2;
+    selected.dataset.dur = left;
+    const clone = selected.cloneNode(true);
+    clone.dataset.start = s + left;
+    clone.dataset.dur = right;
+    clone.dataset.title = selected.dataset.title + " · B";
+    const cl = clone.querySelector(".clip-label");
+    if (cl) cl.textContent = clone.dataset.title;
+    clone.classList.remove("is-on");
+    selected.after(clone);
+    bindClip(clone);
+    render(); selectClip(clone); markSaved();
+    toast("已在播放头切开");
+  });
+
+  $("[data-add-caption]").addEventListener("click", () => {
+    addClip("新字幕", 4, "", "text");
+    setInsTab("text");
+  });
+
+  $("[data-tl-scroll]").addEventListener("click", (e) => {
+    if (e.target.closest(".clip")) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = Math.min(r.width, Math.max(0, e.clientX - r.left));
+    setTime((x / r.width) * total);
+    if (selected) { /* keep selection */ }
+  });
+
+  $$("[data-tool]").forEach((b) => b.addEventListener("click", () => {
+    $$("[data-tool]").forEach((x) => x.classList.toggle("is-on", x === b));
+  }));
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("[data-dir]").hidden) { e.preventDefault(); closeDirector(); return; }
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select" || e.target.isContentEditable) return;
+    if (e.code === "Space") { e.preventDefault(); setPlaying(!playing); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); setTime(time - 1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); setTime(time + 1); }
+    if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); deleteSelected(); }
+    if (e.key === "Escape") closeExport();
+  });
+
+  const exportModal = $("[data-export-modal]");
+  const scrim = $("[data-ed-scrim]");
+  function openExport() {
+    exportModal.hidden = false; scrim.hidden = false;
+    $("[data-export-run]").disabled = false;
+    $("[data-export-run]").hidden = false;
+    $("[data-export-run]").textContent = "开始导出";
+    $("[data-export-schedule]").hidden = true;
+    exportModal.classList.remove("is-done");
+    $("[data-xp-bar]").style.width = "0";
+    $("[data-xp-pct]").textContent = "待开始";
+    document.body.style.overflow = "hidden";
+    setTimeout(() => $("[data-export-run]").focus(), 30);
+  }
+  function closeExport() {
+    exportModal.hidden = true; scrim.hidden = true;
+    document.body.style.overflow = "";
+  }
+  $("[data-export]").addEventListener("click", openExport);
+  $$("[data-close-export]").forEach((b) => b.addEventListener("click", closeExport));
+  scrim.addEventListener("click", closeExport);
+  $("[data-export-run]").addEventListener("click", () => {
+    const btn = $("[data-export-run]");
+    btn.disabled = true; btn.textContent = "导出中…";
+    let p = 0;
+    const iv = setInterval(() => {
+      p = Math.min(100, p + 14);
+      $("[data-xp-bar]").style.width = p + "%";
+      $("[data-xp-pct]").textContent = p + "%";
+      if (p >= 100) {
+        clearInterval(iv);
+        exportModal.classList.add("is-done");
+        btn.hidden = true;
+        $("[data-export-schedule]").hidden = false;
+        toast("导出完成，已生成 MP4 与封面（示例）");
+        markSaved();
+      }
+    }, 130);
+  });
+
+  $$("[data-r]").forEach((b) => b.addEventListener("click", () => applyRatio(b.dataset.r)));
+  $("[data-undo]").addEventListener("click", undoChange);
+  $("[data-redo]").addEventListener("click", redoChange);
+  let fxCat = "all";
+  $$("[data-fxc]").forEach((b) => b.addEventListener("click", () => {
+    fxCat = b.dataset.fxc;
+    $$("[data-fxc]").forEach((x) => x.classList.toggle("is-on", x === b));
+    fxFilter();
+  }));
+  const fxSearch = $("[data-fx-search]");
+  if (fxSearch) fxSearch.addEventListener("input", fxFilter);
+  $$(".fx[data-fx-name]").forEach((b) => b.addEventListener("click", () => applyFx(b)));
+
+  const clipSearch = $("[data-clip-search]");
+  if (clipSearch) clipSearch.addEventListener("input", renderClipList);
+  const capSearch = $("[data-cap-search]");
+  if (capSearch) capSearch.addEventListener("input", renderCaptionList);
+  const capAdd = $("[data-cap-add]");
+  if (capAdd) capAdd.addEventListener("click", () => $("[data-add-caption]").click());
+  $$("[data-cap-style]").forEach((b) => b.addEventListener("click", () => {
+    const style = b.dataset.capStyle;
+    let c = selected && selected.dataset.type === "text" ? selected : null;
+    if (!c) { addClip("新字幕", 4, "", "text"); c = selected; }
+    if (!c) return;
+    pushHistory();
+    c.dataset.captionStyle = style;
+    $$("[data-cap-style]").forEach((x) => x.classList.toggle("is-on", x === b));
+    logChange("套用字幕样式 · " + style, `text.style = "${style}"`);
+    markSaved(); renderCaptionList(); toast(`已套用「${style}」`);
+  }));
+
+  $("[data-director]").addEventListener("click", openDirector);
+  $("[data-dir-close]").addEventListener("click", closeDirector);
+  $("[data-dir-scrim]").addEventListener("click", closeDirector);
+  const dirInput = $("[data-dir-input]");
+  const dirSend = () => runDirector(dirInput.value);
+  $("[data-dir-send]").addEventListener("click", dirSend);
+  if (dirInput) dirInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); dirSend(); } });
+  $$("[data-dir-q]").forEach((b) => b.addEventListener("click", () => { dirInput.value = b.dataset.dirQ; dirSend(); }));
+
+  const binSplit = $("[data-bin-split]");
+  const editGrid = $(".ed");
+  const editBin = $(".ebin");
+  let binDrag = false, binStartX = 0, binStartW = 0;
+  const isTwoCol = () => window.innerWidth <= 1040 && window.innerWidth > 820;
+  const gridRight = () => {
+    if (isTwoCol()) return null;
+    const cols = getComputedStyle(editGrid).gridTemplateColumns.split(" ").map(Number).filter(Boolean);
+    return cols.length === 3 ? cols[2] : 286;
+  };
+  const setBinWidth = (w, save) => {
+    if (window.innerWidth <= 820) { editGrid.style.gridTemplateColumns = ""; return; }
+    const right = gridRight();
+    const max = Math.min(420, Math.max(240, window.innerWidth - (right || 0) - 430));
+    const next = Math.max(200, Math.min(max, Math.round(w)));
+    editGrid.style.gridTemplateColumns = right
+      ? `${next}px minmax(0,1fr) ${right}px`
+      : `${next}px minmax(0,1fr)`;
+    if (binSplit) binSplit.setAttribute("aria-valuenow", String(next));
+    if (save) store.set("editBinWidth", next);
+  };
+  if (binSplit) {
+    binSplit.addEventListener("pointerdown", (e) => {
+      if (window.innerWidth <= 820) return;
+      e.preventDefault();
+      binDrag = true; binStartX = e.clientX; binStartW = editBin.getBoundingClientRect().width;
+      binSplit.setPointerCapture(e.pointerId);
+      document.body.classList.add("is-resizing");
+    });
+    binSplit.addEventListener("pointermove", (e) => {
+      if (!binDrag) return;
+      setBinWidth(binStartW + e.clientX - binStartX, false);
+    });
+    const stopDrag = (e) => {
+      if (!binDrag) return;
+      binDrag = false;
+      try { binSplit.releasePointerCapture(e.pointerId); } catch (_) {}
+      document.body.classList.remove("is-resizing");
+      setBinWidth(editBin.getBoundingClientRect().width, true);
+    };
+    binSplit.addEventListener("pointerup", stopDrag);
+    binSplit.addEventListener("pointercancel", stopDrag);
+    binSplit.addEventListener("dblclick", () => setBinWidth(244, true));
+    binSplit.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      e.stopPropagation();
+      setBinWidth(editBin.getBoundingClientRect().width + (e.key === "ArrowRight" ? 12 : -12), true);
+    });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth <= 820) { editGrid.style.gridTemplateColumns = ""; return; }
+      const saved = store.get("editBinWidth");
+      if (saved) setBinWidth(+saved, false);
+    });
+    const saved = store.get("editBinWidth");
+    if (saved) setBinWidth(+saved, false);
+    else binSplit.setAttribute("aria-valuenow", String(Math.round(editBin.getBoundingClientRect().width)));
+  }
+
+  paintRatio("16:9");
+  updateHistory();
+  $("[data-asset-count]").textContent = $$("[data-asset-grid] .asset").length;
+  syncBinMeta("clips");
+  renderClipList();
+  renderCaptionList();
+  $("[data-tool=select]").click();
+  $$(".clip").forEach(bindClip);
+  render();
+  selectClip($(".clip"));
+})();
+</script>
+</body>
+</html>

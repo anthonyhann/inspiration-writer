@@ -90,6 +90,30 @@
   .set-lock span:not(.badge) { display: block; margin-top: 2px; font-size: 10px; line-height: 1.5; color: var(--ink-4); }
   [data-log-panel].is-collapsed .terminal { display: none; }
   @media (max-width: 600px) { .lg-sum { grid-template-columns: 1fr 1fr; } .set-grid { grid-template-columns: 1fr; } .lg-row { grid-template-columns: 48px minmax(0, 1fr); } .lg-amt { grid-column: 2; text-align: left; } }
+
+  .viewbar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .viewbar .hint { font-size: 11px; color: var(--ink-4); }
+  .material-view { display: flex; flex-direction: column; gap: 12px; }
+  .material-hd { display: flex; align-items: flex-end; gap: 10px; }
+  .material-hd h2 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+  .material-hd .hint { margin-left: auto; }
+  .material-hd .btn { margin-left: auto; }
+  .mgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .mcard { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel); overflow: hidden; }
+  .mc-art { position: relative; aspect-ratio: 16 / 9; background: var(--well); overflow: hidden; }
+  .mcard[data-mkind="image"] .mc-art { aspect-ratio: 4 / 3; }
+  .mc-art svg { width: 100%; height: 100%; display: block; }
+  .mc-kind, .mc-dur { position: absolute; font-family: var(--font-mono); font-size: 8px; padding: 2px 5px; border-radius: 4px; background: color-mix(in oklab, var(--fg) 62%, transparent); color: var(--bg); }
+  .mc-kind { left: 8px; top: 8px; }
+  .mc-dur { right: 8px; bottom: 8px; }
+  .mc-meta { padding: 9px 11px 5px; display: grid; gap: 3px; }
+  .mc-meta b { font-size: 12px; font-weight: 600; line-height: 1.35; }
+  .mc-meta span { font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-4); }
+  .mc-acts { display: flex; align-items: center; gap: 7px; padding: 0 11px 10px; }
+  .mc-acts .mono { font-size: 8px; color: var(--ink-4); }
+  .mc-acts .btn { margin-left: auto; height: 26px; padding: 0 9px; font-size: 11px; }
+  @media (max-width: 1100px) { .mgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 680px) { .mgrid { grid-template-columns: minmax(0, 1fr); } }
 </style>
   <script src="assets/auth.js"></script>
 </head>
@@ -104,7 +128,7 @@
           <div>
             <div class="eyebrow">运营 · 选题采集</div>
             <h1>选题采集</h1>
-            <p class="lead">18 个赛道，按来源找，按标题去重。只给你选题的信号，不假装能算出全平台的爆款。</p>
+            <p class="lead" data-collect-lead>18 个赛道，按来源找，按标题去重。只给你选题的信号，不假装能算出全平台的爆款。</p>
           </div>
           <div class="page-head-actions">
             <button class="btn btn-ghost btn-sm" type="button" data-log-open aria-haspopup="dialog" aria-controls="collect-log">采集日志</button>
@@ -113,7 +137,16 @@
           </div>
         </div>
 
-        <div class="collect">
+        <div class="viewbar">
+          <div class="seg" data-collect-view role="tablist" aria-label="采集视图">
+            <button type="button" data-view="article" aria-pressed="true" class="is-on">选题</button>
+            <button type="button" data-view="media" aria-pressed="false">视频 / 图片素材</button>
+          </div>
+          <span class="hint">素材存进来，剪辑时直接拖到时间线。</span>
+          <a class="btn btn-ghost btn-sm" href="edit.html?from=collect">去剪辑</a>
+        </div>
+
+        <div class="collect" data-article-view>
           <aside class="collect-rail" aria-label="采集条件">
             <section class="card f-card" data-od-id="collect-type">
               <div class="f-hd">内容类型 <span class="mono">9 条</span></div>
@@ -414,6 +447,51 @@
             <p class="hint mt-3">「信号」只表示该条在本源的相对表现，不是全平台爆款预测。采集结果只进候选池，不发任何内容。</p>
           </section>
         </div>
+
+        <section class="material-view" data-media-view hidden aria-label="视频与图片素材">
+          <div class="material-hd">
+            <h2>视频 / 图片素材</h2>
+            <span class="mono" data-mcount>6 个示例</span>
+            <span class="hint" data-mstatus>按来源采，保留封面与时长；存进来后只在本地。</span>
+          </div>
+          <div class="row" style="gap:6px" data-media-filter role="group" aria-label="素材类型">
+            <button class="chip is-on" type="button" data-mf="all">全部</button>
+            <button class="chip" type="button" data-mf="video">视频</button>
+            <button class="chip" type="button" data-mf="image">图片</button>
+          </div>
+          <div class="mgrid" data-mgrid>
+            <article class="mcard" data-mkind="video" data-mtitle="用 Claude Code 重构 10 年老项目">
+              <div class="mc-art" data-mart="dusk"><span class="mc-kind">视频</span><span class="mc-dur">02:14</span></div>
+              <div class="mc-meta"><b>用 Claude Code 重构 10 年老项目</b><span>B 站 · 播放 4.2 万 · 示例</span></div>
+              <div class="mc-acts"><span class="mono">16:9 · 1080p</span><button class="btn btn-secondary btn-sm" type="button" data-save-media>存为素材</button></div>
+            </article>
+            <article class="mcard" data-mkind="video" data-mtitle="30 秒讲清楚 MCP 到底是什么">
+              <div class="mc-art" data-mart="mesh"><span class="mc-kind">视频</span><span class="mc-dur">00:30</span></div>
+              <div class="mc-meta"><b>30 秒讲清楚 MCP 到底是什么</b><span>抖音 · 播放 22.4 万 · 示例</span></div>
+              <div class="mc-acts"><span class="mono">9:16 · 1080p</span><button class="btn btn-secondary btn-sm" type="button" data-save-media>存为素材</button></div>
+            </article>
+            <article class="mcard" data-mkind="video" data-mtitle="视频号的中视频，正在变成新的长尾流量">
+              <div class="mc-art" data-mart="contour"><span class="mc-kind">视频</span><span class="mc-dur">04:12</span></div>
+              <div class="mc-meta"><b>视频号的中视频，正在变成新的长尾流量</b><span>视频号 · 播放 12.6 万 · 示例</span></div>
+              <div class="mc-acts"><span class="mono">16:9 · 1080p</span><button class="btn btn-secondary btn-sm" type="button" data-save-media>存为素材</button></div>
+            </article>
+            <article class="mcard" data-mkind="image" data-mtitle="AI 编程工具的三条分水岭 · 封面">
+              <div class="mc-art" data-mart="type"><span class="mc-kind">图片</span></div>
+              <div class="mc-meta"><b>AI 编程工具的三条分水岭 · 封面</b><span>小红书 · 3:4 · 示例</span></div>
+              <div class="mc-acts"><span class="mono">1242 × 1656</span><button class="btn btn-secondary btn-sm" type="button" data-save-media>存为素材</button></div>
+            </article>
+            <article class="mcard" data-mkind="image" data-mtitle="一周实验 · 数据卡">
+              <div class="mc-art" data-mart="grid"><span class="mc-kind">图片</span></div>
+              <div class="mc-meta"><b>一周实验 · 数据卡</b><span>公众号 · 2.35:1 · 示例</span></div>
+              <div class="mc-acts"><span class="mono">1600 × 680</span><button class="btn btn-secondary btn-sm" type="button" data-save-media>存为素材</button></div>
+            </article>
+            <article class="mcard" data-mkind="image" data-mtitle="改稿的三个动作 · 步骤图">
+              <div class="mc-art" data-mart="arcs"><span class="mc-kind">图片</span></div>
+              <div class="mc-meta"><b>改稿的三个动作 · 步骤图</b><span>小红书 · 3:4 · 示例</span></div>
+              <div class="mc-acts"><span class="mono">1242 × 1656</span><button class="btn btn-secondary btn-sm" type="button" data-save-media>存为素材</button></div>
+            </article>
+          </div>
+        </section>
       </div>
 
       <div class="scrim" id="collect-scrim" hidden data-panel-close></div>
@@ -580,7 +658,7 @@
 <script src="assets/app.js"></script>
 <script>
 (function () {
-  const { $, $$, toast, confirm, log, store } = window.IW;
+  const { $, $$, toast, confirm, log, store, art } = window.IW;
   let vertical = "all";
   let ctype = "all";
   let platforms = new Set($$(".chip[data-p].is-on").map((c) => c.dataset.p));
@@ -786,9 +864,63 @@
     toast("源级限流：换 IP 或换号都只会加重，等窗口结束");
   });
 
+
+  const mediaBusy = { on: false };
+  let collectView = "article";
+  const setCollectView = (view) => {
+    collectView = view === "media" ? "media" : "article";
+    document.body.dataset.collectView = collectView;
+    $$("[data-collect-view] button").forEach((b) => { const on = b.dataset.view === collectView; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", String(on)); });
+    $("[data-article-view]").hidden = collectView !== "article";
+    $("[data-media-view]").hidden = collectView !== "media";
+    $("[data-collect-lead]").textContent = collectView === "media"
+      ? "把视频和图片先收进来，剪辑时直接拖到时间线。只存封面、时长与来源，不搬运正文。"
+      : "18 个赛道，按来源找，按标题去重。只给你选题的信号，不假装能算出全平台的爆款。";
+    const run = $("[data-run]");
+    if (run && run.dataset.running !== "1") run.textContent = collectView === "media" ? "采集素材" : "开始采集";
+  };
+  $$("[data-collect-view] button").forEach((b) => b.addEventListener("click", () => setCollectView(b.dataset.view)));
+  setCollectView("article");
+  $$("[data-mart]").forEach((el) => { el.insertAdjacentHTML("afterbegin", art(el.dataset.mart || "grid")); });
+  let mediaKind = "all";
+  $$("[data-media-filter] .chip").forEach((b) => b.addEventListener("click", () => {
+    mediaKind = b.dataset.mf;
+    $$("[data-media-filter] .chip").forEach((x) => x.classList.toggle("is-on", x === b));
+    $$("[data-mgrid] .mcard").forEach((c) => { c.hidden = mediaKind !== "all" && c.dataset.mkind !== mediaKind; });
+  }));
+  $$("[data-save-media]").forEach((b) => b.addEventListener("click", () => {
+    const card = b.closest(".mcard");
+    const title = card.dataset.mtitle;
+    const type = card.dataset.mkind === "image" ? "image" : "video";
+    const q = store.get("mediaQueue", []);
+    if (q.some((m) => m.title === title)) { toast("已经在剪辑素材库里了"); return; }
+    const kind = card.querySelector("[data-mart]").dataset.mart || "grid";
+    q.unshift({ title, type, kind, platform: card.querySelector(".mc-meta span").textContent.split(" · ")[0] });
+    store.set("mediaQueue", q);
+    b.textContent = "已存入";
+    b.disabled = true;
+    toast("已存入剪辑素材库 · " + title);
+    log({ actor: "system", label: "存入素材", diff: title });
+  }));
+
   $("[data-run]").addEventListener("click", async () => {
     const btn = $("[data-run]");
     if (btn.dataset.running === "1") return;
+    if (collectView === "media") {
+      btn.dataset.running = "1";
+      btn.disabled = true;
+      btn.textContent = "采集素材 0 / 3";
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.dataset.running = "0";
+        btn.textContent = "再采一批";
+        const st = $("[data-mstatus]");
+        if (st) st.textContent = "刚刚采完 · 3 个视频 / 2 张图片（示例）";
+        toast("素材采集完成：新增 3 个视频、2 张图片（示例）");
+        log({ actor: "mcp", label: "采集素材", diff: "视频 3 · 图片 2 · 仅存封面与来源" });
+      }, 900);
+      return;
+    }
     btn.dataset.running = "1";
     btn.disabled = true;
     btn.textContent = "采集中 0 / 5 源";

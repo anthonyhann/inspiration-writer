@@ -98,6 +98,19 @@
   .mini-tl .tl-item::before { left: 9px; }
   @media (max-width: 1280px) { .studio { grid-template-columns: 244px minmax(0, 1fr); } .scol--right { display: none; } }
   @media (max-width: 1080px) { .studio { grid-template-columns: minmax(0, 1fr); } .scol--chat { display: none; } .doc-body { padding: 18px; } }
+
+  .genre-sw { margin-left: 2px; }
+  .genre-sw button { height: 24px; padding: 0 9px; font-size: 11px; }
+  .scriptbar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 8px 40px; border-bottom: 1px solid var(--line);
+    background: var(--well); font-size: 11.5px;
+  }
+  .scriptbar .k { color: var(--ink-3); letter-spacing: .04em; margin-right: 2px; }
+  .scriptbar .chip-group { display: inline-flex; gap: 3px; }
+  .scriptbar .chip { height: 25px; padding: 0 9px; font-size: 11px; }
+  .scriptbar .hint { margin-left: auto; }
+  @media (max-width: 720px) { .scriptbar { padding: 8px 18px; } .scriptbar .hint { margin-left: 0; } }
 </style>
   <script src="assets/auth.js"></script>
 </head>
@@ -118,7 +131,13 @@
             <span class="badge badge--accent" data-status-badge><i class="bd"></i>草稿</span>
             <span class="mono" data-save-state>已保存 · 14:08</span>
           </div>
-          <div class="mono" style="margin-top:1px">prd-0148 · 内容 / 写稿台 · 2 个渠道待出包</div>
+          <div class="row" style="margin-top:2px;gap:9px">
+            <span class="mono" data-doc-meta>prd-0148 · 内容 / 写稿台 · 2 个渠道待出包</span>
+            <span class="seg genre-sw" data-genre role="group" aria-label="体裁">
+              <button type="button" data-genre="article" aria-pressed="true">文章</button>
+              <button type="button" data-genre="script" aria-pressed="false">视频脚本</button>
+            </span>
+          </div>
         </div>
         <div class="row" style="gap:6px">
           <span class="engine" title="当前文字引擎"><i class="ed"></i>WorkBuddy · GLM-5.3</span>
@@ -127,7 +146,7 @@
             保存到文件夹
           </button>
           <button class="btn btn-secondary btn-sm" type="button" data-go-step="5" data-od-id="studio-send">
-            送去发布
+            <span data-cta-label>送去发布</span>
             <svg class="ic" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.6 8h10.2M8.8 3.8 13 8l-4.2 4.2"/></svg>
           </button>
         </div>
@@ -147,6 +166,16 @@
           <span class="mono" style="color:var(--ink-4)">两遍式 · 事实遍 → 文风遍</span>
           <button class="chip" type="button" data-open-timeline>最近操作</button>
         </div>
+      </div>
+
+      <div class="scriptbar" data-script-bar hidden>
+        <span class="k">视频脚本</span>
+        <span class="chip-group" data-opt-group><button class="chip is-on" type="button">60 秒</button><button class="chip" type="button">30 秒</button></span>
+        <span class="dot-sep"></span>
+        <span class="chip-group" data-opt-group><button class="chip is-on" type="button">9:16</button><button class="chip" type="button">16:9</button></span>
+        <span class="dot-sep"></span>
+        <span class="chip-group" data-opt-group><button class="chip is-on" type="button">女声口播</button><button class="chip" type="button">无口播</button></span>
+        <span class="hint">6 格分镜已同步 · 去剪辑继续</span>
       </div>
 
       <div class="studio">
@@ -224,7 +253,7 @@
 
             <div class="stage" data-stage="2" hidden>
               <div class="stage-hd"><h3>整理内容</h3><span class="mono">STEP 02 · 6 条事实卡</span></div>
-              <div class="stage-row"><div class="k">体裁</div><div class="seg" data-genre><button type="button" aria-pressed="true">文章</button><button type="button">脚本</button></div></div>
+
               <div class="stage-row"><div class="k">结构</div><div class="stack" style="gap:6px">
                 <input class="input input--sm" value="01 从补全到执行：差别在权限" aria-label="小标题 1">
                 <input class="input input--sm" value="02 从单文件到仓库：差别在上下文" aria-label="小标题 2">
@@ -315,10 +344,10 @@
               <div class="doc-body">
                 <h2 class="doc-title" contenteditable="true" spellcheck="false" data-edit data-label="标题">AI 编程工具的三条分水岭</h2>
                 <div class="doc-meta">
-                  <span class="badge badge--line">文章</span>
-                  <span class="mono">2,140 字 / 目标 2,000</span>
+                  <span class="badge badge--line" data-genre-badge>文章</span>
+                  <span class="mono" data-word-meta>2,140 字 / 目标 2,000</span>
                   <span class="dot-sep"></span>
-                  <span class="mono">3 张配图 · 6 格分镜</span>
+                  <span class="mono" data-visual-meta>3 张配图 · 6 格分镜</span>
                   <span class="dot-sep"></span>
                   <span class="badge badge--ok badge--mono">事实卡 6</span>
                   <span class="badge badge--line badge--mono">规则 3</span>
@@ -361,8 +390,8 @@
 
                 <div class="sb" data-od-id="studio-storyboard">
                   <div class="row-between mb-2">
-                    <div class="row"><span class="h3">视频版分镜</span><span class="badge badge--line badge--mono">6 格</span></div>
-                    <span class="mono" style="color:var(--ink-4)">随文章同步 · 大纲锁定</span>
+                    <div class="row"><span class="h3" data-storyboard-title>视频版分镜</span><span class="badge badge--line badge--mono">6 格</span></div>
+                    <span class="mono" style="color:var(--ink-4)" data-storyboard-note>随文章同步 · 大纲锁定</span>
                   </div>
                   <table>
                     <thead><tr><th>镜</th><th>画面</th><th>字幕 / 口播</th><th style="width:44px">时长</th></tr></thead>
@@ -422,7 +451,10 @@
     $$("[data-stage] input, [data-stage] textarea").forEach((el) => { el.dataset.prev = el.value; });
   }
   $$(".step").forEach((s) => s.addEventListener("click", () => setStep(Number(s.dataset.step))));
-  $$("[data-go-step]").forEach((b) => b.addEventListener("click", () => setStep(Number(b.dataset.goStep))));
+  $$("[data-go-step]").forEach((b) => b.addEventListener("click", () => {
+    if (b.dataset.goEdit === "1") return;
+    setStep(Number(b.dataset.goStep));
+  }));
   $$("[data-step-next]").forEach((b) => b.addEventListener("click", () => setStep(Number(b.dataset.stepNext))));
 
   $$(".stage .chip").forEach((chip) => {
@@ -431,8 +463,55 @@
       chip.classList.toggle("is-on");
     });
   });
-  $$("[data-genre] button").forEach((b) => {
-    b.addEventListener("click", () => $$("[data-genre] button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))));
+  const bootQ = new URLSearchParams(location.search);
+  if (bootQ.get("from") === "templates") {
+    setTimeout(() => {
+      toast("已套用图片模板 · " + (bootQ.get("image") || "封面"));
+      log({ actor: "system", label: "套用模板", diff: bootQ.get("image") || "封面模板" });
+    }, 80);
+  }
+  let genre = "article";
+  function setGenre(next) {
+    genre = next === "script" ? "script" : "article";
+    const isScript = genre === "script";
+    $$("[data-genre] button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.genre === genre)));
+    const bar = $("[data-script-bar]");
+    if (bar) bar.hidden = !isScript;
+    document.body.classList.toggle("genre-script", isScript);
+    const send = $("[data-od-id=studio-send]");
+    if (send) {
+      const label = send.querySelector("[data-cta-label]");
+      if (label) label.textContent = isScript ? "去剪辑" : "送去发布";
+      if (isScript) send.dataset.goEdit = "1"; else delete send.dataset.goEdit;
+    }
+    const badge = $("[data-genre-badge]");
+    if (badge) badge.textContent = isScript ? "视频脚本" : "文章";
+    const wm = $("[data-word-meta]");
+    if (wm) wm.textContent = isScript ? "6 镜 / 24 秒" : "2,140 字 / 目标 2,000";
+    const vm = $("[data-visual-meta]");
+    if (vm) vm.textContent = isScript ? "16:9 · 口播 + 字幕" : "3 张配图 · 6 格分镜";
+    const dm = $("[data-doc-meta]");
+    if (dm) dm.textContent = isScript ? "prd-0148 · 视频脚本 · 6 镜 · 24 秒" : "prd-0148 · 内容 / 写稿台 · 2 个渠道待出包";
+    const st = $("[data-storyboard-title]");
+    if (st) st.textContent = isScript ? "分镜脚本" : "视频版分镜";
+    const sn = $("[data-storyboard-note]");
+    if (sn) sn.textContent = isScript ? "随脚本同步 · 口播 + 字幕" : "随文章同步 · 大纲锁定";
+  }
+  $$("[data-genre] button").forEach((b) => b.addEventListener("click", () => setGenre(b.dataset.genre || "article")));
+  setGenre("article");
+  $$("[data-script-bar] [data-opt-group]").forEach((group) => {
+    group.addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      group.querySelectorAll(".chip").forEach((c) => c.classList.toggle("is-on", c === chip));
+      toast("脚本参数 · " + chip.textContent.trim());
+    });
+  });
+  const sendBtn = $("[data-od-id=studio-send]");
+  if (sendBtn) sendBtn.addEventListener("click", () => {
+    if (genre !== "script") return;
+    const title = ($(".doc-title")?.textContent || "视频脚本").trim();
+    location.href = "edit.html?from=studio&genre=script&title=" + encodeURIComponent(title);
   });
 
   const words = $("[data-words]");
