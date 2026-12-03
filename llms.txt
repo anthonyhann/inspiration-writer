@@ -1,0 +1,47 @@
+# 灵感写手 · Inspiration Writer
+
+> 本地优先的 AI 自媒体创作工作台：灵感 → 成稿 → 审稿 → 排期。
+> 目标不是让 AI 多写一点，而是让模型产出能直接使用的图文文章或视频口播脚本。
+
+## 这是什么
+
+- Electron + React + Hono + SQLite 的单机桌面工作台。
+- 内容、账号、会话、排期、时间线都在本机。
+- 模型可接本机 Agent/CLI（Codex、Claude Code、Qwen Code、Cursor Agent、Magpie、Ollama、LM Studio、llama.cpp）或多套 OpenAI 兼容 BYOK。
+- 当前版本只保留灵感、内容生产、排期；不做自动发布、渠道定稿、剪辑、复盘、云端同步、MCP server。
+
+## 30 秒上手
+
+```bash
+pnpm install
+pnpm dev          # Hono :7380 + Vite :5173
+pnpm dev:desktop  # 另开终端，Electron 加载 Vite
+```
+
+打开 `http://localhost:5173`，用任意有效邮箱 + 至少 8 位密码创建本机账号。
+
+AI Agent 安装口令：
+
+> 请克隆 https://github.com/anthonyhann/inspiration-writer，阅读 README 的 Quickstart，安装依赖并运行 `pnpm dev`；然后打开 `http://localhost:5173`，带我创建第一个本机账号。
+
+## 内容生产链路
+
+策略策划 → 事实遍 → 文风遍（SSE 流式）→ 本地 100 分质量闸门 → 四维审稿面板 → 信息密度检查 → 段落级定向修复 → 重新评分，只保留更优版本。
+
+质量标准：一针三证五拍。内置 14 条写作 Skill。
+
+## 关键文档
+
+- README: https://github.com/anthonyhann/inspiration-writer
+- 聚焦范围: https://github.com/anthonyhann/inspiration-writer/blob/main/docs/FOCUSED-SCOPE.md
+- 内容质量标准: https://github.com/anthonyhann/inspiration-writer/blob/main/docs/CONTENT-QUALITY-SYSTEM.md
+- A/B 实测: https://github.com/anthonyhann/inspiration-writer/blob/main/docs/CONTENT-AB-RESULTS-2026-12-03.md
+- 模型接入: https://github.com/anthonyhann/inspiration-writer/blob/main/docs/LOCAL-MODEL-PROVIDERS.md
+- 发布说明: https://github.com/anthonyhann/inspiration-writer/blob/main/docs/RELEASE.md
+
+## 已知边界
+
+- macOS 安装包当前未签名；首次打开需右键 → 打开。
+- 公平质量分尚未达到 85（图文 82、脚本 74）；不宣称稳定高质量。
+- 配图/封面当前是规划，不是实际生成。
+- 未签名包不建议开启自动更新。

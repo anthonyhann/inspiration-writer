@@ -1,9 +1,15 @@
 {
   "name": "@iw/desktop",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "description": "灵感写手桌面版：本地优先的 AI 自媒体创作工作台",
+  "author": "Inspiration Writer authors",
   "private": true,
   "type": "module",
   "license": "FSL-1.1-MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/anthonyhann/inspiration-writer.git"
+  },
   "main": "dist/main.cjs",
   "scripts": {
     "build": "node build.mjs",
@@ -39,7 +45,11 @@
     ],
     "mac": {
       "category": "public.app-category.productivity",
-      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
+      "target": [
+        { "target": "dmg", "arch": ["arm64", "x64"] },
+        { "target": "zip", "arch": ["arm64", "x64"] }
+      ],
+      "artifactName": "InspirationWriter-${version}-${arch}.${ext}",
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
       "entitlements": "build/entitlements.mac.plist",
@@ -52,7 +62,7 @@
     "publish": [
       {
         "provider": "generic",
-        "url": "https://dl.inspirationwriter.app/mac"
+        "url": "https://github.com/anthonyhann/inspiration-writer/releases/latest/download"
       }
     ]
   }

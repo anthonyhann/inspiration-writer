@@ -1,5 +1,28 @@
 # 变更记录 · Changelog
 
+## v0.1.1 — 2026-12-03
+
+### 发布与下载
+
+- 新增 GitHub Actions `Release` 工作流：推送 `v*` tag 后自动构建 macOS arm64 / x64 安装包。
+- Release 资产包含 DMG、ZIP、`latest-mac.yml` 与 `SHA256SUMS.txt`。
+- `main` 发布包支持 Apple Silicon 与 Intel；ZIP 与更新元数据用于后续自动更新。
+- 新增 `pnpm release:mac`、`pnpm release:mac:signed`、`pnpm release:check`。
+- 应用版本、README、设置页与 package 清单统一到 `0.1.1`。
+
+### README 与演示
+
+- README 重构为 Hero / 动效预览 / 30 秒上手 / 工作流 / 实测 / 界面与动效 / 下载的结构。
+- 新增真实界面动效：灵感画布拖拽缩放、写稿台流式成稿、排期拖拽改期。
+- 新增浅色/暗色首屏图与成稿结果图，README 自动适配 GitHub 暗色模式。
+- 补充布局、间距、圆角、动效时长、减少动效与响应式说明。
+
+### 已知限制
+
+- macOS 安装包仍未签名/公证，首次打开需右键 → 打开。
+- Apple Developer 证书接入后，才建议开启自动更新。
+- 公平质量分仍未达到 85；审稿面板 JSON 重试与脚本按镜修复仍在下一阶段。
+
 ## v0.1.0 — 2026-12-03
 
 首个公开版本，聚焦 **灵感 → 内容生产 → 排期**。
