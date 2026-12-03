@@ -28,6 +28,8 @@ export interface Item {
   url?: string
   createdAt: string
   production?: Production | null
+  /** 画布上的位置与旋转；未设置时由布局算法自动散落。 */
+  pos?: { x: number; y: number; r?: number }
 }
 
 export interface Production {
@@ -58,8 +60,8 @@ export interface State {
 }
 
 export type Op =
-  | { op: 'add_item'; kind: ItemKind; title?: string; body?: string; tags?: string[]; url?: string }
-  | { op: 'update_item'; id: string; title?: string; body?: string; tags?: string[] }
+  | { op: 'add_item'; kind: ItemKind; title?: string; body?: string; tags?: string[]; url?: string; platform?: Platform; pos?: { x: number; y: number; r?: number } }
+  | { op: 'update_item'; id: string; title?: string; body?: string; tags?: string[]; pos?: { x: number; y: number; r?: number } | null }
   | { op: 'delete_item'; id: string }
   | { op: 'set_status'; id: string; status: Status }
   | { op: 'schedule_item'; id: string; scheduledAt: string | null; platform?: Platform }
@@ -82,8 +84,8 @@ export interface OpResult {
 }
 
 const OPS: Record<string, string[]> = {
-  add_item: ['kind', 'title', 'body', 'tags', 'url'],
-  update_item: ['id', 'title', 'body', 'tags'],
+  add_item: ['kind', 'title', 'body', 'tags', 'url', 'platform', 'pos'],
+  update_item: ['id', 'title', 'body', 'tags', 'pos'],
   delete_item: ['id'],
   set_status: ['id', 'status'],
   schedule_item: ['id', 'scheduledAt', 'platform'],
@@ -124,6 +126,17 @@ function enumOf<T extends readonly string[]>(list: T, value: unknown): T[number]
 
 function isISO(value: unknown): value is string {
   return typeof value === 'string' && !Number.isNaN(Date.parse(value))
+}
+
+/** 画布位置：只接受有限数字，限制在合理范围内，避免把卡片拖到找不到的地方。 */
+function canvasPos(value: unknown): Item['pos'] | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined
+  const row = value as Record<string, unknown>
+  const x = typeof row.x === 'number' && Number.isFinite(row.x) ? Math.max(-20000, Math.min(20000, Math.round(row.x))) : undefined
+  const y = typeof row.y === 'number' && Number.isFinite(row.y) ? Math.max(-20000, Math.min(20000, Math.round(row.y))) : undefined
+  if (x === undefined || y === undefined) return undefined
+  const r = typeof row.r === 'number' && Number.isFinite(row.r) ? Math.max(-15, Math.min(15, Math.round(row.r * 10) / 10)) : 0
+  return { x, y, r }
 }
 
 /** 把一组 op 应用到 state（就地修改）。不可信字段全部过滤，错误聚到 errors，不中断。 */
@@ -175,8 +188,11 @@ function applyOp(state: State, op: Op, sink: { receipts: Receipt[]; errors: stri
         tags: tags(op.tags),
         status: 'idea',
         url: text(op.url, MAX.url),
+        platform: enumOf(PLATFORMS, op.platform),
+        scheduledAt: null,
         createdAt: at,
         production: null,
+        ...(canvasPos(op.pos) ? { pos: canvasPos(op.pos) } : {}),
       }
       state.items.unshift(item)
       receipts.push({ op: 'add_item', target: item.id, text: `记下《${item.title}》` })
@@ -193,6 +209,7 @@ function applyOp(state: State, op: Op, sink: { receipts: Receipt[]; errors: stri
       const body = text(op.body, MAX.body)
       if (body) item.body = body
       if (Array.isArray(op.tags)) item.tags = tags(op.tags)
+      if ('pos' in op) item.pos = canvasPos(op.pos)
       receipts.push({ op: 'update_item', target: item.id, text: `更新了《${item.title}》` })
       return
     }
@@ -303,5 +320,5 @@ function applyOp(state: State, op: Op, sink: { receipts: Receipt[]; errors: stri
 }
 
 export function emptyState(): State {
-  return { items: [], skills: [], activeStyleId: null, draftFormat: 'script' }
+  return { items: [], skills: [], activeStyleId: null, draftFormat: 'article' }
 }

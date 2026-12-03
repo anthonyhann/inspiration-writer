@@ -9,9 +9,14 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test packages/core/test/core.test.ts",
-    "build": "pnpm -r build",
-    "dev": "pnpm --filter @iw/server dev"
+    "dev": "pnpm --parallel --filter @iw/server --filter @iw/web dev",
+    "dev:desktop": "pnpm --filter @iw/desktop dev",
+    "build": "pnpm --filter @iw/web build && pnpm --filter @iw/desktop build",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "dev:web": "pnpm --filter @iw/web dev",
+    "dev:server": "pnpm --filter @iw/server dev",
+    "benchmark:content": "node scripts/ab-content-benchmark.mjs"
   },
   "packageManager": "pnpm@11.28.5"
 }

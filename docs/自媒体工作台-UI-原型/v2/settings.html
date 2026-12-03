@@ -841,7 +841,7 @@
     accounts.push(acc);
   }
   let accName = acc ? (acc.name || acc.user) : (savedName || "韩");
-  let accUser = acc ? acc.user : (sessionUser || "hanqiang");
+  let accUser = acc ? acc.user : (sessionUser || "creator");
   let accCreated = acc ? (acc.created || "2026-03-12") : "2026-03-12";
   const avEl = $("[data-avatar]"), nickEl = $("[data-nick]");
   function paintAccount() {

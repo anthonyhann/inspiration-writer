@@ -42,7 +42,7 @@
 - **保留的一手证据**：`v2/` 全部原样不动；来源页里真实的令牌、字号、间距、圆角、动效曲线、导航分组、42 枚图标路径、程序化封面种类与文案语气均被提取。
 - **重建的 brand assets**：源项目没有 SVG logo、应用图标或字体文件；`assets/brand/` 依据侧栏 `.rail-mark`（蓝底圆角 + 白「灵」）重建，`build/icons.svg` 依据 `app.js` 的 ICONS 映射重建。它们都是 source-derived，而不是 captured 原件。
 - **没有字体二进制**：字体使用 SF Pro / PingFang SC / HarmonyOS Sans SC 系统栈，分发包无需也不包含 Web 字体；`fonts/README.md` 记录回退矩阵与自托管边界。
-- **linked source 复核**：`/Users/hanqiang/www/github/inspiration-writer` 仍由 `docs/` 与 `packages/core` 组成，没有第二套 UI tokens；复制到本项目的 `v2/assets/app.css` 仍是唯一 CSS 证据。
+- **linked source 复核**：`~/www/github/inspiration-writer` 仍由 `docs/` 与 `packages/core` 组成，没有第二套 UI tokens；复制到本项目的 `v2/assets/app.css` 仍是唯一 CSS 证据。
 - **规范化**：`--meta` 由 `#86868b` 校正为 `#6f6f76`（4.99:1）；补 `--iw-font-serif`；新增 `--iw-role-*` 语义层；圆角按角色归并；类名统一加 `iw-` 前缀。细节见 `PROVENANCE.md`。
 
 ## Reuse Workflow

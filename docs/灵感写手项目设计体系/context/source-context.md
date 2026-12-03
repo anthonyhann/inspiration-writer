@@ -25,7 +25,7 @@ This design-system workspace was created from an existing OpenDesign project. Tr
     }
   ],
   "linkedDirs": [
-    "/Users/hanqiang/www/github/inspiration-writer"
+    "~/www/github/inspiration-writer"
   ],
   "localCatalogScopes": {
     "designSystem": {

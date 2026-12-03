@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>灵感写手 · 给认真做内容的人</title>
+    <meta name="description" content="从一句灵感到成稿、六个平台渠道版、出包与排期。本地优先的内容工程工作台。" />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #ffffff;
+        --surface: #f5f5f7;
+        --warm: #fbfbfd;
+        --ink: #1d1d1f;
+        --ink2: #424245;
+        --muted: #6e6e73;
+        --line: #d2d2d7;
+        --soft: #e8e8ed;
+        --accent: #0071e3;
+        --ok: #16a34a;
+        --radius: 18px;
+        --font: "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", -apple-system, sans-serif;
+        --mono: "SF Mono", ui-monospace, Menlo, monospace;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+      a { color: inherit; text-decoration: none; }
+      .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+      .top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 0; border-bottom: 1px solid var(--soft); }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: -0.01em; }
+      .mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--ink); color: #fff; font-size: 14px; }
+      .top nav { display: flex; align-items: center; gap: 16px; color: var(--muted); font-size: 12px; }
+      .top nav a:hover { color: var(--ink); }
+      .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 16px; border: 1px solid transparent; border-radius: 999px; font: inherit; font-size: 12px; cursor: pointer; }
+      .btn-primary { background: var(--ink); color: #fff; }
+      .btn-primary:hover { background: #333; }
+      .btn-secondary { border-color: var(--line); background: #fff; color: var(--ink); }
+      .btn-secondary:hover { border-color: var(--muted); }
+      .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr); gap: 48px; align-items: center; padding: 80px 0 58px; }
+      .eyebrow { margin: 0 0 12px; color: var(--muted); font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; }
+      h1 { margin: 0; max-width: 620px; font-size: clamp(42px, 6vw, 76px); line-height: 1.03; letter-spacing: -0.02em; font-weight: 700; }
+      .lead { max-width: 500px; margin: 22px 0 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+      .micro { margin-top: 14px; color: var(--muted); font-family: var(--mono); font-size: 9px; }
+      .mock { border: 1px solid var(--soft); border-radius: 24px; background: var(--surface); padding: 14px; box-shadow: 0 24px 60px rgb(0 0 0 / 0.06); }
+      .mock-bar { display: flex; gap: 5px; padding: 2px 4px 12px; }
+      .mock-bar i { width: 5px; height: 5px; border-radius: 50%; background: var(--line); }
+      .mock-body { border: 1px solid var(--soft); border-radius: 14px; background: var(--bg); overflow: hidden; }
+      .mock-head { padding: 17px 18px 12px; border-bottom: 1px solid var(--soft); }
+      .mock-head span { color: var(--muted); font-family: var(--mono); font-size: 8px; }
+      .mock-head b { display: block; margin-top: 4px; font-size: 18px; letter-spacing: -0.01em; }
+      .mock-row { display: flex; align-items: center; gap: 8px; padding: 11px 18px; border-bottom: 1px solid var(--soft); font-size: 11px; color: var(--ink2); }
+      .mock-row:last-child { border-bottom: 0; }
+      .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+      .mock-row small { margin-left: auto; color: var(--muted); font-family: var(--mono); font-size: 8px; }
+      .section { padding: 42px 0 0; }
+      .section-hd { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+      .section-hd h2 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+      .section-hd span { color: var(--muted); font-size: 11px; }
+      .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .feature { padding: 18px; border: 1px solid var(--soft); border-radius: var(--radius); background: var(--warm); }
+      .feature .k { color: var(--muted); font-family: var(--mono); font-size: 8px; letter-spacing: 0.08em; }
+      .feature b { display: block; margin-top: 10px; font-size: 14px; }
+      .feature p { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
+      .waitlist { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 0.78fr); gap: 40px; align-items: center; margin-top: 48px; padding: 28px; border: 1px solid var(--soft); border-radius: 24px; background: linear-gradient(120deg, #fbfbfd, #f3f7ff 65%, #fff); }
+      .waitlist h2 { margin: 0; font-size: 27px; letter-spacing: -0.02em; }
+      .waitlist p { margin: 10px 0 0; max-width: 460px; color: var(--muted); font-size: 11.5px; line-height: 1.7; }
+      .form { display: grid; gap: 9px; }
+      .form label { display: grid; gap: 5px; color: var(--muted); font-size: 10px; }
+      .form input, .form select { width: 100%; height: 34px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); padding: 0 10px; font: inherit; font-size: 11px; outline: none; }
+      .form input:focus, .form select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgb(0 113 227 / 0.12); }
+      .form .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .form button { margin-top: 3px; }
+      .form-note { color: var(--muted); font-size: 9px; line-height: 1.55; }
+      .success { display: none; margin-top: 8px; padding: 9px 10px; border: 1px solid #bbf7d0; border-radius: 8px; background: #f0fdf4; color: #166534; font-size: 10px; line-height: 1.5; }
+      .success.is-on { display: block; }
+      footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 70px; padding: 18px 0 30px; border-top: 1px solid var(--soft); color: var(--muted); font-size: 9.5px; }
+      footer .mono { font-family: var(--mono); font-size: 8px; }
+      @media (max-width: 860px) {
+        .hero, .waitlist { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+        .hero { padding-top: 48px; }
+        .grid3 { grid-template-columns: minmax(0, 1fr); }
+        .top nav { display: none; }
+        .waitlist { padding: 22px; }
+      }
+      @media (max-width: 520px) {
+        .wrap { width: min(100% - 28px, 1120px); }
+        h1 { font-size: 42px; }
+        .form .row2 { grid-template-columns: minmax(0, 1fr); }
+        footer { flex-direction: column; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div class="brand"><span class="mark">灵</span>灵感写手</div>
+        <nav><a href="#features">它能做什么</a><a href="#waitlist">Windows 预约</a><a class="btn btn-secondary" href="#download">下载 macOS 版</a></nav>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div>
+            <p class="eyebrow">Inspiration Writer · 本地优先的内容工程工作台</p>
+            <h1>从一句灵感，<br />到六个平台。</h1>
+            <p class="lead">不是一键生成完就结束。事实遍、文风遍、六渠道定稿、校验闸与出包，每一步都看得见、回得去。</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#download">下载 macOS 版</a>
+              <a class="btn btn-secondary" href="#waitlist">Windows 版预约</a>
+            </div>
+            <div class="micro">本地 SQLite · 模型自选 · 不把内容上传云端</div>
+          </div>
+          <div class="mock" aria-label="产品界面示意">
+            <div class="mock-bar"><i></i><i></i><i></i></div>
+            <div class="mock-body">
+              <div class="mock-head"><span>写稿台 · 两遍式</span><b>AI 编程工具的三条分水岭</b></div>
+              <div class="mock-row"><span class="dot"></span>事实遍 · 6 条事实卡<small>完成</small></div>
+              <div class="mock-row"><span class="dot"></span>文风遍 · 1,460 / 2,000 字<small>SSE</small></div>
+              <div class="mock-row"><span class="dot"></span>渠道定稿 · 小红书 / 公众号<small>6 / 6</small></div>
+              <div class="mock-row"><span class="dot"></span>校验闸 · 无阻塞项<small>可出包</small></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="features">
+          <div class="section-hd"><h2>不是又一个写作工具</h2><span>工程式改稿 · 渠道定稿 · 本地优先</span></div>
+          <div class="grid3">
+            <article class="feature"><div class="k">01 / GIT-LIKE</div><b>改稿像改代码</b><p>每次修改都落时间线，带 diff；回退只动自己那几行。</p></article>
+            <article class="feature"><div class="k">02 / CHANNEL</div><b>一篇母稿，六个平台</b><p>小红书、抖音、视频号、公众号、B站、知乎，各自重写，不是复制粘贴。</p></article>
+            <article class="feature"><div class="k">03 / LOCAL</div><b>内容只在这台电脑</b><p>SQLite + 本机文件，模型 Key 只存本机；出包、排期、回填都在本地完成。</p></article>
+          </div>
+        </section>
+
+        <section class="waitlist" id="waitlist">
+          <div>
+            <p class="eyebrow">Windows 版 · 预约</p>
+            <h2>Mac 先用，Windows 排队。</h2>
+            <p>留下联系方式，Windows 安装包就绪时优先通知。也可以直接下载 macOS 版，当前是公测范围。</p>
+            <div id="download" style="margin-top:18px"><a class="btn btn-primary" href="https://github.com/" target="_blank" rel="noreferrer">下载 macOS 版</a><span class="micro" style="display:block;margin-top:8px">链接在正式发布时替换为 OSS/CDN 安装包地址</span></div>
+          </div>
+          <form class="form" id="waitlist-form">
+            <label>手机号 / 微信号<input name="contact" required placeholder="方便通知你" /></label>
+            <div class="row2">
+              <label>主要平台<select name="platform"><option>小红书</option><option>抖音</option><option>视频号</option><option>公众号</option><option>B站</option><option>知乎</option><option>其他</option></select></label>
+              <label>当前系统<select name="os"><option>Windows</option><option>macOS</option><option>两者都有</option></select></label>
+            </div>
+            <label>最想解决什么<select name="pain"><option>写稿慢</option><option>一稿多发很痛苦</option><option>不知道怎么拆选题</option><option>想要可回退的改稿流程</option><option>其他</option></select></label>
+            <button class="btn btn-primary" type="submit">预约 Windows 版</button>
+            <div class="form-note">演示版会把预约写在本机；部署时设置 <span style="font-family:var(--mono)">window.IW_WAITLIST_ENDPOINT</span> 即可提交云端。</div>
+            <div class="success" id="waitlist-success">已记录。正式发布时会优先通知你。</div>
+          </form>
+        </section>
+      </main>
+
+      <footer><span>灵感写手 · 给认真做内容的人</span><span class="mono">LOCAL FIRST · FSL-1.1-MIT</span></footer>
+    </div>
+    <script>
+      document.getElementById('waitlist-form').addEventListener('submit', async (event) => {
+        event.preventDefault()
+        const form = event.currentTarget
+        const data = Object.fromEntries(new FormData(form).entries())
+        data.createdAt = new Date().toISOString()
+        const success = document.getElementById('waitlist-success')
+        try {
+          if (window.IW_WAITLIST_ENDPOINT) {
+            const response = await fetch(window.IW_WAITLIST_ENDPOINT, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify(data),
+            })
+            if (!response.ok) throw new Error('waitlist failed')
+          } else {
+            const list = JSON.parse(localStorage.getItem('iw.waitlist') || '[]')
+            list.push(data)
+            localStorage.setItem('iw.waitlist', JSON.stringify(list))
+          }
+          success.textContent = window.IW_WAITLIST_ENDPOINT ? '已提交，正式发布时优先通知你。' : '已记录在本机演示；部署后设置 IW_WAITLIST_ENDPOINT 即可提交云端。'
+          success.classList.add('is-on')
+          form.reset()
+        } catch (error) {
+          success.textContent = '提交失败，请稍后再试。'
+          success.style.color = '#b91c1c'
+          success.classList.add('is-on')
+        }
+      })
+    </script>
+  </body>
+</html>

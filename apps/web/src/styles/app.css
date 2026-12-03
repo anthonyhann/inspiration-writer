@@ -1,0 +1,168 @@
+html,
+body,
+#root {
+  height: 100%;
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+button.cont-row {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.mem-thumb {
+  padding: 0;
+  background: transparent;
+}
+
+.hero-thumb .cover,
+.mem-thumb .cover,
+.tthumb .cover {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.sty-ava .cover,
+.p-ava .cover {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.cover-preview .art .cover {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+/* Content page uses the prototype's five-column board; publish page later
+   defines a four-column .board, so keep this page explicit. */
+.content-wrap .board {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: start;
+}
+
+.bcard .b-art {
+  width: 100%;
+}
+
+@media (max-width: 1240px) {
+  .content-wrap .board {
+    grid-template-columns: repeat(5, 248px);
+    overflow-x: auto;
+    padding-bottom: 12px;
+  }
+}
+
+/* The publish page also defines .pcard later in the concatenated prototype
+   styles. Keep the style-page persona card at its original size. */
+.sty-wrap .pcard {
+  display: block;
+  padding: 14px 15px 13px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line-soft);
+  cursor: default;
+}
+
+.sty-wrap .pcard:hover {
+  border-color: color-mix(in oklab, var(--ink) 22%, var(--line-soft));
+  box-shadow: 0 8px 24px rgb(20 20 19 / 0.05);
+  transform: translateY(-1px);
+}
+
+.sty-wrap .pcard.is-current {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+/* Login page uses a global .lg wrapper; publish's legend items also use .lg.
+   Keep the legend as a compact inline item. */
+.chan-legend .lg {
+  min-height: 0;
+  height: auto;
+  flex-direction: row;
+}
+
+/* The source CSS only styles .cmd-trigger--nav; restore the base control
+   so icon, label and shortcut sit on one flex row without overlap. */
+.cmd-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 196px;
+  height: 34px;
+  padding: 0 6px 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--well);
+  color: var(--ink-3);
+  font-size: 11.5px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.cmd-trigger > span:not(.kbd) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+
+.cmd-trigger .kbd {
+  flex: none;
+  margin-left: auto;
+}
+
+.month .ev {
+  grid-template-columns: 5px minmax(0, 1fr);
+}
+
+.sched-job-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.sched-job-row:first-child {
+  border-top: 0;
+}
+
+.sched-job-row > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.sched-job-row .t {
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sched-job-row .mono {
+  margin-top: 2px;
+  color: var(--ink-4);
+  font-size: 8.5px;
+}
+
+.sched-job-row .btn {
+  flex: none;
+}

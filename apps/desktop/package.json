@@ -1,0 +1,59 @@
+{
+  "name": "@iw/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "FSL-1.1-MIT",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && IW_WEB_URL=http://localhost:5173 electron dist/main.cjs",
+    "start": "node build.mjs && electron dist/main.cjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dist:mac": "node build.mjs && electron-builder --mac --publish never",
+    "dist:mac:unsigned": "CSC_IDENTITY_AUTO_DISCOVERY=false node build.mjs && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac --publish never"
+  },
+  "dependencies": {
+    "@iw/server": "workspace:*",
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  },
+  "build": {
+    "appId": "com.inspirationwriter.app",
+    "productName": "灵感写手",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "asar": true,
+    "files": [
+      "dist/**/*",
+      "web/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "icon": "build/icon.icns"
+    },
+    "dmg": {
+      "title": "灵感写手 ${version}"
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://dl.inspirationwriter.app/mac"
+      }
+    ]
+  }
+}

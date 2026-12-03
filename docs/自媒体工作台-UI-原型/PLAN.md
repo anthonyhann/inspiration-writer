@@ -1,5 +1,7 @@
 # 灵感写手 · 一期方案 v1.4（总纲，与 v2 原型对齐）
 
+> **2026-11-20 范围冻结（12 周公测）**：W1-W12 以 [../DELIVERY-12W.md](../DELIVERY-12W.md) 为准；首发只做 macOS + 邮箱密码登录（邮箱验证码方案见 [EMAIL-VERIFICATION-PLAN.md](../EMAIL-VERIFICATION-PLAN.md)）+ 两遍式成稿 + 6 渠道 + 手动出包。剪辑、采集、音视频、自动发布、MCP、46 套模板后置；本文保留为长期愿景与完整范围。
+>
 > **定案**：项目名**灵感写手（Inspiration Writer）**；许可 **FSL-1.1-MIT**；仓库 `~/www/github/inspiration-writer/`（独立新仓，全部自有代码）；一期只出网页版，桌面版工程化、手机版看后期数据与效果。
 > 配套文档：[PRD.md](./PRD.md)（产品需求/UI 设计依据）、[ARCH.md](./ARCH.md)（技术实现依据）。本文档是总纲。
 > **真源声明（v1.3 起）**：交互真源 = 本目录 [v2/index.html](./v2/index.html)（**14 页 = 12 业务页 + 剪辑页 + 登录页**，样式脚本在 `v2/assets/`，导航在 `app.js`；`assets/references/` 为 open design 参考图）；设计真源 = `../灵感写手项目设计体系/`（设计令牌/组件规范/接入指南，提炼自同批原型）。文档与原型冲突时，**以原型为准并回改文档**。

@@ -1,5 +1,7 @@
 # 灵感写手 · 技术文档（ARCH）v1.2（与 v2 原型对齐）
 
+> **2026-11-20 首期实现口径**：W1-W12 采用 Electron + React 19 + Hono + Node 24 `node:sqlite`；首发 6 渠道、手机号登录、手动出包，不做云同步/自动发布/剪辑。执行口径见 [../DELIVERY-12W.md](../DELIVERY-12W.md)；本文保留完整架构愿景。
+>
 > 开发依据。与 [PRD.md](./PRD.md) 配套：PRD 定「做什么/长什么样」，本文档定「怎么实现、约束在哪」。
 > 当前状态：M0 已完成（packages/core ops DSL + 时间线，7/7 测试绿）。
 > 当前交互原型：[v2/index.html](./v2/index.html)（**14 页，见 §2.2 路由映射**；`assets/references/` 为 open design 参考图）；**设计规范真源**：`../灵感写手项目设计体系/`（DESIGN.md / COMPONENTS.md / IMPLEMENTATION.md / colors_and_type.css 设计令牌 / components.css 组件样式 / theme.json）——前端实现直接接入该体系（令牌分层与主题启动见 IMPLEMENTATION.md），不再自定样式。
@@ -35,7 +37,7 @@ agent ──MCP(Streamable HTTP)──▶ packages/mcp ──▶ 同一 service 
 
 ## 2. 硬约束（影响 UI 设计与实现的）
 
-- 单机本地账号：登录页（登录/创建本机账号/重置密码三模式）+ 本机会话；**MCP 通道仍用本机令牌放 header**（设置页生成/复制），与浏览器会话并存
+- 单机本地账号：登录页（登录/注册/找回密码三模式）+ 本机会话；账号邮箱 + 密码，密码用 scrypt 哈希；**MCP 通道仍用本机令牌放 header**（设置页生成/复制），与浏览器会话并存
 - 任务在服务端跑（成稿/发布/采数）：页面可关，进度靠 SSE 推送 + 重进页面恢复
 - 密钥永不回传前端：绑定配置接口只回显 `sk-…尾4位` + 状态
 - 每个生成结果带 `{engine, degraded}` 元数据——UI 必须呈现（PRD §7 来源标签）
@@ -44,7 +46,7 @@ agent ──MCP(Streamable HTTP)──▶ packages/mcp ──▶ 同一 service 
 ### 2.1 鉴权与会话（对齐原型 auth.js 语义）
 
 - 浏览器：登录成功 → 服务端下发会话（HttpOnly cookie `iw_session`）；前端守卫逻辑照抄原型 `v2/assets/auth.js`（未登录访问业务页 → 跳 `login.html?next=…`）
-- 密码：本机argon2/scrypt 哈希落 `settings` 表，绝不明文；无云端、无找回邮箱——重置=本机验证后重设
+- 密码：本机 scrypt 哈希落 `local_accounts` 表，绝不明文；邮箱验证码由云端 DirectMail 边缘服务发送并签名短时凭证，本地只保存验证结果，不保存验证码
 - MCP：独立长令牌（不依赖浏览器会话），设置页可重置
 
 ### 2.2 原型页面 ↔ Web 路由映射（14 页）
@@ -115,7 +117,7 @@ publish_jobs(id PK, item_id, platform, channel(easel|ego|manual), status,
 providers(id PK, route(workbuddy|doubao|deepseek|codex|hermes|grok|image),
       kind(api|harness), config JSON, state, last_test_at)
 bindings(usage PK, chain JSON)   -- 用途→降级链（有序 route 数组）
-account(id PK, username, password_hash, created_at)  -- 本机账号（单行，argon2/scrypt；MCP 令牌另存 settings）
+local_accounts(email PK, password_hash, created_at, updated_at)  -- 本机邮箱账号；scrypt 哈希（MCP 令牌另存 settings）
 settings(key PK, value)          -- 导出目录、Easel 地址、ego 路径、令牌、封面下载默认开关等
 ```
 
@@ -312,6 +314,9 @@ POST /api/publish/:jobId/review | /retry | /fallback
 GET  /api/publish/:jobId                        ego 备料进度
 POST /api/upload                图片/视频（MIME 白名单，≤250MB）
 ```
+
+> **选题采集 Lite 已实装（2026-11-24）**：`GET /api/collect/candidates`、`GET /api/collect/logs`、`POST /api/collect/run`、`POST /api/collect/import`、`POST /api/collect/send`（送现有 `add_item` 灵感卡）、`DELETE /api/collect/candidates`。公开源为 HN Algolia / Product Hunt Atom / Dev.to；手动 URL 只抓公开 HTML 元数据并逐步校验 DNS、私网 IP 与重定向。表：`topic_candidates`（`title_key` 唯一）、`collect_runs`、`collect_logs`。导出在 Web 端完成，不含正文。
+
 安全基线（继承已验证模式自研实现）：每请求校验本机令牌；写操作拒跨站（`sec-fetch-site`）；JSON ≤4MB；外链抓取 DNS 解析拒内网（SSRF）；文件名白名单正则。
 
 ## 7. MCP server（packages/mcp）

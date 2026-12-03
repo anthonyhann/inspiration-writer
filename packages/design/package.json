@@ -1,0 +1,13 @@
+{
+  "name": "@iw/design",
+  "version": "0.1.0",
+  "private": true,
+  "license": "FSL-1.1-MIT",
+  "exports": {
+    "./index.css": "./index.css",
+    "./colors.css": "./colors_and_type.css",
+    "./components.css": "./components.css",
+    "./variables.css": "./variables.css",
+    "./mark.svg": "./assets/mark.svg"
+  }
+}

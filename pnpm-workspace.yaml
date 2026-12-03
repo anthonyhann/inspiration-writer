@@ -1,3 +1,9 @@
 packages:
   - "packages/*"
   - "apps/*"
+minimumReleaseAgeExclude:
+  - electron@45.4.1
+allowBuilds:
+  electron-winstaller: true
+  esbuild: true
+  electron: true

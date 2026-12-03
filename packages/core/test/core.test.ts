@@ -43,6 +43,26 @@ test('applyOps：tags 清洗与数量上限', () => {
   assert.ok(state.items[0].tags.includes('AI'))
 })
 
+test('applyOps：add_item 可直接带目标渠道，非法渠道不落库', () => {
+  const state = emptyState()
+  applyOps(state, [
+    { op: 'add_item', kind: 'note', title: '带渠道', platform: '小红书' },
+    { op: 'add_item', kind: 'note', title: '坏渠道', platform: '不存在的平台' },
+  ])
+  assert.equal(state.items.find(item => item.title === '带渠道')?.platform, '小红书')
+  assert.equal(state.items.find(item => item.title === '坏渠道')?.platform, undefined)
+})
+
+test('applyOps：update_item 支持把画布位置恢复为自动布局', () => {
+  const state = emptyState()
+  const addResult = applyOps(state, [{ op: 'add_item', kind: 'note', title: '画布卡片' }], new Date())
+  const target = addResult.receipts[0].target as string
+  applyOps(state, [{ op: 'update_item', id: target, pos: { x: 320, y: -180, r: 3 } }], new Date())
+  assert.deepEqual(state.items[0].pos, { x: 320, y: -180, r: 3 })
+  applyOps(state, [{ op: 'update_item', id: target, pos: null }], new Date())
+  assert.equal(state.items[0].pos, undefined)
+})
+
 test('Timeline：每步操作落时间线，undo 一步恢复', () => {
   const tl = new Timeline()
   tl.apply('记灵感', [{ op: 'add_item', kind: 'note', title: '关于 agent 的想法' }], 'ui')

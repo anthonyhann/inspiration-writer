@@ -1,0 +1,133 @@
+/* 灵感写手 · 变量适配层
+   Canonical tokens live in colors_and_type.css. This file exists so teams that
+   expect a `variables.css` entry point (or generic role names) can load one file
+   without forking the token values. Do not add literals here. */
+
+@import url("./colors_and_type.css");
+
+:root {
+  /* palette surfaces */
+  --color-background: var(--iw-bg);
+  --color-surface: var(--iw-surface);
+  --color-surface-raised: var(--iw-surface-warm);
+  --color-panel: var(--iw-panel);
+  --color-panel-2: var(--iw-panel-2);
+  --color-well: var(--iw-well);
+
+  /* text roles */
+  --color-foreground: var(--iw-fg);
+  --color-foreground-secondary: var(--iw-fg-2);
+  --color-text-primary: var(--iw-role-text-primary);
+  --color-text-secondary: var(--iw-role-text-secondary);
+  --color-text-tertiary: var(--iw-role-text-tertiary);
+  --color-muted: var(--iw-muted);
+  --color-meta: var(--iw-meta);
+
+  /* borders and controls */
+  --color-border: var(--iw-border);
+  --color-border-soft: var(--iw-border-soft);
+  --color-border-control: var(--iw-border-control);
+  --color-focus: var(--iw-role-focus);
+  --color-selection: var(--iw-role-selection);
+  --color-overlay: var(--iw-role-overlay);
+  --color-disabled-opacity: var(--iw-role-disabled-opacity);
+
+  /* one action blue, never the primary fill */
+  --color-accent: var(--iw-accent);
+  --color-accent-hover: var(--iw-accent-hover);
+  --color-accent-active: var(--iw-accent-active);
+  --color-accent-on: var(--iw-accent-on);
+  --color-link: var(--iw-link);
+  --color-action: var(--iw-role-action);
+  --color-action-ink: var(--iw-role-action-ink);
+
+  /* status base + readable surfaces */
+  --color-success: var(--iw-success);
+  --color-warning: var(--iw-warn);
+  --color-danger: var(--iw-danger);
+  --color-state-ok: var(--iw-role-state-ok);
+  --color-state-warn: var(--iw-role-state-warn);
+  --color-state-risk: var(--iw-role-state-risk);
+  --color-state-info: var(--iw-role-state-info);
+  --color-state-ok-surface: var(--iw-role-state-ok-surface);
+  --color-state-warn-surface: var(--iw-role-state-warn-surface);
+  --color-state-risk-surface: var(--iw-role-state-risk-surface);
+  --color-state-info-surface: var(--iw-role-state-info-surface);
+
+  /* channels and actors stay dot-only */
+  --color-channel-xhs: var(--iw-p-xhs);
+  --color-channel-douyin: var(--iw-p-douyin);
+  --color-channel-bili: var(--iw-p-bili);
+  --color-channel-wechat: var(--iw-p-wechat);
+  --color-channel-weibo: var(--iw-p-weibo);
+  --color-channel-zhihu: var(--iw-p-zhihu);
+  --color-channel-juejin: var(--iw-p-juejin);
+  --color-channel-x: var(--iw-p-x);
+  --color-channel-toutiao: var(--iw-p-toutiao);
+  --color-channel-video: var(--iw-p-video);
+  --color-channel-sph: var(--iw-p-sph);
+  --color-actor-ui: var(--iw-actor-ui);
+  --color-actor-chat: var(--iw-actor-chat);
+  --color-actor-mcp: var(--iw-actor-mcp);
+  --color-actor-publish: var(--iw-actor-publish);
+
+  /* type */
+  --font-display: var(--iw-role-font-display);
+  --font-sans: var(--iw-font-ui);
+  --font-body: var(--iw-role-font-body);
+  --font-mono: var(--iw-role-font-mono);
+  --font-serif: var(--iw-role-font-serif);
+
+  /* radius */
+  --radius-control: var(--iw-radius-sm);
+  --radius-card: var(--iw-radius-card);
+  --radius-panel: var(--iw-radius-lg);
+  --radius-composer: var(--iw-radius-xl);
+  --radius-pill: var(--iw-radius-pill);
+
+  /* spacing — stop at 24 for product UI; marketing may add larger values */
+  --space-0-5: var(--iw-space-0-5);
+  --space-1: var(--iw-space-1);
+  --space-1-5: var(--iw-space-1-5);
+  --space-2: var(--iw-space-2);
+  --space-2-5: var(--iw-space-2-5);
+  --space-3: var(--iw-space-3);
+  --space-3-5: var(--iw-space-3-5);
+  --space-4: var(--iw-space-4);
+  --space-5: var(--iw-space-5);
+  --space-6: var(--iw-space-6);
+  --space-8: var(--iw-space-8);
+  --space-12: var(--iw-space-12);
+  --space-16: var(--iw-space-16);
+  --space-24: var(--iw-space-24);
+
+  /* controls */
+  --control-h-sm: var(--iw-control-h-sm);
+  --control-h: var(--iw-control-h);
+  --control-h-lg: var(--iw-control-h-lg);
+
+  /* motion */
+  --motion-fast: var(--iw-motion-fast);
+  --motion-base: var(--iw-motion-base);
+  --motion-slow: var(--iw-motion-slow);
+  --ease-standard: var(--iw-ease-standard);
+  --ease-out: var(--iw-ease-out);
+  --ease-in: var(--iw-ease-in);
+
+  /* layout and elevation */
+  --layout-container: var(--iw-container-max);
+  --layout-topbar: var(--iw-topbar-h);
+  --layout-rail: var(--iw-home-rail-w);
+  --layout-drawer: var(--iw-drawer-w);
+  --layout-modal: var(--iw-modal-w);
+  --elevation-card: var(--iw-elev-card);
+  --elevation-pop: var(--iw-elev-pop);
+  --focus-ring: var(--iw-focus-ring);
+
+  /* stacking order */
+  --z-sticky: var(--iw-z-sticky);
+  --z-drawer: var(--iw-z-drawer);
+  --z-modal: var(--iw-z-modal);
+  --z-palette: var(--iw-z-palette);
+  --z-toast: var(--iw-z-toast);
+}

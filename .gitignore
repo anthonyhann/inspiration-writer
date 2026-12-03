@@ -9,3 +9,7 @@ coverage/
 *.sqlite-shm
 *.sqlite-wal
 /data/
+apps/desktop/web/
+apps/desktop/release/
+apps/server/data/
+benchmark-output/

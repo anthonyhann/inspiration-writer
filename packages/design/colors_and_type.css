@@ -1,0 +1,438 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   灵感写手 · 编辑部工作台 — colors, type, spacing, motion tokens
+   Source: v2/assets/app.css (48KB) + v2/assets/app.js icon set + v2 pages.
+   The product is a quiet, content-first desk for one creator: Apple neutrals,
+   one action blue, oversized editorial display type, hairline structure.
+   Dark mode is designed as a paired state, not a dimmed copy.
+
+   Usage: link this file first, then components.css. Use var(--token) only.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Light: paper ───────────────────────────────────────────────────── */
+:root {
+  color-scheme: light;
+
+  /* surfaces */
+  --iw-bg: #ffffff;              /* page, card, input */
+  --iw-surface: #f5f5f7;         /* app canvas, wells, segmented track */
+  --iw-surface-warm: #fbfbfd;    /* hover rows, quote cards, quiet panels */
+  --iw-panel: var(--iw-bg);
+  --iw-panel-2: var(--iw-surface-warm);
+  --iw-well: var(--iw-surface);
+
+  /* ink scale */
+  --iw-fg: #1d1d1f;              /* body, titles, primary action fill */
+  --iw-fg-2: #424245;            /* secondary copy */
+  --iw-muted: #6e6e73;           /* captions, 5.07:1 on white */
+  --iw-meta: #6f6f76;            /* smallest meta text, 4.99:1 on white.
+                                    Source used #86868b (3.62:1); normalized
+                                    here so 9–10px mono stays legible. */
+  --iw-ink: var(--iw-fg);
+  --iw-ink-2: var(--iw-fg-2);
+  --iw-ink-3: var(--iw-muted);
+  --iw-ink-4: var(--iw-meta);
+
+  /* hairlines */
+  --iw-border: #d2d2d7;
+  --iw-border-soft: #e8e8ed;
+  --iw-border-control: #86868b;  /* form / secondary-action boundary, 3.62:1 on white, 3.33:1 on surface */
+  --iw-line: var(--iw-border);
+  --iw-line-soft: var(--iw-border-soft);
+
+  /* one action blue — links, selection, focus, never primary fill */
+  --iw-accent: #0071e3;
+  --iw-accent-hover: #0077ed;
+  --iw-accent-active: #0066cc;
+  --iw-accent-on: #ffffff;
+  --iw-link: var(--iw-accent-active);
+
+  /* status encoding */
+  --iw-success: #16a34a;
+  --iw-warn: #eab308;
+  --iw-danger: #dc2626;
+  --iw-ok-ink: oklch(0.47 0.12 152);
+  --iw-warn-ink: oklch(0.5 0.11 72);
+  --iw-risk-ink: oklch(0.5 0.17 27);
+
+  /* actor encoding (timeline authorship) */
+  --iw-actor-ui: oklch(0.53 0.16 255);
+  --iw-actor-chat: oklch(0.5 0.12 305);
+  --iw-actor-mcp: oklch(0.5 0.1 155);
+  --iw-actor-publish: oklch(0.6 0.13 65);
+  --iw-actor-system: var(--iw-ink-4);
+
+  /* channel encoding — dots only, never large fills */
+  --iw-p-xhs: oklch(0.6 0.17 22);
+  --iw-p-douyin: oklch(0.34 0.02 280);
+  --iw-p-bili: oklch(0.66 0.14 240);
+  --iw-p-wechat: oklch(0.6 0.12 158);
+  --iw-p-weibo: oklch(0.64 0.16 42);
+  --iw-p-zhihu: oklch(0.55 0.13 250);
+  --iw-p-juejin: oklch(0.55 0.12 268);
+  --iw-p-x: oklch(0.36 0.02 280);
+  --iw-p-toutiao: oklch(0.58 0.17 26);
+  --iw-p-video: oklch(0.6 0.12 158);
+  --iw-p-sph: oklch(0.62 0.13 175);
+
+  /* rail (dark navigation strip, source keeps it black in both themes) */
+  --iw-rail: #000000;
+  --iw-rail-line: #262629;
+  --iw-rail-ink: #f5f5f7;
+  --iw-rail-ink-2: #86868b;      /* 5.0:1 on black */
+  --iw-rail-hover: #1d1d1f;
+  --iw-rail-active: #ffffff;
+  --iw-rail-active-ink: #1d1d1f;
+
+  /* selection */
+  --iw-selection: color-mix(in oklab, var(--iw-accent) 20%, transparent);
+
+  /* ── 2. Type ─────────────────────────────────────────────────────────── */
+  --iw-font-display: "SF Pro Display", "SF Pro Icons", "Helvetica Neue", Helvetica,
+    "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Microsoft YaHei",
+    -apple-system, system-ui, sans-serif;
+  --iw-font-body: "SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica,
+    "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Microsoft YaHei",
+    -apple-system, system-ui, sans-serif;
+  --iw-font-ui: "SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica,
+    "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Microsoft YaHei",
+    -apple-system, system-ui, sans-serif;
+  --iw-font-title: "SF Pro Display", "SF Pro Icons", "Helvetica Neue", Helvetica,
+    "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Microsoft YaHei",
+    -apple-system, system-ui, sans-serif;
+  --iw-font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --iw-font-serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+
+  /* 8-step editorial scale */
+  --iw-text-xs: 12px;
+  --iw-text-sm: 14px;
+  --iw-text-base: 17px;
+  --iw-text-lg: 21px;
+  --iw-text-xl: 28px;
+  --iw-text-2xl: 40px;
+  --iw-text-3xl: 56px;
+  --iw-text-4xl: 80px;
+
+  /* role sizes observed in source */
+  --iw-text-micro: 9.5px;        /* mono tags, counts */
+  --iw-text-mono: 11px;          /* table numerals, IDs */
+  --iw-text-label: 11.5px;       /* field labels, captions */
+  --iw-text-ui-sm: 12.5px;       /* buttons, nav, table */
+  --iw-text-ui: 14px;            /* app body */
+  --iw-text-reading: 17px;       /* long-form editor */
+  --iw-text-page-title: 44px;    /* page h1 */
+  --iw-text-hero: clamp(30px, 3.2vw, 46px);
+  --iw-text-stat: 24px;
+
+  --iw-leading-none: 1;
+  --iw-leading-tight: 1.05;
+  --iw-leading-snug: 1.2;
+  --iw-leading-body: 1.47;
+  --iw-leading-ui: 1.5;
+  --iw-leading-relaxed: 1.6;
+  --iw-leading-reading: 1.8;
+
+  --iw-tracking-display: -0.03em;
+  --iw-tracking-title: -0.02em;
+  --iw-tracking-tight: -0.01em;
+  --iw-tracking-normal: 0;
+  --iw-tracking-mono: 0.02em;
+  --iw-tracking-label: 0.06em;
+  --iw-tracking-wide: 0.12em;
+
+  --iw-weight-regular: 400;
+  --iw-weight-medium: 500;
+  --iw-weight-semibold: 600;
+  --iw-weight-bold: 700;
+  --iw-weight-display: 700;
+  --iw-weight-numeral: 800;
+
+  /* ── 3. Spacing ──────────────────────────────────────────────────────── */
+  --iw-space-0-5: 2px;
+  --iw-space-1: 4px;
+  --iw-space-1-5: 6px;
+  --iw-space-2: 8px;
+  --iw-space-2-5: 10px;
+  --iw-space-3: 12px;
+  --iw-space-3-5: 14px;
+  --iw-space-4: 16px;
+  --iw-space-5: 20px;
+  --iw-space-6: 24px;
+  --iw-space-8: 32px;
+  --iw-space-12: 48px;
+  --iw-space-16: 64px;
+  --iw-space-24: 96px;
+
+  --iw-section-y-desktop: 100px;
+  --iw-section-y-tablet: 64px;
+  --iw-section-y-phone: 40px;
+
+  /* ── 4. Radius ───────────────────────────────────────────────────────── */
+  --iw-radius-xs: 4px;           /* tags, mono chips */
+  --iw-radius-sm: 8px;           /* inputs, nav items, callouts */
+  --iw-radius-md: 12px;          /* covers, menus, wells */
+  --iw-radius-card: 16px;        /* wall cards */
+  --iw-radius-lg: 18px;          /* panels, modals, source cards */
+  --iw-radius-xl: 20px;          /* composer */
+  --iw-radius-pill: 980px;       /* buttons, chips, badges, switch */
+
+  /* ── 5. Elevation ────────────────────────────────────────────────────── */
+  --iw-elev-flat: none;
+  --iw-elev-ring: 0 0 0 1px var(--iw-border);
+  --iw-elev-card: 0 1px 2px rgb(0 0 0 / 0.03);
+  --iw-elev-raised: 0 1px 2px rgb(0 0 0 / 0.04), 0 16px 36px rgb(0 0 0 / 0.06);
+  --iw-elev-pop: 0 24px 64px rgb(0 0 0 / 0.16), 0 2px 8px rgb(0 0 0 / 0.06);
+  --iw-elev-float: 0 16px 40px rgb(0 0 0 / 0.12);
+  --iw-shadow-pop: var(--iw-elev-pop);
+  --iw-shadow-float: var(--iw-elev-float);
+  --iw-focus-ring: 0 0 0 4px color-mix(in oklab, var(--iw-accent), transparent 65%);
+
+  /* ── 6. Motion ───────────────────────────────────────────────────────── */
+  --iw-motion-fast: 150ms;
+  --iw-motion-base: 220ms;
+  --iw-motion-slow: 300ms;
+  --iw-ease-standard: cubic-bezier(0.28, 0, 0.22, 1);
+  --iw-ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --iw-ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  /* ── 7. Layout ───────────────────────────────────────────────────────── */
+  --iw-container-max: 1440px;
+  --iw-gutter-desktop: 40px;
+  --iw-gutter-tablet: 24px;
+  --iw-gutter-phone: 16px;
+  --iw-topbar-h: 64px;
+  --iw-page-pad-y: 34px;
+  --iw-page-pad-bottom: 96px;
+  --iw-rail-w: 248px;
+  --iw-assist-w: 332px;
+  --iw-home-rail-w: 288px;
+  --iw-composer-max: 900px;
+  --iw-hero-max: 1080px;
+  --iw-wall-gap: 14px;
+  --iw-drawer-w: 520px;
+  --iw-modal-w: 480px;
+  --iw-palette-w: 620px;
+  --iw-touch-min: 44px;
+
+  /* ── 2.1 Semantic roles ───────────────────────────────────────────────
+     Product code should consume these roles, not the raw palette. Each
+     role resolves through the paired light/dark values above, so a single
+     component rule keeps working when `data-theme` changes. */
+  --iw-role-font-display: var(--iw-font-display);
+  --iw-role-font-body: var(--iw-font-body);
+  --iw-role-font-mono: var(--iw-font-mono);
+  --iw-role-font-serif: var(--iw-font-serif);
+
+  --iw-role-surface-page: var(--iw-bg);
+  --iw-role-surface-panel: var(--iw-panel);
+  --iw-role-surface-well: var(--iw-well);
+  --iw-role-surface-quiet: var(--iw-surface-warm);
+
+  --iw-role-text-primary: var(--iw-fg);
+  --iw-role-text-secondary: var(--iw-fg-2);
+  --iw-role-text-tertiary: var(--iw-muted);
+  --iw-role-text-meta: var(--iw-meta);
+
+  --iw-role-action: var(--iw-ink);
+  --iw-role-action-ink: var(--iw-panel);
+  --iw-role-signal: var(--iw-accent);
+  --iw-role-link: var(--iw-link);
+  --iw-role-control-border: var(--iw-border-control);
+  --iw-role-focus: var(--iw-accent);
+  --iw-role-selection: var(--iw-selection);
+  --iw-role-overlay: rgb(0 0 0 / 0.36);
+  --iw-role-disabled-opacity: 0.45;
+
+  --iw-role-state-ok: var(--iw-ok-ink);
+  --iw-role-state-warn: var(--iw-warn-ink);
+  --iw-role-state-risk: var(--iw-risk-ink);
+  --iw-role-state-info: var(--iw-accent-active);
+  --iw-role-state-ok-surface: color-mix(in oklab, var(--iw-success) 11%, var(--iw-panel));
+  --iw-role-state-warn-surface: color-mix(in oklab, var(--iw-warn) 15%, var(--iw-panel));
+  --iw-role-state-risk-surface: color-mix(in oklab, var(--iw-danger) 10%, var(--iw-panel));
+  --iw-role-state-info-surface: color-mix(in oklab, var(--iw-accent) 10%, var(--iw-panel));
+
+  --iw-control-h-sm: 28px;
+  --iw-control-h: 34px;
+  --iw-control-h-lg: 40px;
+  --iw-z-sticky: 10;
+  --iw-z-drawer: 60;
+  --iw-z-modal: 70;
+  --iw-z-palette: 75;
+  --iw-z-toast: 80;
+}
+
+/* ── 8. Dark: paired, not dimmed ───────────────────────────────────────── */
+html[data-theme="dark"],
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --iw-bg: #1d1d1f;
+  --iw-surface: #000000;
+  --iw-surface-warm: #26262a;
+  --iw-panel: var(--iw-bg);
+  --iw-panel-2: var(--iw-surface-warm);
+  --iw-well: var(--iw-surface-warm);
+
+  --iw-fg: #f5f5f7;
+  --iw-fg-2: #d2d2d7;
+  --iw-muted: #a1a1a6;
+  --iw-meta: #8e8e93;
+  --iw-ink: var(--iw-fg);
+  --iw-ink-2: var(--iw-fg-2);
+  --iw-ink-3: var(--iw-muted);
+  --iw-ink-4: var(--iw-meta);
+
+  --iw-border: #3a3a3c;
+  --iw-border-soft: #2c2c2e;
+  --iw-border-control: #6e6e73;  /* form boundary, 3.32:1 on #1d1d1f */
+  --iw-line: var(--iw-border);
+  --iw-line-soft: var(--iw-border-soft);
+
+  --iw-accent: #2997ff;
+  --iw-accent-hover: #47a8ff;
+  --iw-accent-active: #47a8ff;   /* readable on dark; #0077ed is 3.90:1 */
+  --iw-accent-on: #000000;
+  --iw-link: #2997ff;
+
+  --iw-ok-ink: oklch(0.78 0.12 152);
+  --iw-warn-ink: oklch(0.84 0.1 80);
+  --iw-risk-ink: oklch(0.78 0.14 27);
+
+  --iw-actor-ui: oklch(0.78 0.14 255);
+  --iw-actor-chat: oklch(0.78 0.1 305);
+  --iw-actor-mcp: oklch(0.78 0.1 155);
+  --iw-actor-publish: oklch(0.79 0.11 65);
+
+  --iw-rail: #000000;
+  --iw-rail-line: #2c2c2e;
+  --iw-rail-ink: #f5f5f7;
+  --iw-rail-ink-2: #a1a1a6;
+  --iw-rail-hover: #1d1d1f;
+  --iw-rail-active: #f5f5f7;
+  --iw-rail-active-ink: #1d1d1f;
+
+  --iw-elev-card: 0 1px 2px rgb(0 0 0 / 0.35);
+  --iw-elev-raised: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 36px rgb(0 0 0 / 0.35);
+  --iw-elev-pop: 0 28px 64px rgb(0 0 0 / 0.6), 0 2px 8px rgb(0 0 0 / 0.35);
+  --iw-elev-float: 0 18px 44px rgb(0 0 0 / 0.5);
+}
+
+/* ── 9. Base ───────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--iw-surface);
+  color: var(--iw-ink);
+  font-family: var(--iw-font-ui);
+  font-size: var(--iw-text-ui);
+  line-height: var(--iw-leading-ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, h4, p, figure, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: var(--iw-link); text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+input, textarea, select { font: inherit; color: inherit; }
+img, svg { display: block; }
+::selection { background: var(--iw-selection); }
+:focus-visible { outline: 2px solid var(--iw-accent); outline-offset: 2px; border-radius: 4px; }
+[hidden] { display: none !important; }
+
+/* ── 10. Type roles ────────────────────────────────────────────────────── */
+.iw-display-1 {
+  font-family: var(--iw-font-title);
+  font-size: var(--iw-text-3xl);
+  line-height: var(--iw-leading-tight);
+  font-weight: var(--iw-weight-display);
+  letter-spacing: var(--iw-tracking-display);
+}
+.iw-display-2 {
+  font-family: var(--iw-font-title);
+  font-size: var(--iw-text-2xl);
+  line-height: 1.1;
+  font-weight: var(--iw-weight-display);
+  letter-spacing: var(--iw-tracking-display);
+}
+.iw-page-title {
+  font-family: var(--iw-font-title);
+  font-size: var(--iw-text-page-title);
+  line-height: 1.04;
+  font-weight: var(--iw-weight-bold);
+  letter-spacing: var(--iw-tracking-display);
+}
+.iw-hero-title {
+  font-family: var(--iw-font-title);
+  font-size: var(--iw-text-hero);
+  line-height: 1.42;
+  font-weight: var(--iw-weight-bold);
+  letter-spacing: -0.035em;
+}
+.iw-h2 {
+  font-family: var(--iw-font-ui);
+  font-size: var(--iw-text-sm);
+  line-height: var(--iw-leading-snug);
+  font-weight: var(--iw-weight-semibold);
+  letter-spacing: var(--iw-tracking-tight);
+}
+.iw-h3 {
+  font-family: var(--iw-font-ui);
+  font-size: 13.5px;
+  line-height: var(--iw-leading-body);
+  font-weight: var(--iw-weight-semibold);
+  letter-spacing: var(--iw-tracking-tight);
+}
+.iw-body { font-size: var(--iw-text-ui); line-height: var(--iw-leading-ui); }
+.iw-body-sm { font-size: var(--iw-text-ui-sm); line-height: var(--iw-leading-relaxed); }
+.iw-caption { font-size: var(--iw-text-label); line-height: var(--iw-leading-relaxed); color: var(--iw-ink-3); }
+.iw-meta {
+  font-family: var(--iw-font-mono);
+  font-size: var(--iw-text-micro);
+  line-height: 1.4;
+  letter-spacing: var(--iw-tracking-mono);
+  color: var(--iw-ink-4);
+  font-variant-numeric: tabular-nums;
+}
+.iw-mono {
+  font-family: var(--iw-font-mono);
+  font-size: var(--iw-text-mono);
+  letter-spacing: var(--iw-tracking-mono);
+  font-variant-numeric: tabular-nums;
+}
+.iw-serif { font-family: var(--iw-font-serif); }
+.iw-num { font-variant-numeric: tabular-nums; }
+.iw-muted { color: var(--iw-ink-3); }
+.iw-dim { color: var(--iw-ink-4); }
+.iw-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── 11. Helpers ───────────────────────────────────────────────────────── */
+.iw-rule { height: 1px; background: var(--iw-line-soft); border: 0; margin: 0; }
+.iw-kbd {
+  font-family: var(--iw-font-mono);
+  font-size: 9.5px;
+  line-height: 1;
+  border: 1px solid var(--iw-line);
+  background: var(--iw-panel);
+  color: var(--iw-ink-3);
+  border-radius: 5px;
+  padding: 3px 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.iw-sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

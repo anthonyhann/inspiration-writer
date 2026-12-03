@@ -61,7 +61,7 @@
 8. **深色**：其余完全沿用源 `html[data-theme="dark"]` 的成对值；未自创深色或新色相。
 9. **语义角色层**：新增 `--iw-role-*`，把表面、文字、行动、控件、状态从原始色板中分离；角色只引用已有令牌，不新增色相。`variables.css`、`brand.json`、`theme.json` 同步导出同一组角色。
 10. **实现文档与明暗套件**：新增 `COMPONENTS.md`、`IMPLEMENTATION.md`、`fonts/README.md`；`kit.dark.html` 同步到与 `kit.html` 相同的 10 组版式，只保留 8 处主题差异。
-11. **来源复核**：重新测量 linked source（`/Users/hanqiang/www/github/inspiration-writer`），仍为 `docs/` 与 `packages/core`，未发现第二套 UI tokens；复制到本项目的 `v2/assets/app.css` 仍是唯一 CSS 证据。
+11. **来源复核**：重新测量 linked source（`~/www/github/inspiration-writer`），仍为 `docs/` 与 `packages/core`，未发现第二套 UI tokens；复制到本项目的 `v2/assets/app.css` 仍是唯一 CSS 证据。
 12. **图表基元抽取**：把 `ui_kits/app` 复盘页的私有柱图样式提升为 `components.css` 的 `.iw-chart-bars` / `.iw-chart-bar` / `.iw-chart-legend` / `.iw-meter`；标签从 8px 提升到 9.5px，新增 `.is-zero`、`role="img"` 与完整 `aria-label`。不改视觉语言，只补齐复用与可读性。
 13. **浏览器抽查**：用本地静态服务在 1440px 与 720px 下检查 `preview/index.html`、`kit.html`、`kit.dark.html`、`ui_kits/app/index.html`；无页面级横向溢出，揭示并修复了图表 8px 标签。
 

@@ -1,0 +1,16 @@
+{
+  "name": "@iw/channels",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "FSL-1.1-MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@iw/shared": "workspace:*"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts"
+  }
+}
