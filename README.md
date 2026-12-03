@@ -1,20 +1,64 @@
-<p align="center">
-  <img src="./packages/design/assets/mark.svg" width="72" alt="灵感写手" />
-</p>
+<div align="center">
 
-<h1 align="center">灵感写手 · Inspiration Writer</h1>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/readme/hero-dark.webp">
+  <img src="./docs/assets/readme/hero-light.webp" alt="灵感写手工作台：无限画布、11 条演示灵感、AI 成稿、审稿面板与排期" width="100%">
+</picture>
 
-<p align="center"><b>从一条灵感到可直接发布的图文或口播成稿。</b><br />本地优先的 AI 自媒体创作工作台：灵感、成稿、审稿、排期，一条产线走完。</p>
+<h1>灵感写手 · Inspiration Writer</h1>
 
-<p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-0.1.0-111?style=flat-square" />
-  <img alt="macOS + Web" src="https://img.shields.io/badge/macOS%20%2B%20Web-desktop-111?style=flat-square" />
-  <img alt="Node 24" src="https://img.shields.io/badge/Node.js-24-111?style=flat-square" />
-  <a href="./LICENSE"><img alt="FSL-1.1-MIT" src="https://img.shields.io/badge/license-FSL--1.1--MIT-111?style=flat-square" /></a>
+<p><b>把一条灵感，变成能直接发的图文或口播成稿。</b></p>
+
+<p>本地优先的 AI 自媒体工作台 · 灵感 → 成稿 → 审稿 → 排期</p>
+
+<p>
+  <img alt="version" src="https://img.shields.io/badge/version-0.1.1-111?style=flat-square" />
+  <a href="https://github.com/anthonyhann/inspiration-writer/releases/latest"><img alt="download macOS" src="https://img.shields.io/badge/download-macOS-111?style=flat-square" /></a>
+  <a href="https://github.com/anthonyhann/inspiration-writer/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/anthonyhann/inspiration-writer/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
+  <a href="https://github.com/anthonyhann/inspiration-writer/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/anthonyhann/inspiration-writer?style=flat-square&color=111&label=release" /></a>
+  <a href="./LICENSE"><img alt="license" src="https://img.shields.io/badge/license-FSL--1.1--MIT-111?style=flat-square" /></a>
   <a href="./README.en.md">English</a>
 </p>
 
-> **当前版本 0.1.0**：只做三件事——**灵感 → 内容生产 → 排期**。核心目标不是“让 AI 多写一点”，而是让模型稳定产出**能直接使用的高质量文稿**（图文文章 / 视频口播脚本）。
+<p>
+  <a href="#-动效预览">动效预览</a> ·
+  <a href="#-30-秒上手">30 秒上手</a> ·
+  <a href="#-它是怎么工作的">工作流</a> ·
+  <a href="#-质量与实测">质量实测</a> ·
+  <a href="#-界面与动效">界面与动效</a> ·
+  <a href="#-下载与发布">下载</a>
+</p>
+
+</div>
+
+> **v0.1.1**：只做三件事——**灵感 → 内容生产 → 排期**。目标不是让 AI 多写一点，而是让模型产出**能直接使用的高质量文稿**（图文文章 / 视频口播脚本）。
+
+## 🎬 动效预览
+
+<table>
+<tr>
+<td width="50%">
+  <img src="./docs/assets/readme/inspiration-canvas.gif" alt="灵感画布：拖动卡片、缩放画布、切换平铺视图" width="100%">
+  <br>
+  <sub><b>灵感画布</b> · 拖拽卡片 / 缩放 / 切平铺；演示库 11 条灵感</sub>
+</td>
+<td width="50%">
+  <img src="./docs/assets/readme/studio-generate.gif" alt="写稿台：填写角度和开头，点击生成，流式成稿并出现质量面板" width="100%">
+  <br>
+  <sub><b>写稿台</b> · 角度 + 开头 → 流式成稿 → 质量面板</sub>
+</td>
+</tr>
+</table>
+
+<img src="./docs/assets/readme/schedule-drag.gif" alt="排期：把 12 月 4 日的公众号内容拖到 12 月 9 日，出现排期已更新提示" width="100%">
+
+<sub><b>排期</b> · 12/4 → 12/9 拖拽改期；状态仍在内容生产里推进</sub>
+
+<details>
+<summary>看成稿结果：标题、封面、正文、配图与质量面板</summary>
+<br>
+<img src="./docs/assets/readme/studio-result.webp" alt="成稿结果：标题、封面、正文、配图与质量面板" width="100%">
+</details>
 
 ## 为什么做这个
 
@@ -27,48 +71,84 @@
 
 灵感写手把这条链路做成一个本地工作台：你负责判断，模型负责执行，质量闸门负责拦住不能发的东西。
 
-## 当前版本能做什么
+## 🚀 30 秒上手
 
-| 模块 | 能力 |
+### 1. 下载 macOS 版
+
+打开 [GitHub Releases](https://github.com/anthonyhann/inspiration-writer/releases/latest)，按芯片选择：
+
+| 文件 | 适合 |
 |---|---|
-| **灵感** | 一句话/金句/链接/图片/视频快速记录；画布、平铺、列表三种视图；画布拖拽与缩放；收集箱；搜索、类型筛选、排序 |
-| **内容** | 看板/表格双视图；按状态筛选；拖拽改状态；进入写稿台 |
-| **写稿台** | 文章 / 视频脚本；写作风格；切入角度与重点；指定开头第一句；脚本时长；配图与分镜规划；写作 Skill 开关；SSE 流式生成 |
-| **质量系统** | 本地 100 分质检、四维审稿面板、信息密度检查、段落级定向修复；只保留更优版本 |
-| **排期** | 月历排期；按渠道筛选；新建排期；拖拽改期；点开回到内容生产 |
-| **设置** | 本机 Agent/CLI 扫描；多套远程 API（BYOK）；按「构思 / 写稿 / 校对 / 摘要」绑定模型；写作 Skill 默认值；账号与安全；外观；备份/恢复；更新检查 |
+| `InspirationWriter-0.1.1-arm64.dmg` | Apple Silicon（M1/M2/M3/M4） |
+| `InspirationWriter-0.1.1-x64.dmg` | Intel Mac |
+| `InspirationWriter-0.1.1-*.zip` | 自动更新包；普通安装优先用 DMG |
+| `SHA256SUMS.txt` | 下载后校验 |
+
+> 当前安装包默认**未签名**。首次打开如果被 Gatekeeper 拦住，请右键 App →「打开」。Apple Developer 签名/公证接入后会自动切换为正常双击安装。
+
+### 2. 从源码跑
+
+```bash
+pnpm install
+pnpm dev          # Hono :7380 + Vite :5173
+pnpm dev:desktop  # 另开终端，Electron 加载 Vite
+```
+
+打开 `http://localhost:5173`，注册一个本机账号：任意有效邮箱 + 至少 8 位密码。邮箱只作本机账号标识，当前不发送验证码；账号与内容都只保存在本机。
+
+### 3. 给 AI Agent 的安装口令
+
+把下面这句直接粘给 Codex / Claude Code / Cursor / Qwen Code：
+
+> 请克隆 `https://github.com/anthonyhann/inspiration-writer`，阅读 README 的 Quickstart，安装依赖并运行 `pnpm dev`；然后用浏览器打开 `http://localhost:5173`，告诉我如何注册第一个本机账号。
+
+## ✨ 它能做什么
+
+按你的动作组织，而不是按技术模块：
+
+| 你说 | 它做 | 你得到 |
+|---|---|---|
+| “先记一下：……” | 记成灵感卡，可拖进画布 | 一条不会丢的素材 |
+| “把这条写成公众号文章” | 选体裁、风格、角度、开头、时长 | 可编辑的成稿 |
+| “这段太空了 / 开头不够狠” | 审稿面板 + 密度检查 + 段落级 patch | 只改坏句子的修订稿 |
+| “排到下周四晚上” | 拖拽进月历 | 一条排期 |
+| “用我自己的模型” | 本机 CLI 扫描 + 多套 BYOK | 自己的账号与额度 |
 
 **当前不做**：自动发布、渠道定稿、发布中心、剪辑、复盘、账号台账、模板库、云端同步、MCP server。路线图见下方。
 
-## 内容生产管线
+## 🧭 界面与动效
 
-```text
-灵感卡 + 体裁 + 风格 + 角度 + 开头 + 时长
-        │
-        ▼
-① 策略策划：读者处境 / 单一判断 / 证据计划 / 反方边界 / 情感曲线
-        │
-        ▼
-② 成稿：事实遍 → 文风遍（流式输出）
-        │
-        ▼
-③ 本地质量闸门：100 分制，85 分通过；事实、空话、AI 腔、平台适配
-        │
-        ├── 未通过 / 低于阈值
-        ▼
-④ 多维审稿面板：钩子、口语、新鲜度、结构、证据
-        │
-        ▼
-⑤ 信息密度检查：新信息比例、重复表达、空泛过渡、长句比例、字/秒
-        │
-        ▼
-⑥ 段落级定向修复：原文片段 → 替代片段；唯一命中、拒绝整篇替换
-        │
-        ▼
-⑦ 重新评分；只有排名更高才采用
-        │
-        ▼
-可直接使用的图文 / 口播脚本
+UI 第一真源是 [`docs/自媒体工作台-UI-原型/v2/`](./docs/自媒体工作台-UI-原型/v2/)。React 只负责数据和交互接线，不重新设计页面骨架。
+
+| 维度 | 规则 |
+|---|---|
+| **布局** | 1440×900 主画布；顶部四导航（灵感 / 内容 / 排期 / 设置）；灵感页画布优先；写稿台左设置、中成稿、右配图；排期日历 + 右侧待发栏 |
+| **间距** | 4 / 8 / 12 / 16 / 20 / 24 / 32 / 48 px 令牌，不写魔法数字 |
+| **圆角** | 面板 18px，卡片 12px，按钮按尺寸分级 |
+| **动效时长** | hover 150ms；面板/抽屉/提示 220ms；统一 `cubic-bezier(.28, 0, .22, 1)` |
+| **动效属性** | 优先 `transform` / `opacity`，避免触发布局重排 |
+| **画布** | 指针捕获 + 相机 transform；卡片位置落 SQLite，重启后恢复 |
+| **流式成稿** | SSE token 填充；进度条只前进不倒退，完成后停在质量面板 |
+| **排期** | 原生 drag/drop，落位后高亮并提示“排期已更新” |
+| **减少动效** | 设置页开关 + `prefers-reduced-motion` + `html[data-motion="reduced"]` 三重生效 |
+| **响应式** | 桌面最小 980px；720px 下无横向溢出，看板/表格可横向滚动 |
+
+动效不是装饰：它只用来解释“刚刚发生了什么”。如果动效不能帮助理解状态变化，就不加。
+
+## 🔁 它是怎么工作的
+
+```mermaid
+flowchart LR
+  A[灵感卡] --> B[策略策划]
+  B --> C[事实遍]
+  C --> D[文风遍]
+  D --> E{质量闸门 85 分}
+  E -->|通过| F[可发布稿]
+  E -->|未通过| G[四维审稿面板]
+  G --> H[信息密度检查]
+  H --> I[段落级定向修复]
+  I --> J[重新评分]
+  J --> E
 ```
 
 ### 写作方法：一针三证五拍
@@ -79,12 +159,15 @@
 
 内置 **14 条写作 Skill**，覆盖结构、开头、文风、画面与质检。Skill 不是展示标签，而是直接进入策划与成稿提示词的可执行约束。
 
-## 质量与 A/B 实测
+## 📈 质量与实测
+
+### 我们怎么测
 
 - 测试日期：2026-12-03
 - 选题：**为什么你装了 20 个 AI 工具，工作还是没变快**
 - 对照：同一个 Claude Code CLI，单次直出 vs 工作台完整链路
 - 盲评：本地 Qwen Code CLI 随机盲评
+- 样本量：1 个选题 × 2 个体裁（图文 / 60 秒脚本）。**这是方向性实测，不是榜单。**
 
 | 格式 | 工作台公平分 | 本地 Agent | 盲评 工作台 / Agent | 工作台耗时 | Agent 耗时 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -98,63 +181,13 @@
 - 短板是速度、审稿面板 JSON 稳定性，以及脚本仍按段落而不是按镜头修复。
 - 下一阶段优先做：面板失败重试、脚本按镜修复、可信度/钩子优先修复，而不是继续堆审稿轮次。
 
-完整方法与复现实验：
+复现：`pnpm benchmark:content` · 原始记录：[A/B 实测结果](./docs/CONTENT-AB-RESULTS-2026-12-03.md) · 方法：[内容质量标准](./docs/CONTENT-QUALITY-SYSTEM.md)
 
-- [内容质量标准：一针三证五拍](./docs/CONTENT-QUALITY-SYSTEM.md)
-- [内容创作 A/B 实测结果](./docs/CONTENT-AB-RESULTS-2026-12-03.md)
-- [内容 Skill 开发方案](./docs/CONTENT-SKILL-DEV-PLAN.md)
-
-复现命令：
-
-```bash
-pnpm benchmark:content
-```
-
-> 基准脚本会调用本机已登录的 Agent，可能产生费用与较长等待；结果写入 `benchmark-output/`，该目录不提交。
-
-## 快速开始
-
-### 环境
-
-- macOS 13+ / Linux（开发）
-- Node.js >= 24
-- pnpm 11.28.5（仓库 `packageManager` 已锁定）
-
-### 开发
-
-```bash
-pnpm install
-pnpm dev          # Hono :7380 + Vite :5173
-pnpm dev:desktop  # 另开终端，Electron 加载 Vite
-```
-
-打开 `http://localhost:5173`，注册一个本机账号：任意有效邮箱 + 至少 8 位密码。邮箱只作本机账号标识，当前不发送验证码；账号与内容都只保存在本机。
-
-### 验证与构建
-
-```bash
-pnpm test         # core / adapters / channels / server
-pnpm typecheck    # 全仓类型检查
-pnpm build        # Web + Electron 主进程
-```
-
-当前验收基线：**59 个单测全部通过**，`typecheck` 与 `build` 通过。
-
-### 桌面版
-
-```bash
-pnpm --filter @iw/web build
-pnpm --filter @iw/desktop build
-pnpm --filter @iw/desktop start
-```
-
-打包、签名、公证与更新源配置见 [docs/RELEASE.md](./docs/RELEASE.md)。签名/公证需要 Apple Developer 账号；更新检查入口已接，正式发布前需要替换 `build.publish` 的地址。
-
-## 模型连接
+## 🧠 模型连接
 
 设置 → 模型连接支持两类运行时：
 
-### 1. 本机 Agent / CLI 自动扫描
+### 本机 Agent / CLI 自动扫描
 
 | 类型 | 支持 |
 |---|---|
@@ -166,7 +199,7 @@ pnpm --filter @iw/desktop start
 
 会如实显示“可用 / 未启动 / 未安装 / 需 Key / 不可直连”，不做虚假“已连接”。
 
-### 2. 远程 API（多套 BYOK）
+### 远程 API（多套 BYOK）
 
 - 可保存多套配置：名称 + Base URL + 模型 + API Key。
 - 支持 OpenAI 兼容端点；火山方舟、DeepSeek、OpenAI 等常见地址会自动补齐版本路径。
@@ -175,9 +208,9 @@ pnpm --filter @iw/desktop start
 
 模型不可用时，系统会降级为本地结构草稿，并在成稿上明确标记 **已降级**，不假装成功。
 
-更多说明：[本机模型与 CLI 接入](./docs/LOCAL-MODEL-PROVIDERS.md)。
+更多：[本机模型与 CLI 接入](./docs/LOCAL-MODEL-PROVIDERS.md)。
 
-## 数据与隐私
+## 🔒 数据与隐私
 
 - 内容、账号、会话、排期、时间线都在本机 SQLite。
 - 密码使用 scrypt 哈希；会话保存在本机。
@@ -190,7 +223,7 @@ pnpm --filter @iw/desktop start
 - Web 开发：`apps/server/data/`
 - 桌面版：Electron `userData/data/`
 
-## 架构
+## 🏗 架构
 
 ```text
 apps/
@@ -216,19 +249,32 @@ scripts/
 4. **只保留更优版本**：审稿与修复后的稿子重新评分，排名不升不替换。
 5. **本地优先**：密钥、内容、备份都不出本机。
 
-## 常用命令
+## 📦 下载与发布
 
-| 命令 | 作用 |
+- 下载页：[GitHub Releases](https://github.com/anthonyhann/inspiration-writer/releases/latest)
+- 发布流程：推送 `v*` tag → GitHub Actions 在 macOS runner 构建 DMG + ZIP → 上传 `latest-mac.yml`、`SHA256SUMS.txt` → 自动创建/更新 Release。
+- 手动打包：`pnpm release:mac`（未签名）或 `pnpm release:mac:signed`（需要 Apple Developer 证书）。
+- 版本校验：`pnpm release:check v0.1.1`。
+
+更新包需要 `zip` + `latest-mac.yml`；未签名包不建议直接开启自动更新，等签名/公证接入后再放量。
+
+## ⚠️ 什么时候别用它
+
+- 你要的是**一键自动发布到十个平台**：当前只做到排期，不做自动发布。
+- 你要的是**团队协作 / 云端同步**：当前是单机本地优先，账号和数据只在这台电脑。
+- 你不愿配置模型或本机 CLI：当前不提供官方托管额度，需要自备 API Key 或已登录的 CLI。
+- 你要的是**长视频剪辑 / 分镜成片**：当前只做脚本与分镜规划，剪辑在路线图里。
+
+## 🗺 路线图
+
+| 阶段 | 重点 |
 |---|---|
-| `pnpm dev` | 本地 server + web |
-| `pnpm dev:desktop` | Electron 开发模式 |
-| `pnpm test` | 全部单测 |
-| `pnpm typecheck` | 全仓类型检查 |
-| `pnpm build` | Web + Electron 构建 |
-| `pnpm benchmark:content` | 内容质量 A/B 基准 |
-| `pnpm --filter @iw/desktop dist:mac:unsigned` | 未签名 macOS 包（内部测试） |
+| **v0.1.x** | 稳定当前链路；面板 JSON 失败重试；脚本按镜修复；质量分与可信度守门 |
+| **v0.2** | 配图/封面生成与图片设置；更细的模型路由；内容版本对比；质量分进入 85+ |
+| **v0.3** | 渠道定稿、校验闸、排期与手动发布闭环；导出包 |
+| **后续** | 剪辑/分镜、复盘、账号台账、模板库、MCP / 多 harness、Windows、可选云同步 |
 
-## 文档
+## 📚 文档
 
 - [聚焦版范围](./docs/FOCUSED-SCOPE.md) —— 当前版本到底做什么、不做什么
 - [内容质量标准](./docs/CONTENT-QUALITY-SYSTEM.md) —— 一针三证五拍、评分维度、工程实现
@@ -240,17 +286,9 @@ scripts/
 - [macOS 发布](./docs/RELEASE.md) —— 打包、签名、公证、更新
 - [前端原型对齐规约](./docs/FRONTEND-FIDELITY.md) —— UI 第一真源与改造边界
 - [长期愿景与完整范围](./docs/自媒体工作台-UI-原型/PLAN.md) —— 14 页原型与后续模块
+- [llms.txt](./llms.txt) —— 给 AI Agent 的项目摘要与安装口令
 
-## 路线图
-
-| 阶段 | 重点 |
-|---|---|
-| **v0.1.x** | 稳定当前链路；面板 JSON 失败重试；脚本按镜修复；质量分与可信度守门 |
-| **v0.2** | 配图/封面生成与图片设置；更细的模型路由；内容版本对比；质量分进入 85+ |
-| **v0.3** | 渠道定稿、校验闸、排期与手动发布闭环；导出包 |
-| **后续** | 剪辑/分镜、复盘、账号台账、模板库、MCP / 多 harness、Windows、可选云同步 |
-
-## 开源与许可
+## 🤝 开源与许可
 
 - 许可：**FSL-1.1-MIT**（[LICENSE](./LICENSE)）。source-available，禁止将本项目用于竞争性商业产品；每个版本发布两年后自动转为 MIT。
 - 贡献：见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
@@ -258,8 +296,12 @@ scripts/
 - 安全策略：见 [SECURITY.md](./SECURITY.md)。
 - 变更记录：见 [CHANGELOG.md](./CHANGELOG.md)。
 
+### 关于作者
+
+这个项目由一位每天要发内容的独立开发者维护。先解决自己的写作流程，再把它开源：**你负责判断，模型负责执行，质量闸门负责拦住不能发的东西。**
+
+如果它帮你省下一次重写，欢迎 Star、提 Issue 或提交 PR。
+
 ### Clean-room 说明
 
 本项目是独立实现。`dsh-media-desk`（MIT）只作为架构思想与功能规格参考；`moka`、`dbskill` 等只作为产品规格参照。代码、提示词原文、视觉资产不复制。使用 MIT/Apache 依赖不改变本项目自身许可。
-
-如果这个项目对你有用，欢迎 Star、提 Issue 或提交 PR。

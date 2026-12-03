@@ -1,20 +1,64 @@
-<p align="center">
-  <img src="./packages/design/assets/mark.svg" width="72" alt="Inspiration Writer" />
-</p>
+<div align="center">
 
-<h1 align="center">Inspiration Writer</h1>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/readme/hero-dark.webp">
+  <img src="./docs/assets/readme/hero-light.webp" alt="Inspiration Writer: infinite canvas, 11 demo cards, AI drafts, review panel, and scheduling" width="100%">
+</picture>
 
-<p align="center"><b>From a single idea to a publish-ready article or spoken script.</b><br />A local-first AI workspace for creators: capture, draft, review, schedule.</p>
+<h1>Inspiration Writer</h1>
 
-<p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-0.1.0-111?style=flat-square" />
-  <img alt="macOS + Web" src="https://img.shields.io/badge/macOS%20%2B%20Web-desktop-111?style=flat-square" />
-  <img alt="Node 24" src="https://img.shields.io/badge/Node.js-24-111?style=flat-square" />
-  <a href="./LICENSE"><img alt="FSL-1.1-MIT" src="https://img.shields.io/badge/license-FSL--1.1--MIT-111?style=flat-square" /></a>
+<p><b>Turn one idea into a publish-ready article or spoken script.</b></p>
+
+<p>A local-first AI workspace for creators · inspiration → draft → review → schedule</p>
+
+<p>
+  <img alt="version" src="https://img.shields.io/badge/version-0.1.1-111?style=flat-square" />
+  <a href="https://github.com/anthonyhann/inspiration-writer/releases/latest"><img alt="download macOS" src="https://img.shields.io/badge/download-macOS-111?style=flat-square" /></a>
+  <a href="https://github.com/anthonyhann/inspiration-writer/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/anthonyhann/inspiration-writer/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
+  <a href="https://github.com/anthonyhann/inspiration-writer/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/anthonyhann/inspiration-writer?style=flat-square&color=111&label=release" /></a>
+  <a href="./LICENSE"><img alt="license" src="https://img.shields.io/badge/license-FSL--1.1--MIT-111?style=flat-square" /></a>
   <a href="./README.md">中文</a>
 </p>
 
-> **Version 0.1.0** focuses on three things: **inspiration → content production → scheduling**. The goal is not to make AI write more, but to make models produce **usable, high-quality drafts** for articles and short-form spoken scripts.
+<p>
+  <a href="#-motion-preview">Motion preview</a> ·
+  <a href="#-quickstart">Quickstart</a> ·
+  <a href="#-how-it-works">Pipeline</a> ·
+  <a href="#-quality-and-benchmark">Benchmark</a> ·
+  <a href="#-layout-and-motion">Layout and motion</a> ·
+  <a href="#-download-and-release">Download</a>
+</p>
+
+</div>
+
+> **v0.1.1** focuses on three things: **inspiration → content production → scheduling**. The goal is not to make AI write more, but to produce **usable, publish-ready drafts** for articles and short spoken scripts.
+
+## 🎬 Motion preview
+
+<table>
+<tr>
+<td width="50%">
+  <img src="./docs/assets/readme/inspiration-canvas.gif" alt="Inspiration canvas: drag a card, zoom the canvas, switch to tile view" width="100%">
+  <br>
+  <sub><b>Inspiration canvas</b> · drag / zoom / tile view; 11 demo cards</sub>
+</td>
+<td width="50%">
+  <img src="./docs/assets/readme/studio-generate.gif" alt="Writing studio: set angle and opening, generate a streaming draft, and reveal the quality panel" width="100%">
+  <br>
+  <sub><b>Writing studio</b> · angle + opening → streaming draft → quality panel</sub>
+</td>
+</tr>
+</table>
+
+<img src="./docs/assets/readme/schedule-drag.gif" alt="Schedule: drag a December 4 article to December 9 and see the schedule updated toast" width="100%">
+
+<sub><b>Schedule</b> · drag from 12/4 to 12/9; status still advances in content production</sub>
+
+<details>
+<summary>See the finished draft: title, cover, body, image plan, and quality panel</summary>
+<br>
+<img src="./docs/assets/readme/studio-result.webp" alt="Finished draft: title, cover, body, image plan, and quality panel" width="100%">
+</details>
 
 ## Why
 
@@ -27,48 +71,84 @@ Most AI writing tools stop at "an answer": complete-looking, fluent, and still r
 
 Inspiration Writer turns this into a local workbench: you make the judgment calls, the model executes, and a quality gate blocks anything that is not publishable.
 
-## What v0.1.0 does
+## 🚀 Quickstart
 
-| Area | Capability |
+### 1. Download for macOS
+
+Open [GitHub Releases](https://github.com/anthonyhann/inspiration-writer/releases/latest) and choose:
+
+| File | For |
 |---|---|
-| **Inspiration** | Quick capture of text, quotes, links, images, and videos; canvas, tile, and list views; canvas drag/zoom; inbox; search, type filters, sorting |
-| **Content** | Board and table views; status filters; drag to change status; open the writing studio |
-| **Studio** | Article or video script; writing style; angle and focus; optional opening line; script duration; image and shot planning; writing-skill toggles; SSE streaming |
-| **Quality system** | Local 100-point checks, four-perspective review panel, information-density checks, paragraph-level targeted repair; keep the better version only |
-| **Schedule** | Monthly calendar; channel filters; create schedule entries; drag to reschedule; reopen content production |
-| **Settings** | Local agent/CLI discovery; multiple BYOK profiles; per-purpose model routing; default writing skills; account and security; appearance; backup/restore; update check |
+| `InspirationWriter-0.1.1-arm64.dmg` | Apple Silicon (M1/M2/M3/M4) |
+| `InspirationWriter-0.1.1-x64.dmg` | Intel Mac |
+| `InspirationWriter-0.1.1-*.zip` | Auto-update package; use DMG for normal install |
+| `SHA256SUMS.txt` | Download verification |
 
-**Not in this version**: automatic publishing, channel finalization, publishing center, video editing, analytics, account ledgers, template library, cloud sync, or an MCP server. See the roadmap below.
+> The current build is **unsigned**. If Gatekeeper blocks the first launch, right-click the app → **Open**. Signed and notarized builds will replace this once the Apple Developer setup is ready.
 
-## Content pipeline
+### 2. Run from source
 
-```text
-Idea + format + style + angle + opening + duration
-        │
-        ▼
-1. Strategy: reader situation / one core judgment / evidence plan / counterpoint / emotional arc
-        │
-        ▼
-2. Draft: fact pass → style pass (streaming)
-        │
-        ▼
-3. Local quality gate: 100-point scale, pass at 85; facts, empty claims, AI cadence, platform fit
-        │
-        ├── fail / below threshold
-        ▼
-4. Review panel: hook, spoken feel, freshness, structure, evidence
-        │
-        ▼
-5. Density check: new-information ratio, repetition, empty transitions, long-sentence ratio, chars/second
-        │
-        ▼
-6. Paragraph-level repair: original quote → replacement; unique match only, whole-draft replacement rejected
-        │
-        ▼
-7. Re-score; adopt only if the ranking improves
-        │
-        ▼
-Publish-ready article or spoken script
+```bash
+pnpm install
+pnpm dev          # Hono :7380 + Vite :5173
+pnpm dev:desktop  # in another terminal; Electron loads Vite
+```
+
+Open `http://localhost:5173` and create a local account with any valid email and a password of at least 8 characters. The email is only a local identifier; no verification email is sent in this version.
+
+### 3. Prompt for your AI agent
+
+Paste this into Codex / Claude Code / Cursor / Qwen Code:
+
+> Clone `https://github.com/anthonyhann/inspiration-writer`, read the Quickstart in README, install dependencies, run `pnpm dev`, then open `http://localhost:5173` and walk me through creating the first local account.
+
+## ✨ What it does
+
+Organized by what you say, not by technical modules:
+
+| You say | It does | You get |
+|---|---|---|
+| "Remember this: …" | Capture an inspiration card on the canvas | A material card you will not lose |
+| "Turn this into a WeChat article" | Pick format, style, angle, opening, duration | An editable draft |
+| "This paragraph is empty / the hook is weak" | Review panel + density check + paragraph patches | A revision that only touches bad sentences |
+| "Schedule it for next Thursday evening" | Drag it into the month calendar | A schedule entry |
+| "Use my own model" | Local CLI discovery + multiple BYOK profiles | Your own account and quota |
+
+**Not in this version**: automatic publishing, channel finalization, publishing center, video editing, analytics, account ledgers, template library, cloud sync, or an MCP server.
+
+## 🧭 Layout and motion
+
+The UI source of truth is [`docs/自媒体工作台-UI-原型/v2/`](./docs/自媒体工作台-UI-原型/v2/). React handles data and interaction wiring; it does not redesign the page skeleton.
+
+| Dimension | Rule |
+|---|---|
+| **Layout** | 1440×900 canvas; four top-level destinations (inspiration / content / schedule / settings); inspiration is canvas-first; studio uses settings / draft / image columns; schedule uses calendar + right rail |
+| **Spacing** | 4 / 8 / 12 / 16 / 20 / 24 / 32 / 48 px tokens |
+| **Radius** | 18px panels, 12px cards, smaller radii for compact controls |
+| **Timing** | hover 150ms; panels/drawers/toasts 220ms; one shared `cubic-bezier(.28, 0, .22, 1)` |
+| **Properties** | animate `transform` / `opacity` first; avoid layout thrash |
+| **Canvas** | pointer capture + camera transform; card positions persist to SQLite and restore on restart |
+| **Streaming** | SSE tokens fill the draft; progress moves forward, then stops at the quality panel |
+| **Schedule** | native drag/drop; the dropped slot highlights and shows "schedule updated" |
+| **Reduced motion** | settings toggle + `prefers-reduced-motion` + `html[data-motion="reduced"]` |
+| **Responsive** | 980px minimum desktop width; no horizontal overflow at 720px |
+
+Motion is not decoration. It exists to explain what just changed. If an animation does not clarify a state change, it does not ship.
+
+## 🔁 How it works
+
+```mermaid
+flowchart LR
+  A[Inspiration] --> B[Strategy]
+  B --> C[Fact pass]
+  C --> D[Style pass]
+  D --> E{Quality gate 85}
+  E -->|pass| F[Publish-ready draft]
+  E -->|fail| G[Four-perspective review]
+  G --> H[Density check]
+  H --> I[Paragraph-level patches]
+  I --> J[Re-score]
+  J --> E
 ```
 
 ### Method: one needle, three proofs, five beats
@@ -79,12 +159,15 @@ Publish-ready article or spoken script
 
 The app ships with **14 writing skills** covering structure, hooks, style, visuals, and review. Skills are executable constraints injected into planning and drafting prompts, not decorative tags.
 
-## Quality and A/B results
+## 📈 Quality and benchmark
 
-- Test date: 2026-12-03
+### How we tested
+
+- Date: 2026-12-03
 - Topic: **Why installing 20 AI tools still does not make your work faster**
 - Baseline: the same Claude Code CLI, one-shot output vs the full workbench pipeline
 - Blind review: local Qwen Code CLI with randomized candidates
+- Sample: 1 topic × 2 formats (article / 60s script). **This is directional evidence, not a leaderboard.**
 
 | Format | Workbench fair score | Local agent | Blind review workbench / agent | Workbench time | Agent time |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -93,66 +176,16 @@ The app ships with **14 writing skills** covering structure, hooks, style, visua
 
 **Honest conclusions:**
 
-- The workbench leads in both formats, but the fair score has not reached 85 yet. We do not claim stable high quality.
+- The workbench leads in both formats, but the fair score has not reached 85. We do not claim stable high quality.
 - The main advantages are specificity, information density, structure, and review coverage.
 - The main gaps are latency, review-panel JSON stability, and script repairs still operating on paragraphs instead of shots.
 - Next priorities: retry failed panel calls, repair scripts shot by shot, and prioritize credibility/hook fixes over more review rounds.
 
-Full methodology and reproduction:
+Reproduce: `pnpm benchmark:content` · Data: [A/B results](./docs/CONTENT-AB-RESULTS-2026-12-03.md) · Method: [content quality system](./docs/CONTENT-QUALITY-SYSTEM.md)
 
-- [Content quality system](./docs/CONTENT-QUALITY-SYSTEM.md)
-- [A/B results](./docs/CONTENT-AB-RESULTS-2026-12-03.md)
-- [Content skill development plan](./docs/CONTENT-SKILL-DEV-PLAN.md)
-
-```bash
-pnpm benchmark:content
-```
-
-> The benchmark calls a locally logged-in agent and may take several minutes and incur model cost. Results are written to `benchmark-output/`, which is not committed.
-
-## Quick start
-
-### Requirements
-
-- macOS 13+ / Linux for development
-- Node.js >= 24
-- pnpm 11.28.5 (pinned in `packageManager`)
-
-### Development
-
-```bash
-pnpm install
-pnpm dev          # Hono :7380 + Vite :5173
-pnpm dev:desktop  # in another terminal; Electron loads Vite
-```
-
-Open `http://localhost:5173` and create a local account with any valid email and a password of at least 8 characters. The email is only a local account identifier; no verification email is sent in this version. Account data and content stay on this machine.
-
-### Test and build
-
-```bash
-pnpm test         # core / adapters / channels / server
-pnpm typecheck
-pnpm build        # Web + Electron main process
-```
-
-Current baseline: **59 tests pass**, `typecheck` and `build` pass.
-
-### Desktop
-
-```bash
-pnpm --filter @iw/web build
-pnpm --filter @iw/desktop build
-pnpm --filter @iw/desktop start
-```
-
-Packaging, signing, notarization, and update configuration are documented in [docs/RELEASE.md](./docs/RELEASE.md). Signing/notarization requires an Apple Developer account. The update-check entry is wired, but `build.publish` must point to the real release host before shipping.
-
-## Model connections
+## 🧠 Model connections
 
 Settings → Model connections supports two families:
-
-### 1. Local agents and CLIs
 
 | Type | Support |
 |---|---|
@@ -162,20 +195,11 @@ Settings → Model connections supports two families:
 | Custom | Any stdin → stdout local command |
 | Scheduler | Multica is detected but is not a direct model runtime |
 
-Status is reported honestly: available, not running, not installed, needs a key, or not directly usable.
-
-### 2. Remote APIs (multiple BYOK profiles)
-
-- Save multiple profiles: name, base URL, model, API key.
-- OpenAI-compatible endpoints are supported; common Volcengine Ark, DeepSeek, and OpenAI URLs get the correct version path automatically.
-- Keys are written only to the local `data/secrets.json` file (0600) and returned to the UI as masks.
-- Bind different runtimes or API profiles to "outline", "write", "proofread", and "summary / topics".
+Remote API profiles support multiple BYOK entries, OpenAI-compatible endpoints, masked keys, and per-purpose routing for outline / write / proofread / summary. Keys live only in a local 0600 file.
 
 If a model is unavailable, the app falls back to a local structural draft and marks it **degraded** instead of pretending it succeeded.
 
-More: [Local model and CLI providers](./docs/LOCAL-MODEL-PROVIDERS.md).
-
-## Data and privacy
+## 🔒 Data and privacy
 
 - Content, accounts, sessions, schedules, and timelines live in local SQLite.
 - Passwords are scrypt-hashed; sessions stay local.
@@ -183,12 +207,7 @@ More: [Local model and CLI providers](./docs/LOCAL-MODEL-PROVIDERS.md).
 - Backup and export run locally and are never uploaded.
 - No telemetry, no cloud sync, and no official hosted quota dependency in this version.
 
-Data locations:
-
-- Web development: `apps/server/data/`
-- Desktop: Electron `userData/data/`
-
-## Architecture
+## 🏗 Architecture
 
 ```text
 apps/
@@ -214,19 +233,32 @@ Core rules:
 4. **Keep only the better version**: repaired drafts are re-scored and adopted only if the ranking improves.
 5. **Local first**: keys, content, and backups never leave the machine.
 
-## Commands
+## 📦 Download and release
 
-| Command | Purpose |
+- Download: [GitHub Releases](https://github.com/anthonyhann/inspiration-writer/releases/latest)
+- Release flow: push a `v*` tag → GitHub Actions builds DMG + ZIP on a macOS runner → uploads `latest-mac.yml` and `SHA256SUMS.txt` → creates/updates the Release.
+- Local packaging: `pnpm release:mac` (unsigned) or `pnpm release:mac:signed` (requires an Apple Developer certificate).
+- Version check: `pnpm release:check v0.1.1`.
+
+Auto-update needs the ZIP and `latest-mac.yml`. Do not enable auto-update for unsigned builds; wait for signing/notarization.
+
+## ⚠️ When not to use it
+
+- You need **one-click publishing to ten platforms**: this version stops at scheduling.
+- You need **team collaboration / cloud sync**: this is local-first and single-machine.
+- You do not want to configure a model or local CLI: there is no official hosted quota.
+- You need **long-form video editing / final cuts**: only scripts and shot planning are in scope today.
+
+## 🗺 Roadmap
+
+| Stage | Focus |
 |---|---|
-| `pnpm dev` | Local server + web |
-| `pnpm dev:desktop` | Electron development mode |
-| `pnpm test` | All tests |
-| `pnpm typecheck` | Type-check the workspace |
-| `pnpm build` | Build web + Electron |
-| `pnpm benchmark:content` | Content-quality A/B benchmark |
-| `pnpm --filter @iw/desktop dist:mac:unsigned` | Unsigned macOS package for internal testing |
+| **v0.1.x** | Stabilize the current pipeline; retry failed panel JSON; shot-level script repair; stronger credibility and hook gates |
+| **v0.2** | Image/cover generation and image settings; finer model routing; draft comparison; push fair quality above 85 |
+| **v0.3** | Channel finalization, validation gates, scheduling and manual publishing loop; export package |
+| **Later** | Editing/storyboards, analytics, account ledgers, templates, MCP / multiple harnesses, Windows, optional cloud sync |
 
-## Docs
+## 📚 Docs
 
 - [Focused scope](./docs/FOCUSED-SCOPE.md)
 - [Content quality system](./docs/CONTENT-QUALITY-SYSTEM.md)
@@ -238,17 +270,9 @@ Core rules:
 - [macOS release](./docs/RELEASE.md)
 - [Frontend fidelity rules](./docs/FRONTEND-FIDELITY.md)
 - [Long-term vision and full scope](./docs/自媒体工作台-UI-原型/PLAN.md)
+- [llms.txt](./llms.txt) — project summary and install prompt for AI agents
 
-## Roadmap
-
-| Stage | Focus |
-|---|---|
-| **v0.1.x** | Stabilize the current pipeline; retry failed panel JSON; shot-level script repair; stronger credibility and hook gates |
-| **v0.2** | Image/cover generation and image settings; finer model routing; draft comparison; push fair quality above 85 |
-| **v0.3** | Channel finalization, validation gates, scheduling and manual publishing loop; export package |
-| **Later** | Editing/storyboards, analytics, account ledgers, templates, MCP / multiple harnesses, Windows, optional cloud sync |
-
-## Open source and license
+## 🤝 Open source and license
 
 - License: **FSL-1.1-MIT** ([LICENSE](./LICENSE)). Source-available; competing commercial use is not permitted. Each release converts to MIT after two years.
 - Contributing: [CONTRIBUTING.md](./CONTRIBUTING.md).
@@ -256,8 +280,12 @@ Core rules:
 - Security: [SECURITY.md](./SECURITY.md).
 - Changelog: [CHANGELOG.md](./CHANGELOG.md).
 
+### About the author
+
+This project is maintained by an independent developer who publishes content every day. It started as a fix for one writer's own workflow: **you make the judgment calls, the model executes, and the quality gate blocks anything that is not publishable.**
+
+If it saves you one rewrite, a Star, an Issue, or a PR is welcome.
+
 ### Clean-room notice
 
 This is an independent implementation. `dsh-media-desk` (MIT) is used only as architectural and feature-spec reference. `moka` and `dbskill` are product-spec references only. No competitor code, prompt text, or visual assets are copied. MIT/Apache dependencies do not change this project's own license.
-
-If this project helps you, a Star, an Issue, or a PR is welcome.
