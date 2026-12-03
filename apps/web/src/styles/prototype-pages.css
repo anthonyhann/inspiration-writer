@@ -1790,6 +1790,27 @@
     color: var(--ink-4);
   }
   .lg-eye:hover { background: var(--well); color: var(--ink); }
+  .lg-code-input { letter-spacing: .28em; font-family: var(--font-mono); }
+  .lg-code-btn {
+    flex: none;
+    height: 24px;
+    padding: 0 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--well);
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 9.5px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
+  }
+  .lg-code-btn:hover:not(:disabled) { background: var(--panel-2); border-color: var(--ink-4); color: var(--ink); }
+  .lg-code-btn:disabled { opacity: .55; cursor: default; }
+  .lg-code-note { display: block; margin-top: 6px; font-size: 9.5px; line-height: 1.55; color: var(--ink-3); }
+  .lg-code-note.is-ok { color: var(--ok-ink); }
+  .lg-code-note.is-dev { color: var(--warn-ink); }
+  .lg-code-note.is-error { color: var(--risk-ink); }
   .lg-hint { font-size: 9.5px; line-height: 1.5; color: var(--ink-4); }
   .lg-form-note {
     margin-top: 8px;

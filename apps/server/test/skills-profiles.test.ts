@@ -7,6 +7,7 @@ import { composeSkillInstructions, skillsForFormat, BUILTIN_WRITING_SKILLS } fro
 import { SecretStore } from '../src/secrets.ts'
 import { Store } from '../src/store.ts'
 import { startServer } from '../src/index.ts'
+import { registerAccount } from './auth-helper.ts'
 
 test('写作 Skill：按体裁过滤，指令进入策划与成稿两阶段', () => {
   const articleSkills = skillsForFormat('article')
@@ -73,10 +74,9 @@ test('配档接口：保存后可切换，并保留多套配置', async () => {
   const server = await startServer({ dataDir, port: 0 })
   const base = `http://127.0.0.1:${server.port}`
   try {
-    const register = await fetch(`${base}/api/auth/register`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ email: 'profiles@example.com', password: 'profiles-password' }),
+    const register = await registerAccount(base, {
+      email: 'profiles@example.com',
+      password: 'profiles-password',
     })
     const cookie = register.headers.get('set-cookie')?.split(';')[0]
 

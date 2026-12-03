@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { User } from '@iw/shared'
 import { api, ApiError } from '../api.ts'
 import { Icon } from '../components/Icon.tsx'
@@ -31,6 +31,65 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
   const [busy, setBusy] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const [message, setMessage] = useState<{ type: 'error' | 'ok'; text: string } | null>(null)
+  const [code, setCode] = useState('')
+  const [challengeId, setChallengeId] = useState('')
+  const [codeBusy, setCodeBusy] = useState(false)
+  const [countdown, setCountdown] = useState(0)
+  const [codeNotice, setCodeNotice] = useState<{ type: 'ok' | 'dev' | 'error'; text: string } | null>(null)
+  const [emailStatus, setEmailStatus] = useState<{
+    provider: string
+    delivery: 'email' | 'console'
+    configured: boolean
+  } | null>(null)
+
+  useEffect(() => {
+    api.emailStatus()
+      .then(result => setEmailStatus(result.email))
+      .catch(() => undefined)
+  }, [])
+
+  useEffect(() => {
+    if (countdown <= 0) return undefined
+    const timer = window.setTimeout(() => setCountdown(value => Math.max(0, value - 1)), 1000)
+    return () => window.clearTimeout(timer)
+  }, [countdown])
+
+  async function sendCode() {
+    const normalizedEmail = email.trim().toLowerCase()
+    if (!normalizedEmail || !normalizedEmail.includes('@')) {
+      setMessage({ type: 'error', text: '请先填写邮箱地址' })
+      return
+    }
+    setCodeBusy(true)
+    setCodeNotice(null)
+    setMessage(null)
+    try {
+      const result = await api.sendEmailCode(normalizedEmail, 'register', deviceId())
+      setChallengeId(result.challengeId)
+      setCountdown(result.retryAfter)
+      if (result.devCode) {
+        setCode(result.devCode)
+        setCodeNotice({
+          type: 'dev',
+          text: `本地开发模式：验证码 ${result.devCode} 已填入。配置 SMTP / Resend 后会发送到邮箱。`,
+        })
+      } else {
+        setCodeNotice({
+          type: 'ok',
+          text: `验证码已发送到 ${normalizedEmail}，10 分钟内有效。`,
+        })
+      }
+    } catch (cause) {
+      if (cause instanceof ApiError) {
+        if (cause.retryAfter) setCountdown(cause.retryAfter)
+        setCodeNotice({ type: 'error', text: cause.message })
+      } else {
+        setCodeNotice({ type: 'error', text: '验证码发送失败，请稍后重试' })
+      }
+    } finally {
+      setCodeBusy(false)
+    }
+  }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
@@ -47,15 +106,23 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
       setMessage({ type: 'error', text: '两次输入的密码不一致' })
       return
     }
+    if (mode === 'register' && (!challengeId || code.length !== 6)) {
+      setMessage({ type: 'error', text: '请先获取并填写 6 位邮箱验证码' })
+      return
+    }
     setBusy(true)
     setMessage(null)
     try {
       const result = mode === 'login'
         ? await api.login(normalizedEmail, password, remember, deviceId(), deviceName())
-        : await api.register(normalizedEmail, password, remember, deviceId(), deviceName())
+        : await api.register(normalizedEmail, password, remember, deviceId(), deviceName(), challengeId, code)
       setMessage({ type: 'ok', text: mode === 'login' ? '正在进入工作台…' : '本机账号已创建，正在进入工作台…' })
       onLogin(result.user)
     } catch (cause) {
+      if (cause instanceof ApiError && (cause.code === 'EMAIL_CODE_EXPIRED' || cause.code === 'EMAIL_CODE_LOCKED')) {
+        setChallengeId('')
+        setCode('')
+      }
       setMessage({
         type: 'error',
         text: cause instanceof ApiError ? cause.message : mode === 'login' ? '登录失败，请稍后重试' : '创建账号失败，请稍后重试',
@@ -69,6 +136,10 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
     setMode(next)
     setPassword('')
     setConfirmPassword('')
+    setCode('')
+    setChallengeId('')
+    setCodeNotice(null)
+    setCountdown(0)
     setMessage(null)
     setHelpOpen(false)
   }
@@ -79,7 +150,7 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
         <header className="lg-top">
           <div className="lg-brand">
             <span className="lg-word">灵感写手</span>
-            <span className="lg-ver mono">桌面版 · v0.1.0</span>
+            <span className="lg-ver mono">桌面版 · v0.1.2</span>
           </div>
           <div className="lg-local">
             <Icon name="lock" size={12} />
@@ -126,7 +197,7 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
               <p className="lg-sub">
                 {mode === 'login'
                   ? '用这台电脑上创建的邮箱和密码登录。'
-                  : '邮箱只作本机账号标识，不发送验证邮件，也不需要验证码。'}
+                  : '输入邮箱获取 6 位验证码；账号与密码仍只保存在本机。'}
               </p>
 
               <div className="field">
@@ -146,6 +217,45 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
                   />
                 </div>
               </div>
+
+              {mode === 'register' ? (
+                <div className="field">
+                  <label htmlFor="li-code">邮箱验证码</label>
+                  <div className="lg-input-wrap">
+                    <Icon name="mail" size={14} />
+                    <input
+                      id="li-code"
+                      className="lg-code-input"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      pattern="[0-9]{6}"
+                      maxLength={6}
+                      value={code}
+                      onChange={event => setCode(event.target.value.replace(/\D+/g, '').slice(0, 6))}
+                      placeholder="6 位数字"
+                      required
+                    />
+                    <button
+                      className="lg-code-btn"
+                      type="button"
+                      onClick={() => void sendCode()}
+                      disabled={codeBusy || countdown > 0 || !email.trim()}
+                    >
+                      {codeBusy ? '发送中…' : countdown > 0 ? `${countdown}s 后重发` : '发送验证码'}
+                    </button>
+                  </div>
+                  {codeNotice ? (
+                    <span className={`lg-code-note is-${codeNotice.type}`}>{codeNotice.text}</span>
+                  ) : (
+                    <span className="lg-hint">
+                      {emailStatus?.delivery === 'console'
+                        ? '本地开发模式：验证码会填入输入框；配置 SMTP / Resend 后发送到邮箱。'
+                        : '验证码 10 分钟内有效；同一邮箱 60 秒后可重发。'}
+                    </span>
+                  )}
+                </div>
+              ) : null}
 
               <div className="field">
                 <label htmlFor="li-password">密码</label>

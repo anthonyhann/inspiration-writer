@@ -64,6 +64,12 @@ export function SettingsPage() {
     name: '默认连接',
   })
   const [profiles, setProfiles] = useState<ByokProfile[]>([])
+  const [emailStatus, setEmailStatus] = useState<{
+    provider: string
+    delivery: 'email' | 'console'
+    configured: boolean
+    error?: string
+  } | null>(null)
   const [editingProfileId, setEditingProfileId] = useState<string | null>(null)
   const [profileBusy, setProfileBusy] = useState<string | null>(null)
   const [localRuntimes, setLocalRuntimes] = useState<LocalRuntimeInfo[]>([])
@@ -97,13 +103,14 @@ export function SettingsPage() {
 
   async function load() {
     try {
-      const [settingsResult, snapshotResult, devicesResult, providerResponse, backupsResult, profilesResult] = await Promise.all([
+      const [settingsResult, snapshotResult, devicesResult, providerResponse, backupsResult, profilesResult, emailResult] = await Promise.all([
         api.settings(),
         api.snapshot(),
         api.devices(),
         api.provider(),
         api.backups(),
         api.profiles().catch(() => ({ profiles: [] as ByokProfile[] })),
+        api.emailStatus().catch(() => ({ email: null })),
       ])
       setSettings(settingsResult.settings)
       applyPreferences(settingsResult.settings)
@@ -112,6 +119,7 @@ export function SettingsPage() {
       setProvider(providerResponse.provider)
       setBackups(backupsResult.backups)
       setProfiles(profilesResult.profiles)
+      setEmailStatus(emailResult.email)
       setProviderMode(providerResponse.provider.mode)
       if (providerResponse.provider.mode === 'api' && providerResponse.provider.baseUrl) {
         setProviderForm({
@@ -728,11 +736,24 @@ export function SettingsPage() {
                 <div className="set-hd"><h2>登录与安全</h2><span className="hint">邮箱只用于本机账号；内容不上传</span></div>
                 <div className="set-bd">
                   <div className="row-between" style={{ padding: '3px 0' }}>
-                    <div><b style={{ fontSize: 10.5 }}>登录方式</b><p className="hint" style={{ marginTop: 2 }}>邮箱 + 密码 · scrypt 哈希 · 本机会话</p></div>
+                    <div><b style={{ fontSize: 10.5 }}>登录方式</b><p className="hint" style={{ marginTop: 2 }}>邮箱 + 密码 · 注册邮箱验证码 · scrypt 哈希 · 本机会话</p></div>
                     <button className="btn btn-secondary btn-sm" type="button" onClick={() => setPasswordOpen(true)}>修改密码</button>
                   </div>
+                  <div className="row-between" style={{ padding: '3px 0' }}>
+                    <div>
+                      <b style={{ fontSize: 10.5 }}>注册邮箱验证码</b>
+                      <p className="hint" style={{ marginTop: 2 }}>
+                        {emailStatus
+                          ? `${emailStatus.provider} · ${emailStatus.delivery === 'console' ? '本地开发模式，不真正发信' : '发送到注册邮箱'}`
+                          : '读取邮件服务状态…'}
+                      </p>
+                    </div>
+                    <span className={`badge ${emailStatus?.configured ? (emailStatus.delivery === 'console' ? 'badge--warn' : 'badge--ok') : 'badge--risk'}`}>
+                      {emailStatus ? (emailStatus.configured ? (emailStatus.delivery === 'console' ? '开发模式' : '已配置') : '未配置') : '读取中'}
+                    </span>
+                  </div>
                   <div className="rule" style={{ margin: '8px 0' }} />
-                  <p className="hint" style={{ lineHeight: 1.65 }}>本机账号不发送验证码，也没有邮件找回。忘记密码时，请在仍登录的设备修改；所有设备都退出后，需要备份数据并重建本机账号。</p>
+                  <p className="hint" style={{ lineHeight: 1.65 }}>注册时会向邮箱发送 6 位验证码；登录不会重复发码。当前还没有邮件找回密码：忘记密码时，请在仍登录的设备修改；所有设备都退出后，需要备份数据并重建本机账号。</p>
                 </div>
               </div>
             </section>
@@ -986,9 +1007,9 @@ export function SettingsPage() {
                 </div>
               </div>
               <div className="card set-card mt-3">
-                <div className="set-hd"><h2>关于</h2><span className="right mono" style={{ fontSize: 8.5, color: 'var(--ink-4)' }}>v0.1.1 · 桌面版</span></div>
+                <div className="set-hd"><h2>关于</h2><span className="right mono" style={{ fontSize: 8.5, color: 'var(--ink-4)' }}>v0.1.2 · 桌面版</span></div>
                 <div className="set-bd">
-                  <p className="hint" style={{ lineHeight: 1.7 }}>灵感写手 0.1.1 · 桌面工作台，账号与数据都保存在本机。项目许可 FSL-1.1-MIT。竞品只做功能参照，界面与文案均为自研。</p>
+                  <p className="hint" style={{ lineHeight: 1.7 }}>灵感写手 0.1.2 · 桌面工作台，账号与数据都保存在本机。项目许可 FSL-1.1-MIT。竞品只做功能参照，界面与文案均为自研。</p>
                   <div className="row mt-2" style={{ gap: 6, flexWrap: 'wrap' }}><button className="btn btn-secondary btn-sm" type="button" onClick={() => void checkUpdates()} disabled={checkingUpdate}>{checkingUpdate ? '检查中…' : '检查更新'}</button>{updateAvailable ? <button className="btn btn-primary btn-sm" type="button" onClick={() => void installUpdate()}>安装更新</button> : null}{updateStatus ? <span className="hint">{updateStatus}</span> : null}</div>
                 </div>
               </div>

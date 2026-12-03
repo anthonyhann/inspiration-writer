@@ -12,7 +12,7 @@
 <p>A local-first AI workspace for creators · inspiration → draft → review → schedule</p>
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.1.1-111?style=flat-square" />
+  <img alt="version" src="https://img.shields.io/badge/version-0.1.2-111?style=flat-square" />
   <a href="https://github.com/anthonyhann/inspiration-writer/releases/latest"><img alt="download macOS" src="https://img.shields.io/badge/download-macOS-111?style=flat-square" /></a>
   <a href="https://github.com/anthonyhann/inspiration-writer/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/anthonyhann/inspiration-writer/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
   <a href="https://github.com/anthonyhann/inspiration-writer/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/anthonyhann/inspiration-writer?style=flat-square&color=111&label=release" /></a>
@@ -31,7 +31,7 @@
 
 </div>
 
-> **v0.1.1** focuses on three things: **inspiration → content production → scheduling**. The goal is not to make AI write more, but to produce **usable, publish-ready drafts** for articles and short spoken scripts.
+> **v0.1.2** focuses on three things: **inspiration → content production → scheduling**. The goal is not to make AI write more, but to produce **usable, publish-ready drafts** for articles and short spoken scripts.
 
 ## 🎬 Motion preview
 
@@ -79,9 +79,9 @@ Open [GitHub Releases](https://github.com/anthonyhann/inspiration-writer/release
 
 | File | For |
 |---|---|
-| `InspirationWriter-0.1.1-arm64.dmg` | Apple Silicon (M1/M2/M3/M4) |
-| `InspirationWriter-0.1.1-x64.dmg` | Intel Mac |
-| `InspirationWriter-0.1.1-*.zip` | Auto-update package; use DMG for normal install |
+| `InspirationWriter-0.1.2-arm64.dmg` | Apple Silicon (M1/M2/M3/M4) |
+| `InspirationWriter-0.1.2-x64.dmg` | Intel Mac |
+| `InspirationWriter-0.1.2-*.zip` | Auto-update package; use DMG for normal install |
 | `SHA256SUMS.txt` | Download verification |
 
 > The current build is **unsigned**. If Gatekeeper blocks the first launch, right-click the app → **Open**. Signed and notarized builds will replace this once the Apple Developer setup is ready.
@@ -94,9 +94,35 @@ pnpm dev          # Hono :7380 + Vite :5173
 pnpm dev:desktop  # in another terminal; Electron loads Vite
 ```
 
-Open `http://localhost:5173` and create a local account with any valid email and a password of at least 8 characters. The email is only a local identifier; no verification email is sent in this version.
+Open `http://localhost:5173` and create a local account with an email, a password of at least 8 characters, and a 6-digit email verification code. The default is local development mode (`IW_EMAIL_PROVIDER=console`): the code is filled into the input and written to the server log. Configure SMTP / Resend for real delivery. Account data and content still stay on this machine.
 
-### 3. Prompt for your AI agent
+### 3. Configure email verification
+
+```bash
+cp .env.example .env
+
+# Development: show the code in the input and server log
+IW_EMAIL_PROVIDER=console
+
+# Real delivery: choose one
+# SMTP (Aliyun DirectMail SMTP / corporate mail / Resend SMTP)
+IW_EMAIL_PROVIDER=smtp
+IW_SMTP_HOST=smtp.example.com
+IW_SMTP_PORT=465
+IW_SMTP_SECURE=true
+IW_SMTP_USER=no-reply@example.com
+IW_SMTP_PASS=your-smtp-password
+IW_EMAIL_FROM="Inspiration Writer <no-reply@example.com>"
+
+# Or Resend
+IW_EMAIL_PROVIDER=resend
+RESEND_API_KEY=re_xxx
+IW_EMAIL_FROM="Inspiration Writer <no-reply@example.com>"
+```
+
+`pnpm dev` loads `.env` from the repository root. The macOS desktop app reads `~/Library/Application Support/灵感写手/.env`, or use `IW_ENV_FILE=/absolute/path/.env`. Production disables the `console` provider by default. If email delivery is not configured, the registration page says so instead of pretending the code was sent. For local testing only, set `IW_ALLOW_CONSOLE_EMAIL=1` in that `.env`; never use it for public distribution.
+
+### 4. Prompt for your AI agent
 
 Paste this into Codex / Claude Code / Cursor / Qwen Code:
 
@@ -203,6 +229,7 @@ If a model is unavailable, the app falls back to a local structural draft and ma
 
 - Content, accounts, sessions, schedules, and timelines live in local SQLite.
 - Passwords are scrypt-hashed; sessions stay local.
+- Registration codes only verify email ownership; the email service never receives content, passwords, or model keys.
 - API keys are stored only in a local 0600 file and never enter the frontend or logs.
 - Backup and export run locally and are never uploaded.
 - No telemetry, no cloud sync, and no official hosted quota dependency in this version.
@@ -238,7 +265,7 @@ Core rules:
 - Download: [GitHub Releases](https://github.com/anthonyhann/inspiration-writer/releases/latest)
 - Release flow: push a `v*` tag → GitHub Actions builds DMG + ZIP on a macOS runner → uploads `latest-mac.yml` and `SHA256SUMS.txt` → creates/updates the Release.
 - Local packaging: `pnpm release:mac` (unsigned) or `pnpm release:mac:signed` (requires an Apple Developer certificate).
-- Version check: `pnpm release:check v0.1.1`.
+- Version check: `pnpm release:check v0.1.2`.
 
 Auto-update needs the ZIP and `latest-mac.yml`. Do not enable auto-update for unsigned builds; wait for signing/notarization.
 

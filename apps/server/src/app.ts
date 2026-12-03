@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { Hono } from 'hono'
+import type { Context } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { streamSSE } from 'hono/streaming'
 import { serveStatic } from '@hono/node-server/serve-static'
@@ -22,6 +23,7 @@ import { Store } from './store.ts'
 import { SecretStore } from './secrets.ts'
 import { ProductionManager } from './production.ts'
 import { ChannelService } from './channels.ts'
+import { EmailError, type EmailPurpose, type EmailService } from './email.ts'
 import { detectLocalRuntimes, testLocalRuntime } from './local-runtimes.ts'
 import { collectTopics, importTopicFromUrl } from './collector.ts'
 import { hashPassword, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, verifyPassword } from './passwords.ts'
@@ -31,6 +33,7 @@ interface AppOptions {
   secrets: SecretStore
   production: ProductionManager
   channels: ChannelService
+  email: EmailService
   staticDir?: string
 }
 
@@ -43,6 +46,8 @@ const PUBLIC_AUTH_PATHS = new Set([
   '/api/health',
   '/api/auth/login',
   '/api/auth/register',
+  '/api/auth/email/send',
+  '/api/auth/email/status',
   '/api/auth/logout',
   '/api/auth/me',
 ])
@@ -83,7 +88,22 @@ function validPassword(password: string): boolean {
   return password.length >= MIN_PASSWORD_LENGTH && password.length <= MAX_PASSWORD_LENGTH
 }
 
-export function createApp({ store, secrets, production, channels, staticDir }: AppOptions) {
+type EmailErrorStatus = 400 | 409 | 429 | 502 | 503
+
+function emailErrorResponse(c: Context, error: unknown) {
+  if (error instanceof EmailError) {
+    if (error.retryAfter) c.header('Retry-After', String(error.retryAfter))
+    return c.json({
+      error: error.code,
+      message: error.message,
+      ...(error.retryAfter ? { retryAfter: error.retryAfter } : {}),
+    }, error.status as EmailErrorStatus)
+  }
+  console.error('[iw:email] unexpected error', error)
+  return c.json({ error: 'EMAIL_FAILED', message: '邮件验证失败，请稍后重试' }, 500)
+}
+
+export function createApp({ store, secrets, production, channels, email: emailService, staticDir }: AppOptions) {
   const app = new Hono<{ Variables: Variables }>()
 
   app.use('/api/*', async (c, next) => {
@@ -97,10 +117,40 @@ export function createApp({ store, secrets, production, channels, staticDir }: A
 
   app.get('/api/health', c => c.json({ ok: true, service: 'iw-server', at: new Date().toISOString() }))
 
+  app.get('/api/auth/email/status', c => c.json({ email: emailService.info }))
+
+  app.post('/api/auth/email/send', async c => {
+    const body = await c.req.json().catch(() => ({})) as {
+      email?: unknown
+      purpose?: unknown
+      deviceId?: unknown
+    }
+    const address = normalizeEmail(body.email)
+    const purpose: EmailPurpose | null = body.purpose === 'register' ? 'register' : null
+    if (!validEmail(address)) {
+      return c.json({ error: 'INVALID_EMAIL', message: '请输入有效的邮箱地址' }, 400)
+    }
+    if (!purpose) {
+      return c.json({ error: 'INVALID_PURPOSE', message: '验证码用途无效' }, 400)
+    }
+    try {
+      const result = await emailService.sendCode({
+        email: address,
+        purpose,
+        ...(typeof body.deviceId === 'string' ? { deviceId: body.deviceId } : {}),
+      })
+      return c.json(result)
+    } catch (error) {
+      return emailErrorResponse(c, error)
+    }
+  })
+
   app.post('/api/auth/register', async c => {
     const body = await c.req.json().catch(() => ({})) as {
       email?: unknown
       password?: unknown
+      challengeId?: unknown
+      code?: unknown
       remember?: unknown
       deviceId?: string
       deviceName?: string
@@ -116,7 +166,21 @@ export function createApp({ store, secrets, production, channels, staticDir }: A
     if (store.account(email)) {
       return c.json({ error: 'EMAIL_TAKEN', message: '这个邮箱已经有本机账号，请直接登录' }, 409)
     }
-    const user = store.createAccount(email, hashPassword(password))
+    const challengeId = typeof body.challengeId === 'string' ? body.challengeId.trim() : ''
+    const code = typeof body.code === 'string' ? body.code.trim() : ''
+    if (!challengeId || !code) {
+      return c.json({ error: 'EMAIL_CODE_REQUIRED', message: '请先获取邮箱验证码' }, 400)
+    }
+    let verification: { verifiedAt: string; provider: string }
+    try {
+      verification = emailService.verifyCode({ challengeId, email, code, purpose: 'register' })
+    } catch (error) {
+      return emailErrorResponse(c, error)
+    }
+    const user = store.createAccount(email, hashPassword(password), {
+      verifiedAt: verification.verifiedAt,
+      provider: verification.provider,
+    })
     const remember = body.remember !== false
     const session = store.createSession(email, body.deviceId, body.deviceName, remember)
     setCookie(c, 'iw_session', session.token, {

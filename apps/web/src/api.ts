@@ -25,11 +25,13 @@ import type {
 export class ApiError extends Error {
   status: number
   code: string
+  retryAfter?: number
 
-  constructor(status: number, code: string, message: string) {
+  constructor(status: number, code: string, message: string, retryAfter?: number) {
     super(message)
     this.status = status
     this.code = code
+    this.retryAfter = retryAfter
   }
 }
 
@@ -42,17 +44,41 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const text = await response.text()
   const data = text ? JSON.parse(text) : {}
   if (!response.ok) {
-    throw new ApiError(response.status, data.error ?? 'REQUEST_FAILED', data.message ?? '请求失败')
+    throw new ApiError(response.status, data.error ?? 'REQUEST_FAILED', data.message ?? '请求失败', data.retryAfter)
   }
   return data as T
 }
 
 export const api = {
   me: () => request<{ user: User }>('/api/auth/me'),
-  register: (email: string, password: string, remember: boolean, deviceId?: string, deviceName?: string) =>
+  emailStatus: () =>
+    request<{ email: { provider: string; delivery: 'email' | 'console'; configured: boolean; error?: string } }>(
+      '/api/auth/email/status',
+    ),
+  sendEmailCode: (email: string, purpose: 'register', deviceId?: string) =>
+    request<{
+      challengeId: string
+      expiresIn: number
+      retryAfter: number
+      provider: string
+      delivery: 'email' | 'console'
+      devCode?: string
+    }>('/api/auth/email/send', {
+      method: 'POST',
+      body: JSON.stringify({ email, purpose, deviceId }),
+    }),
+  register: (
+    email: string,
+    password: string,
+    remember: boolean,
+    deviceId: string | undefined,
+    deviceName: string | undefined,
+    challengeId: string,
+    code: string,
+  ) =>
     request<{ user: User }>('/api/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ email, password, remember, deviceId, deviceName }),
+      body: JSON.stringify({ email, password, remember, deviceId, deviceName, challengeId, code }),
     }),
   login: (email: string, password: string, remember: boolean, deviceId?: string, deviceName?: string) =>
     request<{ user: User }>('/api/auth/login', {
