@@ -117,6 +117,7 @@ spctl --assess --type execute --verbose=2 "apps/desktop/release/mac-arm64/灵感
 |---|---|
 | Release workflow 版本校验失败 | 同步 root / desktop / workspace package 版本与 tag |
 | 没有 DMG 资产 | 检查 `electron-builder` 是否在 macOS runner 执行，且 `mac.target` 包含 dmg |
+| Release workflow 启动即取消、runner 未分配 | macOS runner 容量或计费限制；先本地 `pnpm release:mac`，再 `gh release upload <tag> apps/desktop/release/*.dmg apps/desktop/release/*.zip apps/desktop/release/latest-mac.yml apps/desktop/release/SHA256SUMS.txt --clobber` |
 | 自动更新 404 | 确认 Release 有 `latest-mac.yml` 与 zip，且 `build.publish` URL 正确 |
 | macOS 提示已损坏 | 未签名/公证；先右键打开，正式发布前接 Apple Developer |
 | 打包体积异常 | 检查 `apps/desktop/web` 是否为最新 Web 构建，避免带入旧资源 |
