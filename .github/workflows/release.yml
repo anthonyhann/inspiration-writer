@@ -26,7 +26,7 @@ concurrency:
 jobs:
   macos:
     name: macOS DMG + ZIP
-    runs-on: macos-14
+    runs-on: macos-latest
     timeout-minutes: 45
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
