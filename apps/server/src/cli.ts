@@ -1,5 +1,16 @@
 import { resolve } from 'node:path'
+import { existsSync } from 'node:fs'
 import { startServer } from './index.ts'
+
+const envFile = process.env.IW_ENV_FILE ? resolve(process.env.IW_ENV_FILE) : resolve('.env')
+if (existsSync(envFile)) {
+  try {
+    process.loadEnvFile(envFile)
+    console.log(`[iw] loaded env ${envFile}`)
+  } catch (error) {
+    console.warn(`[iw] could not load env ${envFile}: ${error instanceof Error ? error.message : error}`)
+  }
+}
 
 const port = Number(process.env.PORT ?? 7380)
 const dataDir = resolve(process.env.IW_DATA_DIR ?? 'data')

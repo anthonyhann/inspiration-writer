@@ -7,6 +7,7 @@ import { normalizeTopicTitle } from '@iw/shared'
 import type { TopicCandidateDraft } from '@iw/shared'
 import { assertSafePublicUrl, classifyTopic, parseProductHuntFeed } from '../src/collector.ts'
 import { startServer } from '../src/index.ts'
+import { registerAccount } from './auth-helper.ts'
 
 test('选题标题指纹归一化空格与标点', () => {
   assert.equal(
@@ -62,10 +63,9 @@ test('候选去重、送入灵感与删除接口', async () => {
   const server = await startServer({ dataDir, port: 0 })
   const base = `http://127.0.0.1:${server.port}`
   try {
-    const login = await fetch(`${base}/api/auth/register`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ email: 'collector@example.com', password: 'collector-password' }),
+    const login = await registerAccount(base, {
+      email: 'collector@example.com',
+      password: 'collector-password',
     })
     const cookie = login.headers.get('set-cookie')?.split(';')[0]
     assert.ok(cookie)

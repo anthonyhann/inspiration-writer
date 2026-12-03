@@ -1,6 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { autoUpdater } from 'electron-updater'
-import { writeFileSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { startServer } from '@iw/server'
 
@@ -21,6 +21,17 @@ async function createWindow() {
       : join(__dirname, '..', 'web')
 
   if (!webUrl) {
+    if (app.isPackaged) {
+      process.env.NODE_ENV ??= 'production'
+      if (!process.env.IW_ENV_FILE) {
+        const userEnv = join(app.getPath('userData'), '.env')
+        if (existsSync(userEnv)) process.env.IW_ENV_FILE = userEnv
+      }
+    }
+    if (!process.env.IW_ENV_FILE) {
+      const candidate = join(process.cwd(), '.env')
+      if (existsSync(candidate)) process.env.IW_ENV_FILE = candidate
+    }
     server = await startServer({
       dataDir: join(app.getPath('userData'), 'data'),
       port: 0,

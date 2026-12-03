@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { startServer } from '../src/index.ts'
+import { registerAccount } from './auth-helper.ts'
 
 test('本地服务：登录 → 记灵感 → 时间线 → 回退 → 结构草稿', async () => {
   const dataDir = mkdtempSync(join(tmpdir(), 'iw-server-'))
@@ -22,10 +23,12 @@ test('本地服务：登录 → 记灵感 → 时间线 → 回退 → 结构草
     })
     assert.equal(badLogin.status, 400)
 
-    const register = await fetch(`${base}/api/auth/register`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ email: 'writer@example.com', password: 'correct-horse', remember: true, deviceId: 'device-test-1', deviceName: 'Test Mac' }),
+    const register = await registerAccount(base, {
+      email: 'writer@example.com',
+      password: 'correct-horse',
+      remember: true,
+      deviceId: 'device-test-1',
+      deviceName: 'Test Mac',
     })
     assert.equal(register.status, 200)
     const registerBody = await register.json()

@@ -7,21 +7,18 @@ import { DatabaseSync } from 'node:sqlite'
 import test from 'node:test'
 import { Store } from '../src/store.ts'
 import { startServer } from '../src/index.ts'
+import { registerAccount } from './auth-helper.ts'
 
 test('邮箱密码：注册、登录、改密与旧会话失效', async () => {
   const dataDir = mkdtempSync(join(tmpdir(), 'iw-auth-'))
   const server = await startServer({ dataDir, port: 0 })
   const base = `http://127.0.0.1:${server.port}`
   try {
-    const register = await fetch(`${base}/api/auth/register`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        email: 'Writer@Example.COM',
-        password: 'initial-password',
-        deviceId: 'auth-device-1',
-        deviceName: 'Auth Mac',
-      }),
+    const register = await registerAccount(base, {
+      email: 'Writer@Example.COM',
+      password: 'initial-password',
+      deviceId: 'auth-device-1',
+      deviceName: 'Auth Mac',
     })
     assert.equal(register.status, 200)
     const registerBody = await register.json() as { user: { email: string } }

@@ -75,6 +75,34 @@ interface LocalAccountRow {
   password_hash: string
   created_at: string
   updated_at: string
+  email_verified_at: string | null
+  verification_provider: string | null
+}
+
+export interface EmailChallengeRecord {
+  id: string
+  email: string
+  purpose: string
+  codeHash: string
+  codeSalt: string
+  attempts: number
+  createdAt: string
+  expiresAt: string
+  consumedAt?: string
+  deviceId?: string
+}
+
+interface EmailChallengeRow {
+  id: string
+  email: string
+  purpose: string
+  code_hash: string
+  code_salt: string
+  attempts: number
+  created_at: string
+  expires_at: string
+  consumed_at: string | null
+  device_id: string | null
 }
 
 interface TopicCandidateRow {
@@ -228,8 +256,24 @@ export class Store {
         email TEXT PRIMARY KEY,
         password_hash TEXT NOT NULL,
         created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
+        updated_at TEXT NOT NULL,
+        email_verified_at TEXT,
+        verification_provider TEXT
       );
+      CREATE TABLE IF NOT EXISTS email_challenges (
+        id TEXT PRIMARY KEY,
+        email TEXT NOT NULL,
+        purpose TEXT NOT NULL,
+        code_hash TEXT NOT NULL,
+        code_salt TEXT NOT NULL,
+        attempts INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        consumed_at TEXT,
+        device_id TEXT
+      );
+      CREATE INDEX IF NOT EXISTS email_challenges_email_idx
+        ON email_challenges(email, purpose, created_at DESC);
       CREATE TABLE IF NOT EXISTS productions (
         id TEXT PRIMARY KEY,
         item_id TEXT NOT NULL,
@@ -361,6 +405,19 @@ export class Store {
     } catch {
       // Already migrated.
     }
+    try {
+      this.db.exec('ALTER TABLE local_accounts ADD COLUMN email_verified_at TEXT')
+    } catch {
+      // Already migrated.
+    }
+    try {
+      this.db.exec('ALTER TABLE local_accounts ADD COLUMN verification_provider TEXT')
+    } catch {
+      // Already migrated.
+    }
+    this.db.prepare('DELETE FROM email_challenges WHERE created_at < ?').run(
+      new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+    )
     this.seedOnce()
     this.seedInviteCode()
   }
@@ -1261,21 +1318,133 @@ export class Store {
     }))
   }
 
-  account(email: string): { email: string; passwordHash: string; createdAt: string } | undefined {
+  account(email: string): {
+    email: string
+    passwordHash: string
+    createdAt: string
+    emailVerifiedAt?: string
+    verificationProvider?: string
+  } | undefined {
     const row = this.db
-      .prepare('SELECT email, password_hash, created_at, updated_at FROM local_accounts WHERE email = ?')
+      .prepare('SELECT email, password_hash, created_at, updated_at, email_verified_at, verification_provider FROM local_accounts WHERE email = ?')
       .get(email) as unknown as LocalAccountRow | undefined
     if (!row) return undefined
-    return { email: row.email, passwordHash: row.password_hash, createdAt: row.created_at }
+    return {
+      email: row.email,
+      passwordHash: row.password_hash,
+      createdAt: row.created_at,
+      ...(row.email_verified_at ? { emailVerifiedAt: row.email_verified_at } : {}),
+      ...(row.verification_provider ? { verificationProvider: row.verification_provider } : {}),
+    }
   }
 
-  createAccount(email: string, passwordHash: string): User {
+  createAccount(
+    email: string,
+    passwordHash: string,
+    verification?: { verifiedAt?: string; provider?: string },
+  ): User {
     const createdAt = nowIso()
     this.db
-      .prepare('INSERT INTO local_accounts(email, password_hash, created_at, updated_at) VALUES(?, ?, ?, ?)')
-      .run(email, passwordHash, createdAt, createdAt)
+      .prepare(
+        `INSERT INTO local_accounts(email, password_hash, created_at, updated_at, email_verified_at, verification_provider)
+         VALUES(?, ?, ?, ?, ?, ?)`,
+      )
+      .run(email, passwordHash, createdAt, createdAt, verification?.verifiedAt ?? null, verification?.provider ?? null)
     this.ensureTrial(email)
     return { id: email, email, emailMasked: maskEmail(email), createdAt }
+  }
+
+  createEmailChallenge(input: {
+    email: string
+    purpose: string
+    codeHash: string
+    codeSalt: string
+    expiresAt: string
+    deviceId?: string
+  }): EmailChallengeRecord {
+    const id = `emc_${randomBytes(12).toString('hex')}`
+    const createdAt = nowIso()
+    this.db
+      .prepare(
+        `INSERT INTO email_challenges(id, email, purpose, code_hash, code_salt, attempts, created_at, expires_at, device_id)
+         VALUES(?, ?, ?, ?, ?, 0, ?, ?, ?)`,
+      )
+      .run(id, input.email, input.purpose, input.codeHash, input.codeSalt, createdAt, input.expiresAt, input.deviceId ?? null)
+    return {
+      id,
+      email: input.email,
+      purpose: input.purpose,
+      codeHash: input.codeHash,
+      codeSalt: input.codeSalt,
+      attempts: 0,
+      createdAt,
+      expiresAt: input.expiresAt,
+      ...(input.deviceId ? { deviceId: input.deviceId } : {}),
+    }
+  }
+
+  emailChallenge(id: string): EmailChallengeRecord | undefined {
+    const row = this.db
+      .prepare('SELECT * FROM email_challenges WHERE id = ?')
+      .get(id) as unknown as EmailChallengeRow | undefined
+    if (!row) return undefined
+    return {
+      id: row.id,
+      email: row.email,
+      purpose: row.purpose,
+      codeHash: row.code_hash,
+      codeSalt: row.code_salt,
+      attempts: row.attempts,
+      createdAt: row.created_at,
+      expiresAt: row.expires_at,
+      ...(row.consumed_at ? { consumedAt: row.consumed_at } : {}),
+      ...(row.device_id ? { deviceId: row.device_id } : {}),
+    }
+  }
+
+  emailChallengeStats(email: string, purpose: string): {
+    lastSentAt?: string
+    hourCount: number
+    dayCount: number
+    globalDayCount: number
+  } {
+    const now = Date.now()
+    const hourAgo = new Date(now - 60 * 60 * 1000).toISOString()
+    const dayAgo = new Date(now - 24 * 60 * 60 * 1000).toISOString()
+    const last = this.db
+      .prepare('SELECT created_at FROM email_challenges WHERE email = ? AND purpose = ? ORDER BY created_at DESC LIMIT 1')
+      .get(email, purpose) as { created_at: string } | undefined
+    const hour = this.db
+      .prepare('SELECT COUNT(*) AS count FROM email_challenges WHERE email = ? AND purpose = ? AND created_at >= ?')
+      .get(email, purpose, hourAgo) as { count: number }
+    const day = this.db
+      .prepare('SELECT COUNT(*) AS count FROM email_challenges WHERE email = ? AND purpose = ? AND created_at >= ?')
+      .get(email, purpose, dayAgo) as { count: number }
+    const globalDay = this.db
+      .prepare('SELECT COUNT(*) AS count FROM email_challenges WHERE created_at >= ?')
+      .get(dayAgo) as { count: number }
+    return {
+      ...(last ? { lastSentAt: last.created_at } : {}),
+      hourCount: hour.count,
+      dayCount: day.count,
+      globalDayCount: globalDay.count,
+    }
+  }
+
+  invalidateEmailChallenges(email: string, purpose: string): void {
+    this.db
+      .prepare('UPDATE email_challenges SET consumed_at = ? WHERE email = ? AND purpose = ? AND consumed_at IS NULL')
+      .run(nowIso(), email, purpose)
+  }
+
+  consumeEmailChallenge(id: string): void {
+    this.db.prepare('UPDATE email_challenges SET consumed_at = ? WHERE id = ? AND consumed_at IS NULL').run(nowIso(), id)
+  }
+
+  incrementEmailChallengeAttempts(id: string): number {
+    this.db.prepare('UPDATE email_challenges SET attempts = attempts + 1 WHERE id = ?').run(id)
+    const row = this.db.prepare('SELECT attempts FROM email_challenges WHERE id = ?').get(id) as { attempts: number } | undefined
+    return row?.attempts ?? 0
   }
 
   updateAccountPassword(email: string, passwordHash: string): boolean {

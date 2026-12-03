@@ -4,16 +4,18 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { startServer } from '../src/index.ts'
+import { registerAccount } from './auth-helper.ts'
 
 test('收集箱：图片上传后生成灵感卡，并能从本机文件地址读取', async () => {
   const dataDir = mkdtempSync(join(tmpdir(), 'iw-media-'))
   const server = await startServer({ dataDir, port: 0 })
   const base = `http://127.0.0.1:${server.port}`
   try {
-    const login = await fetch(`${base}/api/auth/register`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ email: 'media@example.com', password: 'media-password', deviceId: 'media-test', deviceName: 'Media Test' }),
+    const login = await registerAccount(base, {
+      email: 'media@example.com',
+      password: 'media-password',
+      deviceId: 'media-test',
+      deviceName: 'Media Test',
     })
     const cookie = login.headers.get('set-cookie')?.split(';')[0]
     assert.ok(cookie)

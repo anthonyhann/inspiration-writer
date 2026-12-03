@@ -1,8 +1,19 @@
 # 灵感写手 · 邮箱验证码接入方案
 
-> 版本：v0.1（2026-11-25）  
-> 状态：方案建议，待确认邮件服务商与发信域名后实施。  
-> 当前基线：邮箱 + 密码已在本机实现；注册暂不要求验证码。本文补齐“邮箱真实性校验”，同时不把邮件服务密钥放进 Electron 安装包。
+> 版本：v0.2（2026-12-04）
+> 状态：**本地版已实现**；云端 auth-edge / Ed25519 短时凭证仍未实现。
+> 当前基线：注册需要 6 位邮箱验证码；挑战存本机 SQLite；Provider 支持 `console`（开发）、SMTP、Resend；发信密钥通过环境变量注入。本文保留云端方案的长期设计。
+
+## 0. 已实现（v0.2）
+
+- `POST /api/auth/email/send`：生成 6 位验证码，10 分钟有效，60 秒重发限制，每小时 5 次、每天 20 次。
+- `POST /api/auth/register`：必须带 `challengeId` + `code`，验证成功后才创建本机账号。
+- 验证码只存 scrypt 哈希 + 随机 salt；成功后立即消费，最多尝试 5 次。
+- 注册页：发送按钮、60 秒倒计时、6 位输入框、开发模式自动填入、错误/过期/限流提示。
+- Provider：`console`（本地开发）、`smtp`（阿里云 DirectMail SMTP / 企业邮箱 / Resend SMTP）、`resend`（HTTP API）。
+- 环境变量见 `.env.example`；`pnpm dev` 自动读取根目录 `.env`，macOS 打包版读取 `~/Library/Application Support/灵感写手/.env`，也支持 `IW_ENV_FILE`。
+- 打包版默认 `NODE_ENV=production` 并禁用 console；仅本地测试可显式 `IW_ALLOW_CONSOLE_EMAIL=1`，不要公开分发。
+- 尚未实现：云端 auth-edge、Ed25519 短时凭证、找回密码复用验证码、临时邮箱黑名单、IP 维度限流。
 
 ## 1. 结论
 

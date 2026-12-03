@@ -11,7 +11,7 @@ pnpm typecheck    # 全仓类型检查
 pnpm build        # web/desktop 构建
 ```
 
-开发登录：注册任意有效邮箱 + 至少 8 位密码。账号、密码哈希和会话只在本机；当前注册不发送邮箱验证码。
+开发登录：注册邮箱 + 至少 8 位密码 + 6 位邮箱验证码。默认 `IW_EMAIL_PROVIDER=console`，验证码会填入注册输入框并输出到服务端日志；配置 SMTP / Resend 后真实发信。账号、密码哈希和会话只在本机。
 
 试用：首次登录自动发放 3 次；设置页可兑换邀请码 `IW-BETA`（本机开发码，+3 次）。当前 BYOK API、本机 CLI、Magpie 与结构草稿都不消耗；额度预留给未来的官方托管模型。
 
@@ -46,6 +46,21 @@ pnpm build        # web/desktop 构建
 - 桌面安装包：设置 → 关于 → 检查更新；签名/公证流程见 `docs/RELEASE.md`。
 
 数据目录：`apps/server/data/app.sqlite`（`pnpm --filter @iw/server dev`）或 Electron `userData/data/app.sqlite`。删除对应目录会重置示例数据。
+
+## 1.5 邮箱验证码
+
+```bash
+cp .env.example .env
+```
+
+- `IW_EMAIL_PROVIDER=console`：仅本地开发，验证码写入服务端日志并在开发模式下填入注册输入框。
+- `IW_EMAIL_PROVIDER=smtp`：配置 `IW_SMTP_HOST`、`IW_SMTP_PORT`、`IW_SMTP_SECURE`、`IW_SMTP_USER`、`IW_SMTP_PASS`、`IW_EMAIL_FROM`。
+- `IW_EMAIL_PROVIDER=resend`：配置 `RESEND_API_KEY`、`IW_EMAIL_FROM`。
+- `pnpm dev` 自动读取根目录 `.env`；桌面版可用 `IW_ENV_FILE=/absolute/path/.env`。
+- macOS 打包版默认读取 `~/Library/Application Support/灵感写手/.env`；也可用 `IW_ENV_FILE` 覆盖。
+- 生产环境禁止 console；未配置时注册页会明确报错。
+- 仅本地测试打包版时，可在 `.env` 显式设置 `IW_ALLOW_CONSOLE_EMAIL=1`；不要公开分发这种配置。
+- 限流：同邮箱 60 秒重发、每小时 5 次、每天 20 次；同一挑战最多错 5 次；验证码 10 分钟有效。
 
 ## 2. 目录
 
@@ -98,7 +113,8 @@ systemctl start iw-api
 | SQLite 锁 | 确认只有一个 server 进程；WAL 模式；关闭 Electron 旧实例 |
 | 模型 429 | 退避重试；切换降级链；提示 BYOK |
 | 导出失败 | 检查目录权限/磁盘；同名目录自动 `-v2`；外改冲突先备份 |
-| 邮箱验证码未接 | 当前邮箱密码不要求验证码；正式接入见 `docs/EMAIL-VERIFICATION-PLAN.md` |
+| 验证码发送失败 | 检查 `.env` 的 `IW_EMAIL_PROVIDER` 与 SMTP/Resend 配置；本地开发可先用 `console` |
+| 验证码错误/过期 | 10 分钟有效、最多错 5 次；重新发送后再试 |
 | Apple 证书未下 | 未签名白名单包；公测签名后再放量 |
 
 ## 7. W0 清单

@@ -6,7 +6,7 @@
 
 ## 1. 首发定义
 
-- **W2 已落本机版**：邮箱 + 密码本机账号（scrypt 哈希）、设备登记、3 次试用额度、邀请码 `IW-BETA`、试用账本测试；邮箱验证码云端方案见 [`EMAIL-VERIFICATION-PLAN.md`](./EMAIL-VERIFICATION-PLAN.md)。
+- **W2 已落本机版**：邮箱 + 密码本机账号（scrypt 哈希）、注册邮箱验证码（本机挑战 + SMTP/Resend Provider）、设备登记、3 次试用额度、邀请码 `IW-BETA`、试用账本测试；方案见 [`EMAIL-VERIFICATION-PLAN.md`](./EMAIL-VERIFICATION-PLAN.md)。
 - **W3 已落本机版**：OpenAI 兼容 BYOK、事实遍/文风遍、SSE 进度、真实模型扣试用、失败回落本地结构草稿。
 - **W6/W7 已落本机版**：6 渠道定稿、四项校验闸、阻塞拦截、本机出包（master/channels/manifest/SHA256SUMS/发布清单）。
 - **W7 发布闭环已落本机版**：排期月历/拖拽改期、发布任务四态看板、人工审核、出包、回填链接。
@@ -21,7 +21,7 @@
 
 | 模块 | 首发做法 |
 |---|---|
-| 登录 | 邮箱 + 密码（本机 scrypt 哈希）；邮箱验证码通过云端 DirectMail 发送，当前阶段待接入；内容只存本机 |
+| 登录 | 邮箱 + 密码（本机 scrypt 哈希）；注册邮箱验证码通过 console / SMTP / Resend 发送；内容只存本机 |
 | 灵感 | 一句话输入、类型/渠道、灵感墙、搜索/筛选、继续创作、本周节奏 |
 | 内容 | 表格 + 状态筛选、进入写稿台、删除二次确认 |
 | 写稿台 | 五步流程、两遍式写作、写作参数、SSE、Tiptap 实时编辑、时间线 diff/回退、6 格分镜 |

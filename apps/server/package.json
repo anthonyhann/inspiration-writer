@@ -1,6 +1,6 @@
 {
   "name": "@iw/server",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "license": "FSL-1.1-MIT",
@@ -19,10 +19,12 @@
     "@iw/channels": "workspace:*",
     "@iw/core": "workspace:*",
     "@iw/shared": "workspace:*",
-    "hono": "^4.13.19"
+    "hono": "^4.13.19",
+    "nodemailer": "^10.6.3"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "@types/nodemailer": "^8.0.2",
     "typescript": "^7.0.2"
   }
 }
