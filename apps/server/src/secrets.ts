@@ -4,6 +4,8 @@ import { normalizeOpenAiBaseUrl, type CliRuntime, type LlmConfig } from '@iw/ada
 import type {
   ByokProfile,
   ByokProfileInput,
+  ImageProviderConfig,
+  ImageProviderInput,
   LocalRuntimeId,
   ProviderConfig,
   ProviderInput,
@@ -19,6 +21,13 @@ interface StoredApiProfile {
   apiKey: string
 }
 
+interface StoredImageProvider {
+  baseUrl: string
+  model: string
+  apiKey: string
+  size?: string
+}
+
 interface StoredProvider {
   mode?: ProviderMode
   transport?: ProviderTransport
@@ -31,6 +40,7 @@ interface StoredProvider {
   /** 当前使用的 API 档；缺省时回落到 baseUrl/model/apiKey 旧结构。 */
   activeProfileId?: string
   profiles?: StoredApiProfile[]
+  image?: StoredImageProvider
 }
 
 const LOCAL_RUNTIMES = new Set<LocalRuntimeId>([
@@ -79,6 +89,21 @@ function normalizeProfiles(value: StoredProvider | null): StoredApiProfile[] {
   return profiles
 }
 
+function normalizeImageProvider(value: unknown): StoredImageProvider | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined
+  const row = value as Record<string, unknown>
+  const baseUrl = normalizeOpenAiBaseUrl(typeof row.baseUrl === 'string' ? row.baseUrl : '')
+  const model = typeof row.model === 'string' ? row.model.trim().slice(0, 120) : ''
+  if (!baseUrl || !model) return undefined
+  const size = typeof row.size === 'string' ? row.size.trim().slice(0, 40) : ''
+  return {
+    baseUrl,
+    model,
+    apiKey: typeof row.apiKey === 'string' ? row.apiKey : '',
+    ...(size ? { size } : {}),
+  }
+}
+
 export class SecretStore {
   private readonly path: string
 
@@ -103,6 +128,7 @@ export class SecretStore {
         runtime,
         command: typeof value.command === 'string' ? value.command : '',
         args: cleanArgs(value.args),
+        ...(normalizeImageProvider(value.image) ? { image: normalizeImageProvider(value.image) } : {}),
         ...(typeof value.activeProfileId === 'string' ? { activeProfileId: value.activeProfileId } : {}),
         profiles: normalizeProfiles(value),
       }
@@ -112,7 +138,13 @@ export class SecretStore {
   }
 
   private write(value: StoredProvider): void {
-    writeFileSync(this.path, JSON.stringify(value, null, 2), { mode: 0o600 })
+    const existing = this.read()
+    const next: StoredProvider = {
+      ...(existing ?? {}),
+      ...value,
+      ...(value.image === undefined && existing?.image ? { image: existing.image } : {}),
+    }
+    writeFileSync(this.path, JSON.stringify(next, null, 2), { mode: 0o600 })
     chmodSync(this.path, 0o600)
   }
 
@@ -218,6 +250,44 @@ export class SecretStore {
                   ? '自定义本机 CLI'
                   : '本机 CLI 订阅',
     }
+  }
+
+  imageProvider(): ImageProviderConfig {
+    const image = this.read()?.image
+    return {
+      baseUrl: image?.baseUrl ?? '',
+      model: image?.model ?? '',
+      apiKeyMasked: maskKey(image?.apiKey ?? ''),
+      configured: Boolean(image?.baseUrl && image.model && image.apiKey),
+      ...(image?.size ? { size: image.size } : {}),
+      detail: image ? `图片模型 · ${image.model}` : 'OpenAI 兼容图片接口',
+    }
+  }
+
+  imageConfig(): { baseUrl: string; model: string; apiKey: string; size?: string } | null {
+    const image = this.read()?.image
+    if (!image?.baseUrl || !image.model || !image.apiKey) return null
+    return {
+      baseUrl: image.baseUrl,
+      model: image.model,
+      apiKey: image.apiKey,
+      ...(image.size ? { size: image.size } : {}),
+    }
+  }
+
+  saveImageProvider(input: ImageProviderInput): ImageProviderConfig {
+    const current = this.read()
+    const baseUrl = normalizeOpenAiBaseUrl(input.baseUrl ?? '')
+    const model = input.model?.trim().slice(0, 120) ?? ''
+    if (!baseUrl || !model) throw new Error('图片模型 Base URL 和模型名不能为空')
+    const apiKey = input.apiKey?.trim() || current?.image?.apiKey || ''
+    if (!apiKey) throw new Error('首次配置图片模型请填写 API Key')
+    const size = input.size?.trim().slice(0, 40)
+    this.write({
+      ...(current ?? { mode: 'api' as const, transport: 'api' as const }),
+      image: { baseUrl, model, apiKey, ...(size ? { size } : {}) },
+    })
+    return this.imageProvider()
   }
 
   llmConfig(): LlmConfig | null {

@@ -12,7 +12,7 @@
 <p>本地优先的 AI 自媒体工作台 · 灵感 → 成稿 → 审稿 → 排期</p>
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.3.0-111?style=flat-square" />
+  <img alt="version" src="https://img.shields.io/badge/version-0.4.0-111?style=flat-square" />
   <a href="https://github.com/anthonyhann/inspiration-writer/releases/latest"><img alt="download macOS" src="https://img.shields.io/badge/download-macOS-111?style=flat-square" /></a>
   <a href="https://github.com/anthonyhann/inspiration-writer/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/anthonyhann/inspiration-writer/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
   <a href="https://github.com/anthonyhann/inspiration-writer/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/anthonyhann/inspiration-writer?style=flat-square&color=111&label=release" /></a>
@@ -31,7 +31,7 @@
 
 </div>
 
-> **v0.3.0**：只做三件事——**灵感 → 内容生产 → 排期**。目标不是让 AI 多写一点，而是让模型产出**能直接使用的高质量文稿**（图文文章 / 视频口播脚本）。本版加入**一稿多发**：同一份 Content IR 派生 6 个渠道版，逐平台校验并导出发布包。
+> **v0.4.0**：只做三件事——**灵感 → 内容生产 → 排期**。目标不是让 AI 多写一点，而是让模型产出**能直接使用的高质量文稿**（图文文章 / 视频口播脚本）。本版补上 **AI 图片模型、表现回流、两轮质量冲刺和 85+ 质量校准**。
 
 ## 🎬 动效预览
 
@@ -79,9 +79,9 @@
 
 | 文件 | 适合 |
 |---|---|
-| `InspirationWriter-0.3.0-arm64.dmg` | Apple Silicon（M1/M2/M3/M4） |
-| `InspirationWriter-0.3.0-x64.dmg` | Intel Mac |
-| `InspirationWriter-0.3.0-*.zip` | 自动更新包；普通安装优先用 DMG |
+| `InspirationWriter-0.4.0-arm64.dmg` | Apple Silicon（M1/M2/M3/M4） |
+| `InspirationWriter-0.4.0-x64.dmg` | Intel Mac |
+| `InspirationWriter-0.4.0-*.zip` | 自动更新包；普通安装优先用 DMG |
 | `SHA256SUMS.txt` | 下载后校验 |
 
 > 当前安装包默认**未签名**。首次打开如果被 Gatekeeper 拦住，请右键 App →「打开」。Apple Developer 签名/公证接入后会自动切换为正常双击安装。
@@ -192,25 +192,26 @@ flowchart LR
 
 ### 我们怎么测
 
-- 测试日期：2026-12-03
+- 测试日期：2026-12-04
 - 选题：**为什么你装了 20 个 AI 工具，工作还是没变快**
 - 对照：同一个 Claude Code CLI，单次直出 vs 工作台完整链路
-- 盲评：本地 Qwen Code CLI 随机盲评
 - 样本量：1 个选题 × 2 个体裁（图文 / 60 秒脚本）。**这是方向性实测，不是榜单。**
 
-| 格式 | 工作台公平分 | 本地 Agent | 盲评 工作台 / Agent | 工作台耗时 | Agent 耗时 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 图文文章 | 82（内部 89） | 81 | **8.7 / 8.6** | 151.8s | 28.5s |
-| 60 秒脚本 | 74（内部 83） | 70 | **8.8 / 7.6** | 214.4s | 19.9s |
+| 格式 | 工作台产品内质量 | 公平分 | 本机 Agent 公平分 | 盲评 |
+| --- | ---: | ---: | ---: | --- |
+| 图文文章 | **92（passed）** | 84 | 80 | 独立评审 429，未完成 |
+| 60 秒脚本 | **92（passed）** | 84 | 81 | 独立评审 429，未完成 |
 
 **结论要诚实说清楚：**
 
-- 工作台在两个体裁上都领先，但公平质量分还没有达到 85 分目标，不能宣称“稳定高质量”。
-- 优势主要在具体性、信息密度、结构和审稿发现能力。
-- 短板是速度。v0.3.0 打通一稿多发，但渠道质量与公平质量分仍需要下一轮同题 A/B 验证。
-- 下一阶段优先做：配图与封面生成、表现回流、可信度/钩子优先修复，而不是继续堆审稿轮次。
+- 产品内质量闸门已经通过 85 分；公平 A/B 分 84，仍比本机 Agent 高 4/3 分，但距离公平 85 还差 1 分。
+- 优势来自 Content IR、两轮定向修复、标题/钩子候选和事实纪律清洗。
+- 短板是公平分校准、独立评审稳定性和真实多模型样本量。
+- 下一阶段优先做：Codex 脚本路径优化、更多真实回流样本、多模型重复实验，而不是继续堆审稿轮次。
 
-复现：`pnpm benchmark:content` · 原始记录：[A/B 实测结果](./docs/CONTENT-AB-RESULTS-2026-12-03.md) · 方法：[内容质量标准](./docs/CONTENT-QUALITY-SYSTEM.md)
+多模型复测：Claude 下工作台公平分 84/84 vs Agent 80/81；Codex 下 80/81 vs Agent 78/83（脚本被 Agent 反超）。详见 [多模型复测](./docs/CONTENT-AB-MULTIMODEL-2026-12-05.md)。
+
+复现：`pnpm benchmark:content` · 原始记录：[A/B 实测结果](./docs/CONTENT-AB-RESULTS-2026-12-04.md) · 方法：[内容质量标准](./docs/CONTENT-QUALITY-SYSTEM.md)
 
 ## 🧠 模型连接
 
@@ -234,6 +235,8 @@ flowchart LR
 - 支持 OpenAI 兼容端点；火山方舟、DeepSeek、OpenAI 等常见地址会自动补齐版本路径。
 - Key 只写本机 `data/secrets.json`（0600 权限），接口只回显掩码。
 - 可按「构思 / 大纲」「写稿」「校对」「摘要 / 选题」分别绑定不同运行时或 API 配档。
+
+图片模型单独配置：Base URL + 图片模型名 + Key，调用 OpenAI 兼容 `/images/generations`。生成的封面和配图保存在本机 `data/files/generated/`，刷新后仍可继续使用；未配置时继续使用本地 SVG 变体。
 
 模型不可用时，系统会降级为本地结构草稿，并在成稿上明确标记 **已降级**，不假装成功。
 
@@ -269,6 +272,7 @@ packages/
   design/    设计令牌、组件样式、品牌 mark
 scripts/
   ab-content-benchmark.mjs   工作台 vs 本机 Agent 的可复现 A/B
+  ab-content-multimodel.mjs  多本机模型 A/B 编排
 ```
 
 核心纪律：
@@ -284,7 +288,7 @@ scripts/
 - 下载页：[GitHub Releases](https://github.com/anthonyhann/inspiration-writer/releases/latest)
 - 发布流程：推送 `v*` tag → GitHub Actions 在 macOS runner 构建 DMG + ZIP → 上传 `latest-mac.yml`、`SHA256SUMS.txt` → 自动创建/更新 Release。
 - 手动打包：`pnpm release:mac`（未签名）或 `pnpm release:mac:signed`（需要 Apple Developer 证书）。
-- 版本校验：`pnpm release:check v0.3.0`。
+- 版本校验：`pnpm release:check v0.4.0`。
 
 更新包需要 `zip` + `latest-mac.yml`；未签名包不建议直接开启自动更新，等签名/公证接入后再放量。
 
@@ -302,17 +306,19 @@ scripts/
 | **v0.1.x** | 稳定当前链路；面板 JSON 失败重试；脚本按镜修复；初稿/终稿对比与生成 manifest |
 | **v0.2** | Content IR 内容蓝图；标题/钩子/CTA 矩阵；写稿台内容骨架；生成可靠性 |
 | **v0.3** | 一稿多发与渠道定稿；6 平台校验；发布包导出 |
-| **v0.4** | 配图/封面生成；表现回流；质量分进入 85+ |
+| **v0.4** | AI 图片模型（BYOK）；本地封面/配图与 PNG/SVG 导出；表现回流；两轮质量冲刺与 85+ 校准 |
 | **后续** | 剪辑/分镜、复盘、账号台账、模板库、MCP / 多 harness、Windows、可选云同步 |
 
 ## 📚 文档
 
 - [聚焦版范围](./docs/FOCUSED-SCOPE.md) —— 当前版本到底做什么、不做什么
 - [内容质量标准](./docs/CONTENT-QUALITY-SYSTEM.md) —— 一针三证五拍、评分维度、工程实现
-- [内容 A/B 实测](./docs/CONTENT-AB-RESULTS-2026-12-03.md) —— 方法、结果、限制与下一轮修正
+- [内容 A/B 实测（2026-12-04）](./docs/CONTENT-AB-RESULTS-2026-12-04.md) —— 产品内质量、公平分、限制与下一轮修正
+- [多模型 A/B（2026-12-05）](./docs/CONTENT-AB-MULTIMODEL-2026-12-05.md) —— Claude / Codex 的分体裁结果与限制
 - [内容 Skill 开发方案](./docs/CONTENT-SKILL-DEV-PLAN.md) —— 后续能力吸收与开发计划
 - [竞对与商业化拆解](./docs/COMPETITIVE-ANALYSIS.md) —— dsh-media-desk / bozhufarm 的能力边界
 - [本机模型与 CLI 接入](./docs/LOCAL-MODEL-PROVIDERS.md)
+- [图片模型接入（BYOK）](./docs/IMAGE-GENERATION.md)
 - [运维手册](./docs/RUNBOOK.md) —— 本地开发、服务器、备份与故障
 - [macOS 发布](./docs/RELEASE.md) —— 打包、签名、公证、更新
 - [前端原型对齐规约](./docs/FRONTEND-FIDELITY.md) —— UI 第一真源与改造边界

@@ -12,7 +12,7 @@
 <p>A local-first AI workspace for creators · inspiration → draft → review → schedule</p>
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.3.0-111?style=flat-square" />
+  <img alt="version" src="https://img.shields.io/badge/version-0.4.0-111?style=flat-square" />
   <a href="https://github.com/anthonyhann/inspiration-writer/releases/latest"><img alt="download macOS" src="https://img.shields.io/badge/download-macOS-111?style=flat-square" /></a>
   <a href="https://github.com/anthonyhann/inspiration-writer/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/anthonyhann/inspiration-writer/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
   <a href="https://github.com/anthonyhann/inspiration-writer/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/anthonyhann/inspiration-writer?style=flat-square&color=111&label=release" /></a>
@@ -31,7 +31,7 @@
 
 </div>
 
-> **v0.3.0** focuses on three things: **inspiration → content production → scheduling**. The goal is not to make AI write more, but to produce **usable, publish-ready drafts** for articles and short spoken scripts. This release adds **one draft, many channels**: derive six platform versions from the same Content IR, validate each one, and export a publishing package.
+> **v0.4.0** focuses on three things: **inspiration → content production → scheduling**. The goal is not to make AI write more, but to produce **usable, publish-ready drafts** for articles and short spoken scripts. This release adds **AI image models, performance feedback, two-round quality sprints, and 85+ quality calibration**.
 
 ## 🎬 Motion preview
 
@@ -79,9 +79,9 @@ Open [GitHub Releases](https://github.com/anthonyhann/inspiration-writer/release
 
 | File | For |
 |---|---|
-| `InspirationWriter-0.3.0-arm64.dmg` | Apple Silicon (M1/M2/M3/M4) |
-| `InspirationWriter-0.3.0-x64.dmg` | Intel Mac |
-| `InspirationWriter-0.3.0-*.zip` | Auto-update package; use DMG for normal install |
+| `InspirationWriter-0.4.0-arm64.dmg` | Apple Silicon (M1/M2/M3/M4) |
+| `InspirationWriter-0.4.0-x64.dmg` | Intel Mac |
+| `InspirationWriter-0.4.0-*.zip` | Auto-update package; use DMG for normal install |
 | `SHA256SUMS.txt` | Download verification |
 
 > The current build is **unsigned**. If Gatekeeper blocks the first launch, right-click the app → **Open**. Signed and notarized builds will replace this once the Apple Developer setup is ready.
@@ -192,25 +192,26 @@ The app ships with **14 writing skills** covering structure, hooks, style, visua
 
 ### How we tested
 
-- Date: 2026-12-03
+- Date: 2026-12-04
 - Topic: **Why installing 20 AI tools still does not make your work faster**
 - Baseline: the same Claude Code CLI, one-shot output vs the full workbench pipeline
-- Blind review: local Qwen Code CLI with randomized candidates
 - Sample: 1 topic × 2 formats (article / 60s script). **This is directional evidence, not a leaderboard.**
 
-| Format | Workbench fair score | Local agent | Blind review workbench / agent | Workbench time | Agent time |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Article | 82 (internal 89) | 81 | **8.7 / 8.6** | 151.8s | 28.5s |
-| 60s script | 74 (internal 83) | 70 | **8.8 / 7.6** | 214.4s | 19.9s |
+| Format | Workbench production score | Fair score | Local agent fair score | Blind review |
+| --- | ---: | ---: | ---: | --- |
+| Article | **92 (passed)** | 84 | 80 | API judge 429, incomplete |
+| 60s script | **92 (passed)** | 84 | 81 | API judge 429, incomplete |
 
 **Honest conclusions:**
 
-- The workbench leads in both formats, but the fair score has not reached 85. We do not claim stable high quality.
-- The main advantages are specificity, information density, structure, and review coverage.
-- The main gap is latency. v0.3.0 closes the multi-channel loop, but channel quality and fair quality scores still need the next same-topic A/B benchmark.
-- Next priorities: image/cover generation, performance feedback, and credibility/hook-first repairs rather than more review rounds.
+- The production quality gate passes 85; the fair A/B score is 84, still 4/3 points above the local agent but 1 point below the fair 85 target.
+- The advantage comes from Content IR, two-round targeted repair, title/hook candidates, and factual-discipline cleanup.
+- The gaps are fair-score calibration, independent judge stability, and multi-model sample size.
+- Next priorities: improve the Codex script path, collect more real performance feedback, and run multi-model repeated benchmarks rather than more review rounds.
 
-Reproduce: `pnpm benchmark:content` · Data: [A/B results](./docs/CONTENT-AB-RESULTS-2026-12-03.md) · Method: [content quality system](./docs/CONTENT-QUALITY-SYSTEM.md)
+Multi-model retest: Claude workbench 84/84 fair vs agent 80/81; Codex 80/81 vs agent 78/83 (the agent wins the script). See [multi-model results](./docs/CONTENT-AB-MULTIMODEL-2026-12-05.md).
+
+Reproduce: `pnpm benchmark:content` · Data: [A/B results](./docs/CONTENT-AB-RESULTS-2026-12-04.md) · Method: [content quality system](./docs/CONTENT-QUALITY-SYSTEM.md)
 
 ## 🧠 Model connections
 
@@ -225,6 +226,8 @@ Settings → Model connections supports two families:
 | Scheduler | Multica is detected but is not a direct model runtime |
 
 Remote API profiles support multiple BYOK entries, OpenAI-compatible endpoints, masked keys, and per-purpose routing for outline / write / proofread / summary. Keys live only in a local 0600 file.
+
+Image models have a separate BYOK configuration: Base URL + image model + key, calling an OpenAI-compatible `/images/generations` endpoint. Generated covers and inline images are stored locally under `data/files/generated/` and survive reloads; without an image model, the app keeps using local SVG variants.
 
 If a model is unavailable, the app falls back to a local structural draft and marks it **degraded** instead of pretending it succeeded.
 
@@ -253,6 +256,7 @@ packages/
   design/    design tokens, component CSS, brand mark
 scripts/
   ab-content-benchmark.mjs   reproducible workbench vs local-agent benchmark
+  ab-content-multimodel.mjs  multi-runtime benchmark orchestrator
 ```
 
 Core rules:
@@ -268,7 +272,7 @@ Core rules:
 - Download: [GitHub Releases](https://github.com/anthonyhann/inspiration-writer/releases/latest)
 - Release flow: push a `v*` tag → GitHub Actions builds DMG + ZIP on a macOS runner → uploads `latest-mac.yml` and `SHA256SUMS.txt` → creates/updates the Release.
 - Local packaging: `pnpm release:mac` (unsigned) or `pnpm release:mac:signed` (requires an Apple Developer certificate).
-- Version check: `pnpm release:check v0.3.0`.
+- Version check: `pnpm release:check v0.4.0`.
 
 Auto-update needs the ZIP and `latest-mac.yml`. Do not enable auto-update for unsigned builds; wait for signing/notarization.
 
@@ -286,17 +290,19 @@ Auto-update needs the ZIP and `latest-mac.yml`. Do not enable auto-update for un
 | **v0.1.x** | Stabilize the pipeline; retry failed panel JSON; shot-level script repair; draft comparison and generation manifest |
 | **v0.2** | Content IR; title/hook/CTA matrix; content skeleton in the studio; generation reliability |
 | **v0.3** | One draft, six channel versions; per-platform validation; publishing package export |
-| **v0.4** | Image/cover generation; performance feedback; fair quality above 85 |
+| **v0.4** | AI image models (BYOK); local cover/image generation with PNG/SVG export; performance feedback; two-round quality sprint and 85+ calibration |
 | **Later** | Editing/storyboards, analytics, account ledgers, templates, MCP / multiple harnesses, Windows, optional cloud sync |
 
 ## 📚 Docs
 
 - [Focused scope](./docs/FOCUSED-SCOPE.md)
 - [Content quality system](./docs/CONTENT-QUALITY-SYSTEM.md)
-- [Content A/B results](./docs/CONTENT-AB-RESULTS-2026-12-03.md)
+- [Content A/B results (2026-12-04)](./docs/CONTENT-AB-RESULTS-2026-12-04.md)
+- [Multi-model A/B (2026-12-05)](./docs/CONTENT-AB-MULTIMODEL-2026-12-05.md)
 - [Content skill development plan](./docs/CONTENT-SKILL-DEV-PLAN.md)
 - [Competitive analysis](./docs/COMPETITIVE-ANALYSIS.md)
 - [Local model and CLI providers](./docs/LOCAL-MODEL-PROVIDERS.md)
+- [Image model integration (BYOK)](./docs/IMAGE-GENERATION.md)
 - [Runbook](./docs/RUNBOOK.md)
 - [macOS release](./docs/RELEASE.md)
 - [Frontend fidelity rules](./docs/FRONTEND-FIDELITY.md)

@@ -139,6 +139,12 @@ test('BYOK API 成稿：使用用户自己的 Key，不要求也不扣减试用�
     if (repairing) {
       repairCalls += 1
       response.writeHead(200, { 'content-type': 'application/json' })
+      if (repairCalls > 1) {
+        response.end(JSON.stringify({
+          choices: [{ message: { content: JSON.stringify({ patches: [] }) } }],
+        }))
+        return
+      }
       response.end(JSON.stringify({
         choices: [{
           message: {
@@ -258,7 +264,7 @@ test('BYOK API 成稿：使用用户自己的 Key，不要求也不扣减试用�
     assert.ok(job)
     assert.equal(job.status, 'done', job.error ?? '')
     assert.match(job.article ?? '', /用户自己的 API 返回的正文/)
-    assert.equal(repairCalls, 1, `低于质量闸门时应触发一次段落级修复，实际 ${repairCalls}`)
+    assert.equal(repairCalls, 2, `低于质量闸门时应最多尝试两轮修复，实际 ${repairCalls}`)
     assert.ok(job.plan?.quality, '成稿应带本地质量报告')
     assert.ok((job.plan?.quality?.score ?? 0) > 0)
     assert.ok(job.plan?.originalArticle, '成稿应保留初稿用于对比')
@@ -267,6 +273,8 @@ test('BYOK API 成稿：使用用户自己的 Key，不要求也不扣减试用�
     assert.ok((job.plan?.metrics?.panelAttempts ?? 0) >= 1, '应记录审稿尝试次数')
     assert.equal(job.plan?.metrics?.panelFailed, false)
     assert.equal(job.plan?.metrics?.repairApplied, 1)
+    assert.equal(job.plan?.metrics?.repairRounds, 1)
+    assert.equal(job.plan?.repair?.rounds, 1)
     assert.ok(job.plan?.metrics?.stages?.recheckMs !== undefined, '修复后应记录复审耗时')
     assert.ok((job.plan?.metrics?.totalMs ?? 0) > 0)
     assert.ok(job.plan?.blueprint, '成稿应保存内容蓝图')

@@ -6,6 +6,7 @@ import {
   buildFallbackBlueprint,
   composeSkillInstructions,
   sanitizePublishableContent,
+  softenUnsupportedScenes,
   skillsForFormat,
   type ContentQualityReport,
   type ContentPatch,
@@ -59,6 +60,36 @@ function panelReportComplete(report: ReviewPanelReport, format: DraftFormat): bo
 
 function cloneQuality(report: ContentQualityReport): ContentQualityReport {
   return JSON.parse(JSON.stringify(report)) as ContentQualityReport
+}
+
+const QUALITY_DIMENSION_LABEL: Record<string, string> = {
+  hook: '钩子',
+  insight: '判断',
+  specificity: '具体性',
+  structure: '结构',
+  density: '信息密度',
+  credibility: '可信度',
+  emotion: '情绪',
+  rhythm: '节奏',
+  platformFit: '平台适配',
+  cta: 'CTA',
+}
+
+function repairBriefFor(quality: ContentQualityReport, panel?: ReviewPanelReport): string[] {
+  const weakest = Object.entries(quality.dimensions)
+    .sort((left, right) => left[1] - right[1])
+    .slice(0, 2)
+    .map(([dimension, score]) => `最低维度 ${QUALITY_DIMENSION_LABEL[dimension] ?? dimension} ${score}/10：本轮优先补具体信息`)
+  return [
+    ...weakest,
+    ...quality.issues.filter(issue => issue.level !== 'note').map(issue => issue.message),
+    ...(panel?.judges.flatMap(judge => judge.rewriteBrief.map(brief => `${judge.label}：${brief}`)) ?? []),
+    ...(panel?.blocking ?? []),
+  ]
+}
+
+function repairTargetReached(quality: ContentQualityReport, panel?: ReviewPanelReport): boolean {
+  return quality.score >= 85 && !quality.issues.some(issue => issue.level === 'block') && (!panel || panel.passed)
 }
 
 export async function panelReviewWithRetry(
@@ -241,6 +272,7 @@ export class ProductionManager {
       panelFailed: false,
       repairApplied: 0,
       repairRejected: 0,
+      repairRounds: 0,
     }
     let ticker: ReturnType<typeof setInterval> | undefined
     const startPulse = (max: number) => {
@@ -402,6 +434,11 @@ export class ProductionManager {
       let quality = evaluateQuality(finalArticle)
       const originalArticle = finalArticle
       const originalQuality = cloneQuality(quality)
+      const initiallySoftened = softenUnsupportedScenes(finalArticle, quality)
+      if (initiallySoftened !== finalArticle) {
+        finalArticle = initiallySoftened
+        quality = evaluateQuality(finalArticle)
+      }
       let panel: ReviewPanelReport | undefined
 
       const canReview = Boolean(writeRoute.config && !isMockConfig(writeRoute.config))
@@ -460,46 +497,39 @@ export class ProductionManager {
         - (nextPanel?.blocking.length ?? 0) * 4
       let best = { article: finalArticle, quality, panel }
       let bestRank = rank(quality, panel)
-      let repair: { applied: number; patches: ContentPatch[]; rejected: RejectedContentPatch[] } | undefined
-      const shouldRewrite = canReview && (!quality.passed || Boolean(panel && !panel.passed))
+      let repair: { applied: number; patches: ContentPatch[]; rejected: RejectedContentPatch[]; rounds?: number } | undefined
+      const shouldRewrite = canReview && !repairTargetReached(quality, panel)
       if (shouldRewrite) {
-        stopPulse()
-        startPulse(96)
-        this.update(job, { stage: 'review', progress: 86, article: best.article })
-        const issues = [
-          ...best.quality.issues.filter(issue => issue.level !== 'note').map(issue => issue.message),
-          ...(best.panel?.judges.flatMap(judge => judge.rewriteBrief.map(brief => `${judge.label}：${brief}`)) ?? []),
-          ...(best.panel?.blocking ?? []),
-        ]
-        const quotes = best.panel?.judges.flatMap(judge => judge.quotes ?? []) ?? []
-        const repairStarted = Date.now()
-        try {
-          const patches = await styleAdapter.repairPass({
-            title: plan.title,
-            draft: best.article,
-            format,
-            platform: item.platform,
-            durationSeconds: options.durationSeconds,
-            strategy,
-            blueprint,
-            issues,
-            quotes,
-          }, controller.signal)
-          metrics.stages.repairMs = Date.now() - repairStarted
-          const patched = applyContentPatches(best.article, patches, { shotAware: format === 'script' })
-          metrics.repairApplied = patched.applied.length
-          metrics.repairRejected = patched.rejected.length
-          repair = {
-            applied: patched.applied.length,
-            patches: patched.applied,
-            rejected: patched.rejected,
-          }
-          const repaired = sanitizePublishableContent(patched.text)
-          if (patched.applied.length && repaired !== best.article) {
+        for (let round = 1; round <= 2; round += 1) {
+          if (repairTargetReached(best.quality, best.panel)) break
+          const issues = repairBriefFor(best.quality, best.panel)
+          if (!issues.length) break
+          const quotes = best.panel?.judges.flatMap(judge => judge.quotes ?? []) ?? []
+          stopPulse()
+          startPulse(96)
+          this.update(job, { stage: 'review', progress: Math.min(95, 84 + round * 4), article: best.article })
+          const repairStarted = Date.now()
+          try {
+            const patches = await styleAdapter.repairPass({
+              title: plan.title,
+              draft: best.article,
+              format,
+              platform: item.platform,
+              durationSeconds: options.durationSeconds,
+              strategy,
+              blueprint,
+              issues,
+              quotes,
+            }, controller.signal)
+            metrics.stages.repairMs = (metrics.stages.repairMs ?? 0) + (Date.now() - repairStarted)
+            if (!patches.length) break
+            const patched = applyContentPatches(best.article, patches, { shotAware: format === 'script' })
+            const repaired = sanitizePublishableContent(patched.text)
+            if (!patched.applied.length || repaired === best.article) break
             const repairedQuality = evaluateQuality(repaired)
             let repairedPanel: ReviewPanelReport | undefined
             const recheckStarted = Date.now()
-            if (panel) {
+            if (best.panel) {
               try {
                 repairedPanel = await styleAdapter.panelReviewPass({
                   title: plan.title,
@@ -522,25 +552,38 @@ export class ProductionManager {
                 })
               }
             }
-            metrics.stages.recheckMs = Date.now() - recheckStarted
+            metrics.stages.recheckMs = (metrics.stages.recheckMs ?? 0) + (Date.now() - recheckStarted)
+            if (repairedQuality.score < best.quality.score) break
             const repairedRank = rank(repairedQuality, repairedPanel)
-            if (repairedRank > bestRank) {
-              best = { article: repaired, quality: repairedQuality, panel: repairedPanel ?? panel }
-              bestRank = repairedRank
-            }
+            if (repairedRank <= bestRank) break
+            metrics.repairApplied += patched.applied.length
+            metrics.repairRejected += patched.rejected.length
+            metrics.repairRounds = round
+            if (!repair) repair = { applied: 0, patches: [], rejected: [], rounds: 0 }
+            repair.applied += patched.applied.length
+            repair.patches.push(...patched.applied)
+            repair.rejected.push(...patched.rejected)
+            repair.rounds = round
+            best = { article: repaired, quality: repairedQuality, panel: repairedPanel ?? best.panel }
+            bestRank = repairedRank
+          } catch (repairError) {
+            if (controller.signal.aborted) throw repairError
+            best.quality.issues.push({
+              level: 'note',
+              code: 'repair-failed',
+              message: repairError instanceof Error ? `定向修复未完成：${repairError.message.slice(0, 160)}` : '定向修复未完成',
+            })
+            break
           }
-        } catch (repairError) {
-          metrics.stages.repairMs = Date.now() - repairStarted
-          if (controller.signal.aborted) throw repairError
-          best.quality.issues.push({
-            level: 'note',
-            code: 'repair-failed',
-            message: repairError instanceof Error ? `定向修复未完成：${repairError.message.slice(0, 160)}` : '定向修复未完成',
-          })
         }
         finalArticle = best.article
         quality = best.quality
         panel = best.panel
+      }
+      const polished = softenUnsupportedScenes(finalArticle, quality)
+      if (polished !== finalArticle) {
+        finalArticle = polished
+        quality = evaluateQuality(finalArticle)
       }
       stopPulse()
       this.update(job, {

@@ -9,9 +9,13 @@ import {
   type AppSnapshot,
   type ByokProfile,
   type ChannelDraftRecord,
+  type GeneratedImage,
+  type ImageProviderConfig,
   type LocalRuntimeInfo,
   type ModelPurpose,
   type ModelRouteId,
+  type PerformanceReport,
+  type PerformanceSnapshot,
   type ProductionState,
   type ProviderConfig,
   type Settings,
@@ -20,7 +24,7 @@ import { CHANNEL_PROFILES } from '@iw/channels'
 import type { DraftFormat, Item } from '@iw/core'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api.ts'
-import { CoverArt } from '../components/CoverArt.tsx'
+import { CoverArt, coverSvg } from '../components/CoverArt.tsx'
 import { Icon } from '../components/Icon.tsx'
 
 const STATUS_LABEL: Record<string, string> = {
@@ -65,6 +69,75 @@ type ChannelForm = {
   body: string
   cta: string
   tags: string
+}
+
+type PerformanceForm = {
+  channel: string
+  url: string
+  views: string
+  likes: string
+  saves: string
+  comments: string
+  shares: string
+  follows: string
+}
+
+const EMPTY_PERFORMANCE_FORM: PerformanceForm = {
+  channel: 'xiaohongshu',
+  url: '',
+  views: '',
+  likes: '',
+  saves: '',
+  comments: '',
+  shares: '',
+  follows: '',
+}
+
+function formatCount(value: number): string {
+  if (value >= 100_000_000) return `${(value / 100_000_000).toFixed(1)}亿`
+  if (value >= 10_000) return `${(value / 10_000).toFixed(1)}万`
+  return value.toLocaleString('zh-CN')
+}
+
+function formatPercent(value: number): string {
+  return `${(value * 100).toFixed(1)}%`
+}
+
+function formatDateTime(value: string): string {
+  const date = new Date(value)
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+}
+
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;')
+}
+
+function wrapCoverText(value: string): string[] {
+  const text = value.replace(/\s+/g, ' ').trim()
+  if (!text) return ['']
+  const max = /[\u3400-\u9fff]/.test(text) ? 10 : 18
+  const lines: string[] = []
+  for (let index = 0; index < text.length && lines.length < 3; index += max) {
+    lines.push(text.slice(index, index + max))
+  }
+  return lines
+}
+
+function coverDimensions(ratio: string): [number, number] {
+  if (ratio === '16:9') return [1600, 900]
+  if (ratio === '3:4') return [1200, 1600]
+  return [1400, 1050]
+}
+
+function safeFilename(value: string): string {
+  return value.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 60) || '封面'
 }
 
 function channelDraftForm(draft: ChannelDraftRecord): ChannelForm {
@@ -249,6 +322,17 @@ export function Studio() {
   const [activeChannel, setActiveChannel] = useState('')
   const [channelForm, setChannelForm] = useState<ChannelForm | null>(null)
   const [channelExportPath, setChannelExportPath] = useState('')
+  const [performanceSnapshots, setPerformanceSnapshots] = useState<PerformanceSnapshot[]>([])
+  const [performanceReport, setPerformanceReport] = useState<PerformanceReport | null>(null)
+  const [performanceForm, setPerformanceForm] = useState<PerformanceForm>(EMPTY_PERFORMANCE_FORM)
+  const [performanceOpen, setPerformanceOpen] = useState(false)
+  const [performanceBusy, setPerformanceBusy] = useState(false)
+  const [performanceError, setPerformanceError] = useState('')
+  const [coverVariant, setCoverVariant] = useState(0)
+  const [imageProvider, setImageProvider] = useState<ImageProviderConfig | null>(null)
+  const [generatedImages, setGeneratedImages] = useState<GeneratedImage[]>([])
+  const [imageBusy, setImageBusy] = useState<string | null>(null)
+  const [imageError, setImageError] = useState('')
   const stopStream = useRef<(() => void) | null>(null)
 
   async function load() {
@@ -308,6 +392,42 @@ export function Studio() {
     void load()
     return () => {
       stopStream.current?.()
+    }
+  }, [itemId])
+
+  useEffect(() => {
+    if (!itemId) return
+    let cancelled = false
+    setGeneratedImages([])
+    setImageError('')
+    Promise.all([
+      api.images(itemId).catch(() => ({ images: [] as GeneratedImage[] })),
+      api.imageProvider().catch(() => ({ provider: null as ImageProviderConfig | null })),
+    ]).then(([imageResult, providerResult]) => {
+      if (cancelled) return
+      setGeneratedImages(imageResult.images)
+      setImageProvider(providerResult.provider)
+    }).catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [itemId])
+
+  useEffect(() => {
+    if (!itemId) return
+    let cancelled = false
+    setPerformanceSnapshots([])
+    setPerformanceReport(null)
+    setPerformanceError('')
+    api.performance(itemId)
+      .then(({ snapshots, report }) => {
+        if (cancelled) return
+        setPerformanceSnapshots(snapshots)
+        setPerformanceReport(report)
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
     }
   }, [itemId])
 
@@ -399,9 +519,21 @@ export function Studio() {
     && channelDrafts.every(draft => Date.parse(draft.updatedAt) < Date.parse(job.finishedAt!)),
   )
   const channelBlocked = channelDrafts.some(draft => draft.status === 'blocked')
+  const performanceChannelOptions = channelDrafts.length
+    ? channelDrafts.map(draft => ({ id: draft.channel, label: draft.label }))
+    : Object.values(CHANNEL_PROFILES).map(profile => ({ id: profile.id, label: profile.label }))
+  const performanceChannelLabel = performanceChannelOptions.find(option => option.id === performanceForm.channel)?.label
+    ?? performanceForm.channel
   const outputVisualStyle = job?.plan?.visualStyle ?? visualStyle
   const outputAspectRatio = job?.plan?.aspectRatio ?? aspectRatio
   const outputDuration = job?.plan?.durationSeconds ?? durationSeconds
+  const coverKind = visualKind(outputVisualStyle, coverVariant)
+  const aiCover = generatedImages.find(image => image.kind === 'cover' && (!job?.id || !image.productionId || image.productionId === job.id))
+  const aiImageFor = (index: number) => generatedImages.find(image => (
+    image.kind === 'image'
+    && image.index === index
+    && (!job?.id || !image.productionId || image.productionId === job.id)
+  ))
   const activeLocalRuntime = provider?.mode === 'local'
     ? localRuntimes.find(runtime => runtime.id === provider.runtime)
     : undefined
@@ -629,6 +761,66 @@ export function Studio() {
     }
   }
 
+  function openPerformanceForm() {
+    setPerformanceError('')
+    setPerformanceForm(current => {
+      const preferred = activeChannelDraft?.channel
+      const channel = preferred && performanceChannelOptions.some(option => option.id === preferred)
+        ? preferred
+        : performanceChannelOptions[0]?.id ?? current.channel
+      return { ...current, channel }
+    })
+    setPerformanceOpen(true)
+  }
+
+  async function savePerformance() {
+    if (!itemId) return
+    setPerformanceBusy(true)
+    setPerformanceError('')
+    try {
+      const { snapshot, report } = await api.savePerformance({
+        itemId,
+        productionId: job?.id,
+        channel: performanceForm.channel,
+        label: performanceChannelOptions.find(option => option.id === performanceForm.channel)?.label,
+        url: performanceForm.url.trim() || undefined,
+        views: Number(performanceForm.views) || 0,
+        likes: Number(performanceForm.likes) || 0,
+        saves: Number(performanceForm.saves) || 0,
+        comments: Number(performanceForm.comments) || 0,
+        shares: Number(performanceForm.shares) || 0,
+        follows: Number(performanceForm.follows) || 0,
+      })
+      setPerformanceSnapshots(current => [snapshot, ...current])
+      setPerformanceReport(report)
+      setPerformanceOpen(false)
+      setPerformanceForm(current => ({
+        ...EMPTY_PERFORMANCE_FORM,
+        channel: current.channel,
+      }))
+      flash('表现数据已回流')
+    } catch (cause) {
+      const message = cause instanceof ApiError ? cause.message : '表现数据保存失败'
+      setPerformanceError(message)
+      flash(message)
+    } finally {
+      setPerformanceBusy(false)
+    }
+  }
+
+  async function removePerformanceSnapshot(id: string) {
+    if (!itemId) return
+    try {
+      await api.deletePerformance(id)
+      const result = await api.performance(itemId)
+      setPerformanceSnapshots(result.snapshots)
+      setPerformanceReport(result.report)
+      flash('已删除一条回流记录')
+    } catch (cause) {
+      flash(cause instanceof ApiError ? cause.message : '删除失败')
+    }
+  }
+
   async function chooseFormat(next: DraftFormat) {
     if (next === format) return
     const previous = format
@@ -730,6 +922,123 @@ export function Studio() {
     anchor.download = `${displayTitle.replace(/[\\/:*?"<>|]+/g, '-').slice(0, 60) || '成稿'}.md`
     anchor.click()
     URL.revokeObjectURL(url)
+  }
+
+  async function downloadArt(kind: string, value: string, filenameBase: string, format: 'png' | 'svg') {
+    const [width, height] = coverDimensions(outputAspectRatio)
+    const lines = wrapCoverText(value)
+    const fontSize = Math.round(width * (outputAspectRatio === '3:4' ? 0.075 : 0.064))
+    const lineHeight = Math.round(fontSize * 1.22)
+    const padding = Math.round(width * 0.058)
+    const text = lines.map((line, index) => (
+      `<text x="${padding}" y="${height - padding - (lines.length - 1 - index) * lineHeight}" `
+      + `font-family="Songti SC, Noto Serif SC, serif" font-size="${fontSize}" font-weight="600" `
+      + `letter-spacing="-0.02em" fill="#ffffff">${escapeXml(line)}</text>`
+    )).join('')
+    const art = coverSvg(kind).replace('<svg ', '<svg width="100%" height="100%" ')
+    const svg = [
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
+      art,
+      '<defs><linearGradient id="coverShade" x1="0" y1="0" x2="0" y2="1">',
+      '<stop offset=".38" stop-color="#080a0e" stop-opacity="0"/>',
+      '<stop offset="1" stop-color="#080a0e" stop-opacity=".78"/>',
+      '</linearGradient></defs>',
+      '<rect width="100%" height="100%" fill="url(#coverShade)"/>',
+      text,
+      '</svg>',
+    ].join('')
+    const filename = `${safeFilename(filenameBase)}.${format}`
+    if (format === 'svg') {
+      const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }))
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = filename
+      anchor.click()
+      URL.revokeObjectURL(url)
+      flash(`${format.toUpperCase()} 已下载`)
+      return
+    }
+    try {
+      const image = new Image()
+      const source = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }))
+      await new Promise<void>((resolve, reject) => {
+        image.onload = () => resolve()
+        image.onerror = () => reject(new Error('封面渲染失败'))
+        image.src = source
+      })
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      const context = canvas.getContext('2d')
+      if (!context) throw new Error('当前环境不支持导出图片')
+      context.drawImage(image, 0, 0, width, height)
+      URL.revokeObjectURL(source)
+      const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'))
+      if (!blob) throw new Error('封面导出失败')
+      const url = URL.createObjectURL(blob)
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = filename
+      anchor.click()
+      URL.revokeObjectURL(url)
+      flash(`${format.toUpperCase()} 已下载`)
+    } catch (cause) {
+      flash(cause instanceof Error ? cause.message : '图片导出失败')
+    }
+  }
+
+  async function downloadCover(format: 'png' | 'svg') {
+    await downloadArt(coverKind, coverText, `${safeFilename(displayTitle)}-封面`, format)
+  }
+
+  async function generateAiImage(kind: 'cover' | 'image', index?: number) {
+    if (!itemId) return
+    if (!imageProvider?.configured) {
+      setImageError('请先在设置 → 模型连接配置图片模型（Base URL / 模型 / Key）')
+      return
+    }
+    const prompt = kind === 'cover'
+      ? [
+          `Editorial cover background for a Chinese social media article titled "${displayTitle}".`,
+          blueprint?.strategy.coreInsight ? `Core idea: ${blueprint.strategy.coreInsight}.` : '',
+          `Visual style: ${outputVisualStyle}. Aspect ratio: ${outputAspectRatio}.`,
+          'No text, no letters, no watermark, no logo.',
+        ].filter(Boolean).join(' ')
+      : (() => {
+          const image = plannedImages[index ?? 0]
+          if (!image) return ''
+          return [
+            image.prompt || image.caption,
+            `Visual style: ${outputVisualStyle}. Aspect ratio: ${outputAspectRatio}.`,
+            'No text, no letters, no watermark, no logo.',
+          ].join(' ')
+        })()
+    if (!prompt.trim()) {
+      setImageError('这条内容还没有可用的画面提示')
+      return
+    }
+    const busyKey = kind === 'cover' ? 'cover' : `image-${index ?? 0}`
+    setImageBusy(busyKey)
+    setImageError('')
+    try {
+      const result = await api.generateImage({
+        itemId,
+        productionId: job?.id,
+        kind,
+        ...(kind === 'image' ? { index: index ?? 0 } : {}),
+        prompt,
+        caption: kind === 'cover' ? coverText : plannedImages[index ?? 0]?.caption,
+        aspectRatio: outputAspectRatio,
+      })
+      setGeneratedImages(current => [result.image, ...current])
+      flash(kind === 'cover' ? 'AI 封面已生成' : 'AI 配图已生成')
+    } catch (cause) {
+      const message = cause instanceof ApiError ? cause.message : 'AI 图片生成失败'
+      setImageError(message)
+      flash(message)
+    } finally {
+      setImageBusy(null)
+    }
   }
 
   if (!item) {
@@ -1099,7 +1408,7 @@ export function Studio() {
                           </span>
                         ) : null}
                         {density ? <span>密度 {density.score}/10</span> : null}
-                        {repair ? <span>定向修复 {repair.applied} 处</span> : null}
+                        {repair ? <span>定向修复 {repair.applied} 处{repair.rounds && repair.rounds > 1 ? ` · ${repair.rounds} 轮` : ''}</span> : null}
                         {metrics?.panelAttempts ? <span>审稿 {metrics.panelAttempts} 次</span> : null}
                         {metrics?.totalMs ? <span>{Math.max(1, Math.round(metrics.totalMs / 1000))}s</span> : null}
                         {metrics?.panelFailed ? <span className="is-warn">审稿降级</span> : null}
@@ -1154,8 +1463,16 @@ export function Studio() {
                   <div
                     className={`studio-cover-large ratio-${outputAspectRatio.replace(':', '-')}`}
                   >
-                    <CoverArt kind={visualKind(outputVisualStyle, 0)} />
+                    {aiCover ? <img className="studio-ai-cover" src={aiCover.url} alt={coverText} /> : <CoverArt kind={coverKind} />}
                     <span>封面</span>
+                    <div className="studio-cover-tools">
+                      <button type="button" onClick={() => void generateAiImage('cover')} disabled={imageBusy === 'cover'}>
+                        {imageBusy === 'cover' ? '生成中…' : 'AI 生图'}
+                      </button>
+                      <button type="button" onClick={() => setCoverVariant(current => current + 1)}>换一版</button>
+                      <button type="button" onClick={() => void downloadCover('png')}>PNG</button>
+                      <button type="button" onClick={() => void downloadCover('svg')}>SVG</button>
+                    </div>
                     <b>{coverText}</b>
                   </div>
                   {plannedImages.slice(0, 2).map((image, index) => (
@@ -1166,6 +1483,13 @@ export function Studio() {
                   ))}
                 </div>
               </section>
+
+              {imageError ? (
+                <p className="studio-image-error">
+                  {imageError}
+                  <button className="btn-link" type="button" onClick={() => navigate('/settings')}>去配置</button>
+                </p>
+              ) : null}
 
               {blueprint ? (
                 <details className="studio-blueprint">
@@ -1248,6 +1572,7 @@ export function Studio() {
                     <span>
                       初稿 {originalQuality?.score ?? '—'} → 终稿 {job?.plan?.quality?.score ?? '—'}
                       {metrics?.repairApplied ? ` · 修复 ${metrics.repairApplied} 处` : ''}
+                      {metrics?.repairRounds && metrics.repairRounds > 1 ? ` · ${metrics.repairRounds} 轮` : ''}
                     </span>
                   </summary>
                   <div className="studio-compare-grid">
@@ -1297,8 +1622,30 @@ export function Studio() {
                     </header>
                     {plannedImages.length ? plannedImages.map((image, index) => (
                       <article className="studio-image-item" key={`${image.caption}-${index}`}>
-                        <div className="studio-image-art"><CoverArt kind={visualKind(outputVisualStyle, index)} /></div>
-                        <div><b>{image.caption}</b><span>{image.anchor ? `放在「${image.anchor}」后` : '按正文节奏插入'}</span></div>
+                        <div className="studio-image-art">
+                          {aiImageFor(index)
+                            ? <img className="studio-ai-image" src={aiImageFor(index)!.url} alt={image.caption} />
+                            : <CoverArt kind={visualKind(outputVisualStyle, index)} />}
+                        </div>
+                        <div>
+                          <b>{image.caption}</b>
+                          <span>{image.anchor ? `放在「${image.anchor}」后` : '按正文节奏插入'}</span>
+                          <button
+                            className="btn-link studio-image-download"
+                            type="button"
+                            onClick={() => void generateAiImage('image', index)}
+                            disabled={imageBusy === `image-${index}`}
+                          >
+                            {imageBusy === `image-${index}` ? '生成中…' : 'AI 生图'}
+                          </button>
+                          <button
+                            className="btn-link studio-image-download"
+                            type="button"
+                            onClick={() => void downloadArt(visualKind(outputVisualStyle, index), image.caption, `${displayTitle}-配图-${index + 1}`, 'png')}
+                          >
+                            下载 PNG
+                          </button>
+                        </div>
                       </article>
                     )) : <p className="studio-side-empty">这次没有规划配图，可以调高“配图数量”后重新成稿。</p>}
                   </aside>
@@ -1426,6 +1773,115 @@ export function Studio() {
                     </div>
                     <button className="btn btn-primary" type="button" onClick={() => void generateChannels()}>
                       <Icon name="send" size={13} />生成 6 个渠道版
+                    </button>
+                  </div>
+                )}
+              </section>
+
+              <section className="studio-performance">
+                <header className="studio-performance-hd">
+                  <div>
+                    <b>表现回流</b>
+                    <span>发布后回填平台累计数据，用真实表现校准下一轮选题、标题和渠道。</span>
+                  </div>
+                  {performanceReport?.snapshotCount ? (
+                    <button className="btn btn-sm" type="button" onClick={openPerformanceForm}>
+                      <Icon name="chart" size={12} />回填数据
+                    </button>
+                  ) : null}
+                </header>
+                {performanceError ? <p className="studio-performance-error">{performanceError}</p> : null}
+                {performanceOpen ? (
+                  <div className="studio-performance-form">
+                    <header>
+                      <b>回填 {performanceChannelLabel}</b>
+                      <button className="btn-link" type="button" onClick={() => setPerformanceOpen(false)}>收起</button>
+                    </header>
+                    <div className="studio-performance-form-row">
+                      <label className="studio-channel-field">
+                        <span>渠道</span>
+                        <select value={performanceForm.channel} onChange={event => setPerformanceForm({ ...performanceForm, channel: event.target.value })}>
+                          {performanceChannelOptions.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
+                        </select>
+                      </label>
+                      <label className="studio-channel-field">
+                        <span>发布链接<em>选填</em></span>
+                        <input value={performanceForm.url} onChange={event => setPerformanceForm({ ...performanceForm, url: event.target.value })} placeholder="https://" />
+                      </label>
+                    </div>
+                    <div className="studio-performance-form-metrics">
+                      {([
+                        ['views', '浏览'],
+                        ['likes', '点赞'],
+                        ['saves', '收藏'],
+                        ['comments', '评论'],
+                        ['shares', '转发'],
+                        ['follows', '关注'],
+                      ] as const).map(([key, label]) => (
+                        <label className="studio-channel-field" key={key}>
+                          <span>{label}</span>
+                          <input
+                            inputMode="numeric"
+                            value={performanceForm[key]}
+                            onChange={event => setPerformanceForm({ ...performanceForm, [key]: event.target.value })}
+                            placeholder="0"
+                          />
+                        </label>
+                      ))}
+                    </div>
+                    <div className="studio-performance-form-actions">
+                      <span>按平台当前累计数据填写；同一渠道多次回填时取最新一条计算。</span>
+                      <button className="btn btn-primary btn-sm" type="button" onClick={() => void savePerformance()} disabled={performanceBusy}>
+                        {performanceBusy ? '保存中…' : '保存并计算'}
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+                {performanceReport?.snapshotCount ? (
+                  <>
+                    <div className="studio-performance-summary">
+                      <article><span>总浏览</span><b>{formatCount(performanceReport.totals.views)}</b></article>
+                      <article><span>互动率</span><b>{formatPercent(performanceReport.totals.engagementRate)}</b></article>
+                      <article><span>收藏率</span><b>{formatPercent(performanceReport.totals.saveRate)}</b></article>
+                      <article><span>关注率</span><b>{formatPercent(performanceReport.totals.followRate)}</b></article>
+                    </div>
+                    <div className="studio-performance-channels">
+                      {performanceReport.channels.map(channel => (
+                        <article key={channel.channel}>
+                          <header><b>{channel.label}</b><span>{formatCount(channel.views)} 浏览</span></header>
+                          <div>
+                            <span>互动 {formatPercent(channel.engagementRate)}</span>
+                            <span>收藏 {formatPercent(channel.saveRate)}</span>
+                            <span>关注 {formatPercent(channel.followRate)}</span>
+                          </div>
+                          <footer>
+                            <span>{formatDateTime(channel.latestAt)}</span>
+                            <span>赞 {formatCount(channel.likes)} · 藏 {formatCount(channel.saves)} · 评 {formatCount(channel.comments)}</span>
+                          </footer>
+                        </article>
+                      ))}
+                    </div>
+                    <details className="studio-performance-history">
+                      <summary>回流记录<span>{performanceSnapshots.length} 条</span></summary>
+                      {performanceSnapshots.slice(0, 12).map(snapshot => (
+                        <p key={snapshot.id}>
+                          <span>{formatDateTime(snapshot.capturedAt)}</span>
+                          <b>{snapshot.label}</b>
+                          <em>{formatCount(snapshot.views)} 浏览 · {formatCount(snapshot.likes)} 赞 · {formatCount(snapshot.saves)} 藏</em>
+                          <button className="btn-link" type="button" onClick={() => void removePerformanceSnapshot(snapshot.id)}>删除</button>
+                        </p>
+                      ))}
+                    </details>
+                    <p className="studio-performance-note">{performanceReport.note}</p>
+                  </>
+                ) : (
+                  <div className="studio-performance-empty">
+                    <div>
+                      <b>还没有表现数据。</b>
+                      <p>发布后把平台的浏览、点赞、收藏、评论、转发和关注回填一次，就能看到哪个渠道真正有效，也能反推标题和开头该保留什么。</p>
+                    </div>
+                    <button className="btn btn-primary" type="button" onClick={openPerformanceForm}>
+                      <Icon name="chart" size={13} />回填第一条数据
                     </button>
                   </div>
                 )}

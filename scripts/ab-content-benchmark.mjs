@@ -11,7 +11,14 @@ import { Store } from '../apps/server/src/store.ts'
 const TOPIC = '为什么你装了 20 个 AI 工具，工作还是没变快'
 const BODY = '我观察到一个反差：很多人收藏了大量 AI 工具、提示词和教程，真正到了工作里，还是复制粘贴、来回改格式、结果不可控。问题通常不在工具数量，而在没有把任务拆成可验收的流程：输入是什么、由谁做、输出标准是什么、错了怎么回退。我的判断是，普通人需要的不是第 21 个工具，而是一条能重复跑通的最小工作流：固定输入、明确交付物、两次验收、最后复盘。先拿一件每周都重复的工作试验，记录节省的时间；如果三周没有稳定收益，就换流程，不要继续加工具。'
 const ANGLE = '写给工具收藏型创作者，核心观点是问题不在工具数量，而在流程未定义；重点讲最小工作流、验收标准和回退机制。'
-const LOCAL_COMMAND = process.env.AB_LOCAL_COMMAND || 'claude'
+const LOCAL_RUNTIME = process.env.AB_LOCAL_RUNTIME || 'claude'
+const DEFAULT_LOCAL_COMMANDS = {
+  claude: 'claude',
+  codex: 'codex',
+  qwen: 'qwen',
+  cursor: 'cursor-agent',
+}
+const LOCAL_COMMAND = process.env.AB_LOCAL_COMMAND || DEFAULT_LOCAL_COMMANDS[LOCAL_RUNTIME] || 'claude'
 const OUTPUT_ROOT = join(process.cwd(), 'benchmark-output')
 
 const formats = [
@@ -148,7 +155,7 @@ async function runWorkbench(test, root, runtimes) {
   try {
     secrets.save({
       mode: 'local',
-      runtime: 'claude',
+      runtime: LOCAL_RUNTIME,
       command: LOCAL_COMMAND,
       args: [],
       baseUrl: '',
@@ -192,16 +199,22 @@ async function runWorkbench(test, root, runtimes) {
   }
 }
 
+function agentArgs(runtime) {
+  if (runtime === 'codex') {
+    return ['exec', '--json', '--skip-git-repo-check', '--sandbox', 'read-only', '--ephemeral', '-']
+  }
+  if (runtime === 'qwen') {
+    return ['-p', '--output-format', 'json', '--no-session-persistence']
+  }
+  if (runtime === 'cursor') {
+    return ['-p', '--output-format', 'json']
+  }
+  return ['-p', '--output-format', 'json', '--no-session-persistence', '--tools', '']
+}
+
 async function runAgent(test) {
   const startedAt = Date.now()
-  const article = await run(LOCAL_COMMAND, [
-    '-p',
-    '--output-format',
-    'json',
-    '--no-session-persistence',
-    '--tools',
-    '',
-  ], agentPrompt(test))
+  const article = await run(LOCAL_COMMAND, agentArgs(LOCAL_RUNTIME), agentPrompt(test), 600_000, LOCAL_RUNTIME)
   return {
     ...metrics(article, test, '本地 Agent'),
     elapsedMs: Date.now() - startedAt,
@@ -287,7 +300,7 @@ function summaryMarkdown(result) {
     '# 内容创作 A/B 汇总',
     '',
     `- 选题：${TOPIC}`,
-    `- 本地 Agent：${LOCAL_COMMAND}`,
+    `- 本地 Agent：${LOCAL_RUNTIME}（${LOCAL_COMMAND}）`,
     `- 时间：${result.createdAt}`,
     '',
     '| 格式 | 工作台质量分 | Agent 质量分 | 盲评均分（工作台/Agent） | 胜者 |',
@@ -327,7 +340,7 @@ async function main() {
     const cases = {}
     for (const test of formats) {
       console.log(`[AB] ${test.format} · workbench`)
-      const workbench = await runWorkbench(test, root, 'claude')
+      const workbench = await runWorkbench(test, root, LOCAL_RUNTIME)
       console.log(`[AB] ${test.format} · agent`)
       const agent = await runAgent(test)
       let judge = null
@@ -348,6 +361,7 @@ async function main() {
       createdAt: new Date().toISOString(),
       topic: TOPIC,
       localAgent: LOCAL_COMMAND,
+      localRuntime: LOCAL_RUNTIME,
       cases,
     }
     mkdirSync(OUTPUT_ROOT, { recursive: true })

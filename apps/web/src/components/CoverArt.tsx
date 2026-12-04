@@ -1,6 +1,6 @@
 let coverSeq = 0
 
-function cover(kind?: string): string {
+export function coverSvg(kind?: string): string {
   const k = kind || 'mono'
   const n = ++coverSeq
   const f = (id: string) => `f${n}${id}`
@@ -55,10 +55,11 @@ function cover(kind?: string): string {
   if (k === 'type') {
     return `<svg class="cover-svg" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <rect width="320" height="200" fill="oklch(0.16 0.01 80)"/>
-      <text x="34" y="126" font-family="Songti SC, Noto Serif SC, serif" font-size="92" font-weight="600" fill="oklch(0.96 0.01 90)">慢</text>
-      <text x="196" y="126" font-family="Songti SC, Noto Serif SC, serif" font-size="92" font-weight="600" fill="oklch(0.62 0.2 30)">写</text>
-      <path d="M36 152h250" stroke="oklch(0.96 0.01 90)" stroke-opacity=".5"/>
-      <text x="36" y="174" font-family="SF Mono, monospace" font-size="9" letter-spacing="2" fill="oklch(0.9 0.01 90)" opacity=".6">SLOW WRITING / 01</text>
+      <rect x="34" y="36" width="76" height="76" rx="38" fill="oklch(0.96 0.01 90)"/>
+      <rect x="128" y="36" width="76" height="76" rx="8" fill="oklch(0.62 0.2 30)"/>
+      <path d="M222 112V36h64v76" fill="none" stroke="oklch(0.96 0.01 90)" stroke-width="10"/>
+      <path d="M36 146h250" stroke="oklch(0.96 0.01 90)" stroke-opacity=".5"/>
+      <path d="M36 168h168" stroke="oklch(0.96 0.01 90)" stroke-opacity=".3"/>
     </svg>`
   }
   if (k === 'riso') {
@@ -95,10 +96,9 @@ function cover(kind?: string): string {
     return `<svg class="cover-svg" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <rect width="320" height="200" fill="oklch(0.95 0.025 87)"/>
       <path d="M30 44h168M30 60h132M30 76h152" stroke="oklch(0.3 0.02 80)" stroke-opacity=".28"/>
-      <text x="30" y="132" font-family="Songti SC, Noto Serif SC, serif" font-size="30" fill="oklch(0.24 0.02 80)">把念头养成</text>
-      <text x="30" y="168" font-family="Songti SC, Noto Serif SC, serif" font-size="30" fill="oklch(0.24 0.02 80)">一篇长文。</text>
+      <path d="M30 112h164M30 128h214M30 144h132" stroke="oklch(0.3 0.02 80)" stroke-opacity=".16" stroke-width="9"/>
       <rect x="244" y="36" width="30" height="30" fill="oklch(0.58 0.21 28)"/>
-      <text x="250" y="58" font-family="SF Mono, monospace" font-size="12" fill="oklch(0.97 0.01 90)">灵</text>
+      <circle cx="259" cy="51" r="6" fill="oklch(0.97 0.01 90)"/>
     </svg>`
   }
   let stripes = ''
@@ -109,5 +109,5 @@ function cover(kind?: string): string {
 }
 
 export function CoverArt({ kind, className = '' }: { kind?: string; className?: string }) {
-  return <div className={`cover ${className}`} dangerouslySetInnerHTML={{ __html: cover(kind) }} />
+  return <div className={`cover ${className}`} dangerouslySetInnerHTML={{ __html: coverSvg(kind) }} />
 }

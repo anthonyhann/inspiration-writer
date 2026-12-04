@@ -152,6 +152,53 @@ test('本地服务：登录 → 记灵感 → 时间线 → 回退 → 结构草
     assert.equal(channelResult.drafts.length, 6)
     assert.equal(channelResult.drafts.filter((draft: { status: string }) => draft.status === 'blocked').length, 0)
 
+    const firstPerformance = await fetch(`${base}/api/performance`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie: cookie! },
+      body: JSON.stringify({
+        itemId,
+        channel: 'xiaohongshu',
+        views: 1000,
+        likes: 80,
+        saves: 40,
+        comments: 10,
+        shares: 5,
+        follows: 8,
+      }),
+    }).then(response => response.json())
+    assert.equal(firstPerformance.report.channels.length, 1)
+    assert.equal(firstPerformance.report.totals.views, 1000)
+    assert.equal(firstPerformance.report.totals.engagementRate, 0.135)
+
+    const secondPerformance = await fetch(`${base}/api/performance`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie: cookie! },
+      body: JSON.stringify({
+        itemId,
+        channel: 'xiaohongshu',
+        views: 2000,
+        likes: 200,
+        saves: 80,
+        comments: 20,
+        shares: 20,
+        follows: 20,
+      }),
+    }).then(response => response.json())
+    assert.equal(secondPerformance.report.totals.views, 2000)
+    assert.equal(secondPerformance.report.totals.engagementRate, 0.16)
+    assert.equal(secondPerformance.report.totals.followRate, 0.01)
+
+    const performanceList = await fetch(`${base}/api/performance/${itemId}`, {
+      headers: { cookie: cookie! },
+    }).then(response => response.json())
+    assert.equal(performanceList.report.snapshotCount, 2)
+    assert.equal(performanceList.snapshots.length, 2)
+    const deletedPerformance = await fetch(`${base}/api/performance/${firstPerformance.snapshot.id}`, {
+      method: 'DELETE',
+      headers: { cookie: cookie! },
+    }).then(response => response.json())
+    assert.equal(deletedPerformance.ok, true)
+
     await fetch(`${base}/api/settings`, {
       method: 'PUT',
       headers: { 'content-type': 'application/json', cookie: cookie! },

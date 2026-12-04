@@ -16,6 +16,9 @@ import type {
   CollectRunLog,
   CollectRunSummary,
   DeviceInfo,
+  GeneratedImage,
+  PerformanceReport,
+  PerformanceSnapshot,
   ProductionState,
   PublishJob,
   PublishStatus,
@@ -146,8 +149,42 @@ interface CollectLogRow {
   amount: string | null
 }
 
+interface PerformanceRow {
+  id: string
+  item_id: string
+  production_id: string | null
+  channel: string
+  label: string
+  url: string | null
+  views: number
+  likes: number
+  saves: number
+  comments: number
+  shares: number
+  follows: number
+  captured_at: string
+  created_at: string
+}
+
+interface GeneratedImageRow {
+  id: string
+  item_id: string
+  production_id: string | null
+  kind: string
+  image_index: number | null
+  prompt: string
+  caption: string | null
+  url: string
+  model: string
+  created_at: string
+}
+
 const nowIso = () => new Date().toISOString()
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex')
+
+function ratio(part: number, total: number): number {
+  return total > 0 ? Math.round((part / total) * 10_000) / 10_000 : 0
+}
 
 function parseJson<T>(value: string, fallback: T): T {
   try {
@@ -325,6 +362,38 @@ export class Store {
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS performance_snapshots (
+        id TEXT PRIMARY KEY,
+        item_id TEXT NOT NULL,
+        production_id TEXT,
+        channel TEXT NOT NULL,
+        label TEXT NOT NULL,
+        url TEXT,
+        views INTEGER NOT NULL DEFAULT 0,
+        likes INTEGER NOT NULL DEFAULT 0,
+        saves INTEGER NOT NULL DEFAULT 0,
+        comments INTEGER NOT NULL DEFAULT 0,
+        shares INTEGER NOT NULL DEFAULT 0,
+        follows INTEGER NOT NULL DEFAULT 0,
+        captured_at TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS performance_snapshots_item_idx
+        ON performance_snapshots(item_id, captured_at DESC);
+      CREATE TABLE IF NOT EXISTS generated_images (
+        id TEXT PRIMARY KEY,
+        item_id TEXT NOT NULL,
+        production_id TEXT,
+        kind TEXT NOT NULL,
+        image_index INTEGER,
+        prompt TEXT NOT NULL,
+        caption TEXT,
+        url TEXT NOT NULL,
+        model TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS generated_images_item_idx
+        ON generated_images(item_id, created_at DESC);
       CREATE TABLE IF NOT EXISTS topic_candidates (
         id TEXT PRIMARY KEY,
         title TEXT NOT NULL,
@@ -1017,6 +1086,165 @@ export class Store {
 
   deleteChannelDrafts(itemId: string): void {
     this.db.prepare('DELETE FROM channel_drafts WHERE item_id = ?').run(itemId)
+  }
+
+  savePerformanceSnapshot(snapshot: PerformanceSnapshot): void {
+    this.db
+      .prepare(
+        `INSERT INTO performance_snapshots(id, item_id, production_id, channel, label, url, views, likes, saves, comments, shares, follows, captured_at, created_at)
+         VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           label = excluded.label,
+           url = excluded.url,
+           views = excluded.views,
+           likes = excluded.likes,
+           saves = excluded.saves,
+           comments = excluded.comments,
+           shares = excluded.shares,
+           follows = excluded.follows,
+           captured_at = excluded.captured_at`,
+      )
+      .run(
+        snapshot.id,
+        snapshot.itemId,
+        snapshot.productionId ?? null,
+        snapshot.channel,
+        snapshot.label,
+        snapshot.url ?? null,
+        snapshot.views,
+        snapshot.likes,
+        snapshot.saves,
+        snapshot.comments,
+        snapshot.shares,
+        snapshot.follows,
+        snapshot.capturedAt,
+        snapshot.createdAt,
+      )
+  }
+
+  performanceSnapshots(itemId: string, limit = 200): PerformanceSnapshot[] {
+    const rows = this.db
+      .prepare('SELECT * FROM performance_snapshots WHERE item_id = ? ORDER BY captured_at DESC, created_at DESC LIMIT ?')
+      .all(itemId, Math.max(1, Math.min(1000, limit))) as unknown as PerformanceRow[]
+    return rows.map(row => ({
+      id: row.id,
+      itemId: row.item_id,
+      productionId: row.production_id ?? undefined,
+      channel: row.channel,
+      label: row.label,
+      url: row.url ?? undefined,
+      views: row.views,
+      likes: row.likes,
+      saves: row.saves,
+      comments: row.comments,
+      shares: row.shares,
+      follows: row.follows,
+      capturedAt: row.captured_at,
+      createdAt: row.created_at,
+    }))
+  }
+
+  deletePerformanceSnapshot(id: string): boolean {
+    const result = this.db.prepare('DELETE FROM performance_snapshots WHERE id = ?').run(id)
+    return Number(result.changes) > 0
+  }
+
+  performanceReport(itemId: string): PerformanceReport {
+    const snapshots = this.performanceSnapshots(itemId)
+    const latest = new Map<string, PerformanceSnapshot>()
+    for (const snapshot of snapshots) {
+      if (!latest.has(snapshot.channel)) latest.set(snapshot.channel, snapshot)
+    }
+    const channels = [...latest.values()]
+      .map(snapshot => ({
+        channel: snapshot.channel,
+        label: snapshot.label,
+        views: snapshot.views,
+        likes: snapshot.likes,
+        saves: snapshot.saves,
+        comments: snapshot.comments,
+        shares: snapshot.shares,
+        follows: snapshot.follows,
+        engagementRate: ratio(snapshot.likes + snapshot.saves + snapshot.comments + snapshot.shares, snapshot.views),
+        saveRate: ratio(snapshot.saves, snapshot.views),
+        followRate: ratio(snapshot.follows, snapshot.views),
+        latestAt: snapshot.capturedAt,
+      }))
+      .sort((left, right) => right.views - left.views)
+    const totals = channels.reduce((sum, channel) => ({
+      views: sum.views + channel.views,
+      likes: sum.likes + channel.likes,
+      saves: sum.saves + channel.saves,
+      comments: sum.comments + channel.comments,
+      shares: sum.shares + channel.shares,
+      follows: sum.follows + channel.follows,
+      engagementRate: 0,
+      saveRate: 0,
+      followRate: 0,
+    }), {
+      views: 0,
+      likes: 0,
+      saves: 0,
+      comments: 0,
+      shares: 0,
+      follows: 0,
+      engagementRate: 0,
+      saveRate: 0,
+      followRate: 0,
+    })
+    totals.engagementRate = ratio(totals.likes + totals.saves + totals.comments + totals.shares, totals.views)
+    totals.saveRate = ratio(totals.saves, totals.views)
+    totals.followRate = ratio(totals.follows, totals.views)
+    return {
+      itemId,
+      channels,
+      totals,
+      snapshotCount: snapshots.length,
+      note: '按渠道取最新一条累计数据计算互动率；样本不足时只做方向参考。',
+    }
+  }
+
+  saveGeneratedImage(image: GeneratedImage): void {
+    this.db
+      .prepare(
+        `INSERT INTO generated_images(id, item_id, production_id, kind, image_index, prompt, caption, url, model, created_at)
+         VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           prompt = excluded.prompt,
+           caption = excluded.caption,
+           url = excluded.url,
+           model = excluded.model`,
+      )
+      .run(
+        image.id,
+        image.itemId,
+        image.productionId ?? null,
+        image.kind,
+        image.index ?? null,
+        image.prompt,
+        image.caption ?? null,
+        image.url,
+        image.model,
+        image.createdAt,
+      )
+  }
+
+  generatedImages(itemId: string): GeneratedImage[] {
+    const rows = this.db
+      .prepare('SELECT * FROM generated_images WHERE item_id = ? ORDER BY created_at DESC')
+      .all(itemId) as unknown as GeneratedImageRow[]
+    return rows.map(row => ({
+      id: row.id,
+      itemId: row.item_id,
+      productionId: row.production_id ?? undefined,
+      kind: row.kind === 'cover' ? 'cover' : 'image',
+      ...(row.image_index !== null ? { index: row.image_index } : {}),
+      prompt: row.prompt,
+      caption: row.caption ?? undefined,
+      url: row.url,
+      model: row.model,
+      createdAt: row.created_at,
+    }))
   }
 
   savePublishJob(job: PublishJob): void {

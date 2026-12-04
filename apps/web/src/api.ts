@@ -10,7 +10,14 @@ import type {
   CollectRunSummary,
   DeviceInfo,
   ExportResult,
+  GeneratedImage,
+  ImageGenerationInput,
+  ImageProviderConfig,
+  ImageProviderInput,
   LocalRuntimeInfo,
+  PerformanceReport,
+  PerformanceSnapshot,
+  PerformanceSnapshotInput,
   ProductionState,
   ProviderConfig,
   ProviderInput,
@@ -226,6 +233,20 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(input),
     }),
+  imageProvider: () => request<{ provider: ImageProviderConfig }>('/api/image-provider'),
+  saveImageProvider: (input: ImageProviderInput) =>
+    request<{ provider: ImageProviderConfig }>('/api/image-provider', {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+  testImageProvider: () =>
+    request<{ ok: boolean; latencyMs: number; detail: string }>('/api/image-provider/test', { method: 'POST' }),
+  images: (itemId: string) => request<{ images: GeneratedImage[] }>(`/api/images/${itemId}`),
+  generateImage: (input: ImageGenerationInput) =>
+    request<{ image: GeneratedImage }>('/api/images/generate', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
   generateChannels: (itemId: string) =>
     request<{ drafts: ChannelDraftRecord[] }>('/api/channels/generate', {
       method: 'POST',
@@ -237,6 +258,15 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify(patch),
     }),
+  performance: (itemId: string) =>
+    request<{ snapshots: PerformanceSnapshot[]; report: PerformanceReport }>(`/api/performance/${itemId}`),
+  savePerformance: (input: PerformanceSnapshotInput) =>
+    request<{ snapshot: PerformanceSnapshot; report: PerformanceReport }>('/api/performance', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  deletePerformance: (id: string) =>
+    request<{ ok: boolean }>(`/api/performance/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   exportPackage: (itemId: string) =>
     request<ExportResult>('/api/export', {
       method: 'POST',

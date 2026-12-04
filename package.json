@@ -1,6 +1,6 @@
 {
   "name": "inspiration-writer",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "灵感写手（Inspiration Writer）——本地优先的 AI 自媒体创作工作台：灵感、成稿、审稿、排期。",
   "type": "module",
@@ -17,6 +17,7 @@
     "dev:web": "pnpm --filter @iw/web dev",
     "dev:server": "pnpm --filter @iw/server dev",
     "benchmark:content": "node scripts/ab-content-benchmark.mjs",
+    "benchmark:content:multi": "node scripts/ab-content-multimodel.mjs",
     "release:check": "node scripts/check-release-version.mjs",
     "release:mac": "pnpm --filter @iw/web build && pnpm --filter @iw/desktop dist:mac:unsigned",
     "release:mac:signed": "pnpm --filter @iw/web build && pnpm --filter @iw/desktop dist:mac"

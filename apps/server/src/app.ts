@@ -12,6 +12,10 @@ import type {
   ByokProfileInput,
   CollectRunLog,
   CollectRunSummary,
+  ImageGenerationInput,
+  ImageProviderInput,
+  PerformanceSnapshot,
+  PerformanceSnapshotInput,
   ProviderInput,
   Settings,
   TopicSourceId,
@@ -19,10 +23,12 @@ import type {
   User,
 } from '@iw/shared'
 import { TOPIC_TRACKS } from '@iw/shared'
+import { CHANNEL_PROFILES } from '@iw/channels'
 import { Store } from './store.ts'
 import { SecretStore } from './secrets.ts'
 import { ProductionManager } from './production.ts'
 import { ChannelService } from './channels.ts'
+import { ImageService } from './images.ts'
 import { EmailError, type EmailPurpose, type EmailService } from './email.ts'
 import { detectLocalRuntimes, testLocalRuntime } from './local-runtimes.ts'
 import { collectTopics, importTopicFromUrl } from './collector.ts'
@@ -33,6 +39,7 @@ interface AppOptions {
   secrets: SecretStore
   production: ProductionManager
   channels: ChannelService
+  images: ImageService
   email: EmailService
   staticDir?: string
 }
@@ -72,6 +79,19 @@ function isTopicSource(value: unknown): value is TopicSourceId {
   return typeof value === 'string' && (TOPIC_SOURCE_IDS as string[]).includes(value)
 }
 
+function metricValue(value: unknown): number {
+  const numeric = typeof value === 'number' ? value : Number(value)
+  return Number.isFinite(numeric) ? Math.max(0, Math.min(1_000_000_000_000, Math.round(numeric))) : 0
+}
+
+function performanceTime(value: unknown): string {
+  if (typeof value === 'string' && value.trim()) {
+    const parsed = new Date(value)
+    if (!Number.isNaN(parsed.getTime())) return parsed.toISOString()
+  }
+  return new Date().toISOString()
+}
+
 function collectStatus(failedSources: number, added: number): CollectRunSummary['status'] {
   if (failedSources === 0) return 'done'
   return added > 0 ? 'partial' : 'failed'
@@ -104,7 +124,7 @@ function emailErrorResponse(c: Context, error: unknown) {
   return c.json({ error: 'EMAIL_FAILED', message: '邮件验证失败，请稍后重试' }, 500)
 }
 
-export function createApp({ store, secrets, production, channels, email: emailService, staticDir }: AppOptions) {
+export function createApp({ store, secrets, production, channels, images, email: emailService, staticDir }: AppOptions) {
   const app = new Hono<{ Variables: Variables }>()
 
   app.use('/api/*', async (c, next) => {
@@ -511,6 +531,38 @@ export function createApp({ store, secrets, production, channels, email: emailSe
     return c.json(result)
   })
 
+  app.get('/api/image-provider', c => c.json({ provider: secrets.imageProvider() }))
+
+  app.put('/api/image-provider', async c => {
+    const body = await c.req.json().catch(() => ({})) as ImageProviderInput
+    try {
+      return c.json({ provider: secrets.saveImageProvider(body) })
+    } catch (error) {
+      return c.json({ error: 'INVALID_IMAGE_PROVIDER', message: error instanceof Error ? error.message : '保存图片模型失败' }, 400)
+    }
+  })
+
+  app.post('/api/image-provider/test', async c => {
+    return c.json(await images.test())
+  })
+
+  app.get('/api/images/:itemId', c => c.json({ images: images.list(c.req.param('itemId')) }))
+
+  app.post('/api/images/generate', async c => {
+    const body = await c.req.json().catch(() => ({})) as ImageGenerationInput
+    if (!body.itemId || !body.prompt?.trim()) {
+      return c.json({ error: 'INVALID_IMAGE_REQUEST', message: '缺少内容 ID 或图片提示词' }, 400)
+    }
+    const item = store.loadState().items.find(row => row.id === body.itemId)
+    if (!item) return c.json({ error: 'ITEM_NOT_FOUND', message: '找不到这条内容' }, 404)
+    try {
+      return c.json({ image: await images.generate(body) })
+    } catch (error) {
+      const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : 'IMAGE_GENERATION_FAILED'
+      return c.json({ error: code, message: error instanceof Error ? error.message : '图片生成失败' }, code === 'IMAGE_MODEL_NOT_CONFIGURED' || code === 'IMAGE_PROMPT_EMPTY' ? 400 : 502)
+    }
+  })
+
   app.post('/api/produce', async c => {
     const body = await c.req.json().catch(() => ({})) as {
       itemId?: string
@@ -801,6 +853,48 @@ export function createApp({ store, secrets, production, channels, email: emailSe
     } catch (error) {
       return c.json({ error: 'CHANNEL_UPDATE_FAILED', message: error instanceof Error ? error.message : '保存失败' }, 404)
     }
+  })
+
+  app.get('/api/performance/:itemId', c => {
+    const itemId = c.req.param('itemId')
+    return c.json({
+      snapshots: store.performanceSnapshots(itemId),
+      report: store.performanceReport(itemId),
+    })
+  })
+
+  app.post('/api/performance', async c => {
+    const body = await c.req.json().catch(() => ({})) as PerformanceSnapshotInput
+    if (!body.itemId || !body.channel) {
+      return c.json({ error: 'INVALID_PERFORMANCE', message: '缺少内容 ID 或渠道' }, 400)
+    }
+    const item = store.loadState().items.find(row => row.id === body.itemId)
+    if (!item) return c.json({ error: 'ITEM_NOT_FOUND', message: '找不到这条内容' }, 404)
+    const profile = CHANNEL_PROFILES[body.channel as keyof typeof CHANNEL_PROFILES]
+    const now = new Date().toISOString()
+    const production = store.latestProduction(body.itemId)
+    const snapshot: PerformanceSnapshot = {
+      id: `perf_${Date.now().toString(36)}${randomBytes(4).toString('hex')}`,
+      itemId: body.itemId,
+      ...(body.productionId || production?.id ? { productionId: body.productionId || production?.id } : {}),
+      channel: body.channel,
+      label: body.label?.trim().slice(0, 40) || profile?.label || body.channel,
+      ...(body.url?.trim() ? { url: body.url.trim().slice(0, 500) } : {}),
+      views: metricValue(body.views),
+      likes: metricValue(body.likes),
+      saves: metricValue(body.saves),
+      comments: metricValue(body.comments),
+      shares: metricValue(body.shares),
+      follows: metricValue(body.follows),
+      capturedAt: performanceTime(body.capturedAt),
+      createdAt: now,
+    }
+    store.savePerformanceSnapshot(snapshot)
+    return c.json({ snapshot, report: store.performanceReport(body.itemId) })
+  })
+
+  app.delete('/api/performance/:id', c => {
+    return c.json({ ok: store.deletePerformanceSnapshot(c.req.param('id')) })
   })
 
   app.post('/api/export', async c => {
