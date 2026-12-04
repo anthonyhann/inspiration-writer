@@ -136,6 +136,46 @@ export interface ProviderInput {
   profileId?: string
 }
 
+export interface ImageProviderConfig {
+  baseUrl: string
+  model: string
+  apiKeyMasked: string
+  configured: boolean
+  size?: string
+  detail: string
+}
+
+export interface ImageProviderInput {
+  baseUrl: string
+  model: string
+  apiKey?: string
+  size?: string
+}
+
+export interface ImageGenerationInput {
+  itemId: string
+  productionId?: string
+  kind: 'cover' | 'image'
+  index?: number
+  prompt: string
+  caption?: string
+  aspectRatio?: string
+  size?: string
+}
+
+export interface GeneratedImage {
+  id: string
+  itemId: string
+  productionId?: string
+  kind: 'cover' | 'image'
+  index?: number
+  prompt: string
+  caption?: string
+  url: string
+  model: string
+  createdAt: string
+}
+
 export interface LocalModelOption {
   id: string
   label: string
@@ -288,6 +328,7 @@ export interface ProductionMetrics {
   panelError?: string
   repairApplied: number
   repairRejected: number
+  repairRounds?: number
 }
 
 export interface ReviewJudgeResult {
@@ -375,6 +416,7 @@ export interface ProductionPlan {
     applied: number
     patches: ContentPatch[]
     rejected: RejectedContentPatch[]
+    rounds?: number
   }
   characters?: string
   images: ProductionImagePlan[]
@@ -401,6 +443,61 @@ export interface ChannelDraftRecord {
   engine: string
   degraded: boolean
   updatedAt: string
+}
+
+export interface PerformanceSnapshotInput {
+  itemId: string
+  productionId?: string
+  channel: string
+  label?: string
+  url?: string
+  views?: number
+  likes?: number
+  saves?: number
+  comments?: number
+  shares?: number
+  follows?: number
+  capturedAt?: string
+}
+
+export interface PerformanceSnapshot {
+  id: string
+  itemId: string
+  productionId?: string
+  channel: string
+  label: string
+  url?: string
+  views: number
+  likes: number
+  saves: number
+  comments: number
+  shares: number
+  follows: number
+  capturedAt: string
+  createdAt: string
+}
+
+export interface PerformanceChannelSummary {
+  channel: string
+  label: string
+  views: number
+  likes: number
+  saves: number
+  comments: number
+  shares: number
+  follows: number
+  engagementRate: number
+  saveRate: number
+  followRate: number
+  latestAt: string
+}
+
+export interface PerformanceReport {
+  itemId: string
+  channels: PerformanceChannelSummary[]
+  totals: Omit<PerformanceChannelSummary, 'channel' | 'label' | 'latestAt'>
+  snapshotCount: number
+  note: string
 }
 
 export interface ExportResult {

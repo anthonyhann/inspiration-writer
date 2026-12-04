@@ -21,7 +21,7 @@ export function QuickDraftModal({ item, format, styleId, onClose, onStarted }: Q
   const [withTitle, setWithTitle] = useState(true)
   const [withScript, setWithScript] = useState(true)
   const [withStoryboard, setWithStoryboard] = useState(true)
-  const [withImages] = useState(false)
+  const [withImages, setWithImages] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -74,10 +74,10 @@ export function QuickDraftModal({ item, format, styleId, onClose, onStarted }: Q
             <span className="qd-label">{format === 'script' ? '口播脚本' : '正文文章'}</span>
             <span className="qd-meta">{withScript ? (format === 'script' ? '直接可拍' : '直接可发') : '只出策划'}</span>
           </button>
-          <button className="qd-option" type="button" aria-pressed={withImages} disabled title="接入生图模型后可用">
+          <button className="qd-option" type="button" aria-pressed={withImages} onClick={() => setWithImages(value => !value)} disabled={busy} title="成稿后按配图规划调用 AI 图片模型">
             <span className="qd-check">{withImages ? <Icon name="check" size={11} /> : null}</span>
             <span className="qd-label">封面和配图</span>
-            <span className="qd-meta">0/3 · 生图待接入</span>
+            <span className="qd-meta">{withImages ? '3 张 · 成稿后可 AI 生图' : '这次不规划'}</span>
           </button>
           <button className="qd-option" type="button" aria-pressed={withStoryboard} onClick={() => setWithStoryboard(value => !value)} disabled={busy}>
             <span className="qd-check">{withStoryboard ? <Icon name="check" size={11} /> : null}</span>

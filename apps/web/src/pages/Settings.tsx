@@ -4,6 +4,7 @@ import type {
   BackupInfo,
   ByokProfile,
   DeviceInfo,
+  ImageProviderConfig,
   LocalRuntimeId,
   LocalRuntimeInfo,
   ModelPurpose,
@@ -64,6 +65,15 @@ export function SettingsPage() {
     name: '默认连接',
   })
   const [profiles, setProfiles] = useState<ByokProfile[]>([])
+  const [imageProvider, setImageProvider] = useState<ImageProviderConfig | null>(null)
+  const [imageForm, setImageForm] = useState({
+    baseUrl: '',
+    model: '',
+    apiKey: '',
+    size: '',
+  })
+  const [imageResult, setImageResult] = useState('')
+  const [imageBusy, setImageBusy] = useState(false)
   const [emailStatus, setEmailStatus] = useState<{
     provider: string
     delivery: 'email' | 'console'
@@ -103,7 +113,7 @@ export function SettingsPage() {
 
   async function load() {
     try {
-      const [settingsResult, snapshotResult, devicesResult, providerResponse, backupsResult, profilesResult, emailResult] = await Promise.all([
+      const [settingsResult, snapshotResult, devicesResult, providerResponse, backupsResult, profilesResult, emailResult, imageResponse] = await Promise.all([
         api.settings(),
         api.snapshot(),
         api.devices(),
@@ -111,6 +121,7 @@ export function SettingsPage() {
         api.backups(),
         api.profiles().catch(() => ({ profiles: [] as ByokProfile[] })),
         api.emailStatus().catch(() => ({ email: null })),
+        api.imageProvider().catch(() => ({ provider: null as ImageProviderConfig | null })),
       ])
       setSettings(settingsResult.settings)
       applyPreferences(settingsResult.settings)
@@ -119,6 +130,15 @@ export function SettingsPage() {
       setProvider(providerResponse.provider)
       setBackups(backupsResult.backups)
       setProfiles(profilesResult.profiles)
+      setImageProvider(imageResponse.provider)
+      if (imageResponse.provider?.configured) {
+        setImageForm({
+          baseUrl: imageResponse.provider.baseUrl,
+          model: imageResponse.provider.model,
+          apiKey: '',
+          size: imageResponse.provider.size ?? '',
+        })
+      }
       setEmailStatus(emailResult.email)
       setProviderMode(providerResponse.provider.mode)
       if (providerResponse.provider.mode === 'api' && providerResponse.provider.baseUrl) {
@@ -344,6 +364,40 @@ export function SettingsPage() {
       setProviderResult(cause instanceof ApiError ? cause.message : '测试失败')
     } finally {
       setTestingProvider(false)
+    }
+  }
+
+  async function saveImageProvider() {
+    setImageBusy(true)
+    setImageResult('')
+    try {
+      const result = await api.saveImageProvider({
+        baseUrl: imageForm.baseUrl,
+        model: imageForm.model,
+        apiKey: imageForm.apiKey || undefined,
+        size: imageForm.size.trim() || undefined,
+      })
+      setImageProvider(result.provider)
+      setImageForm(current => ({ ...current, apiKey: '' }))
+      setImageResult('图片模型已保存；Key 只写本机 600 文件，不回显。')
+      flash('图片模型已保存')
+    } catch (cause) {
+      setImageResult(cause instanceof ApiError ? cause.message : '图片模型保存失败')
+    } finally {
+      setImageBusy(false)
+    }
+  }
+
+  async function testImageProvider() {
+    setImageBusy(true)
+    setImageResult('正在测试图片端点…')
+    try {
+      const result = await api.testImageProvider()
+      setImageResult(`${result.ok ? '已连通' : '连接失败'} · ${result.latencyMs}ms · ${result.detail}`)
+    } catch (cause) {
+      setImageResult(cause instanceof ApiError ? cause.message : '测试失败')
+    } finally {
+      setImageBusy(false)
     }
   }
 
@@ -917,6 +971,42 @@ export function SettingsPage() {
                     </div>
                     {providerResult ? <p className="hint mt-2">{providerResult}</p> : null}
                   </div>
+
+                  <div className="rule" style={{ margin: '14px 0' }} />
+
+                  <div className="conn-section">
+                    <div className="conn-hd">
+                      <b>图片模型（BYOK）</b>
+                      <span className="hint">OpenAI 兼容 /images/generations</span>
+                      <span className="right mono" style={{ fontSize: 9, color: 'var(--ink-4)' }}>
+                        {imageProvider?.configured ? '已就绪' : '未配置'}
+                      </span>
+                    </div>
+                    <div className="conn-form-grid">
+                      <div className="field">
+                        <label htmlFor="image-base">Base URL</label>
+                        <input className="input input--sm" id="image-base" value={imageForm.baseUrl} onChange={event => setImageForm({ ...imageForm, baseUrl: event.target.value })} placeholder="https://api.openai.com/v1" />
+                      </div>
+                      <div className="field">
+                        <label htmlFor="image-model">图片模型</label>
+                        <input className="input input--sm" id="image-model" value={imageForm.model} onChange={event => setImageForm({ ...imageForm, model: event.target.value })} placeholder="gpt-image-1 / 方舟图片模型" />
+                      </div>
+                      <div className="field">
+                        <label htmlFor="image-key">API Key</label>
+                        <input className="input input--sm" id="image-key" type="password" value={imageForm.apiKey} onChange={event => setImageForm({ ...imageForm, apiKey: event.target.value })} placeholder={imageProvider?.apiKeyMasked || 'sk-...'} autoComplete="off" />
+                      </div>
+                      <div className="field">
+                        <label htmlFor="image-size">尺寸（选填）</label>
+                        <input className="input input--sm" id="image-size" value={imageForm.size} onChange={event => setImageForm({ ...imageForm, size: event.target.value })} placeholder="1536x1024 / 1024x1536" />
+                      </div>
+                    </div>
+                    <div className="row mt-2" style={{ gap: 6, flexWrap: 'wrap' }}>
+                      <button className="btn btn-secondary btn-sm" type="button" onClick={() => void testImageProvider()} disabled={imageBusy}>{imageBusy ? '测试中…' : '测试已保存配置'}</button>
+                      <button className="btn btn-primary btn-sm" type="button" onClick={() => void saveImageProvider()} disabled={imageBusy}>保存图片模型</button>
+                      <span className="hint">未配置时仍可使用本地 SVG 封面；配置后写稿台可调用 AI 生图。</span>
+                    </div>
+                    {imageResult ? <p className="hint mt-2">{imageResult}</p> : null}
+                  </div>
                 </div>
               </div>
 
@@ -1007,9 +1097,9 @@ export function SettingsPage() {
                 </div>
               </div>
               <div className="card set-card mt-3">
-                <div className="set-hd"><h2>关于</h2><span className="right mono" style={{ fontSize: 8.5, color: 'var(--ink-4)' }}>v0.3.0 · 桌面版</span></div>
+                <div className="set-hd"><h2>关于</h2><span className="right mono" style={{ fontSize: 8.5, color: 'var(--ink-4)' }}>v0.4.0 · 桌面版</span></div>
                 <div className="set-bd">
-                  <p className="hint" style={{ lineHeight: 1.7 }}>灵感写手 0.3.0 · 桌面工作台，账号与数据都保存在本机。项目许可 FSL-1.1-MIT。竞品只做功能参照，界面与文案均为自研。</p>
+                  <p className="hint" style={{ lineHeight: 1.7 }}>灵感写手 0.4.0 · 桌面工作台，账号与数据都保存在本机。项目许可 FSL-1.1-MIT。竞品只做功能参照，界面与文案均为自研。</p>
                   <div className="row mt-2" style={{ gap: 6, flexWrap: 'wrap' }}><button className="btn btn-secondary btn-sm" type="button" onClick={() => void checkUpdates()} disabled={checkingUpdate}>{checkingUpdate ? '检查中…' : '检查更新'}</button>{updateAvailable ? <button className="btn btn-primary btn-sm" type="button" onClick={() => void installUpdate()}>安装更新</button> : null}{updateStatus ? <span className="hint">{updateStatus}</span> : null}</div>
                 </div>
               </div>

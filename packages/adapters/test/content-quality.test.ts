@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { applyContentPatches, assessContentQuality, buildFallbackBlueprint, sanitizePublishableContent } from '@iw/shared'
+import { applyContentPatches, assessContentQuality, buildFallbackBlueprint, sanitizePublishableContent, softenUnsupportedScenes } from '@iw/shared'
 import {
   channelSystemPrompt,
   channelUserPrompt,
@@ -73,6 +73,8 @@ test('内容质检：强稿得分高于模板稿，并能识别 AI 腔和策划�
   })
 
   assert.ok(strong.score > weak.score, `强稿 ${strong.score} 应高于弱稿 ${weak.score}`)
+  assert.ok(strong.passed, `强稿应达到 85 分发布线，实际 ${strong.score}`)
+  assert.ok(strong.score >= 85, `强稿应达到 85 分，实际 ${strong.score}`)
   assert.equal(weak.passed, false)
   assert.ok(weak.issues.some(issue => issue.code === 'jargon'))
   assert.ok(weak.issues.some(issue => issue.code === 'ai-flip' || issue.code === 'ai-list'))
@@ -107,6 +109,24 @@ test('成稿清洗：配图规划、备选标题与画面提示不进入最终�
   assert.match(clean, /正文第二段/)
   const meta = sanitizePublishableContent('第一句保留。素材里提到两次验收，这句是中间引用。第二句保留。')
   assert.equal(meta, '第一句保留。第二句保留。')
+})
+
+test('事实纪律：未支持的时间场景在终稿前被中性化', () => {
+  const text = strongDraft.replace('收藏夹里', '周一收藏夹里')
+  const context = {
+    format: 'article' as const,
+    platform: '公众号',
+    title: '工具越多，产出越慢：你缺的是一条能验收的流程',
+    source: '收藏夹里有很多 AI 工具，但工作仍要复制粘贴、改格式和重写。先固定输入、交付物、验收标准和回退路径。用三周记录返工。',
+    facts: Array.from({ length: 6 }, () => ({ claim: '素材中的具体事实' })),
+  }
+  const before = assessContentQuality(text, context)
+  assert.ok(before.issues.some(issue => issue.code === 'unsupported-scene'))
+  const softened = softenUnsupportedScenes(text, before)
+  assert.doesNotMatch(softened, /周一/)
+  const after = assessContentQuality(softened, context)
+  assert.ok(after.score >= before.score, `${after.score} 不应低于 ${before.score}`)
+  assert.ok(!after.issues.some(issue => issue.code === 'unsupported-scene'))
 })
 
 test('创作提示词：策略字段进入事实与文风两遍，终审带质检问题', () => {
@@ -155,6 +175,8 @@ test('创作提示词：策略字段进入事实与文风两遍，终审带质�
   assert.match(style, /内容蓝图/)
   assert.match(style, /问题不在工具数量/)
   assert.match(style, /s1/)
+  assert.match(style, /钩子候选/)
+  assert.match(style, /标题候选/)
   assert.match(style, /不要附加“配图规划”/)
   assert.match(styleSystemPrompt(), /## 镜头 01/)
 

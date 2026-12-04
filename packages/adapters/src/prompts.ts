@@ -63,6 +63,8 @@ export function styleSystemPrompt(): string {
 
 export function styleUserPrompt(input: StyleInput): string {
   const shots = input.factPass.shots ?? []
+  const hooks = input.factPass.blueprint?.hooks.slice(0, 3) ?? []
+  const titles = input.factPass.blueprint?.titles.slice(0, 3) ?? []
   return [
     `标题：${input.title}`,
     input.platform ? `目标渠道：${input.platform}` : '',
@@ -80,6 +82,12 @@ export function styleUserPrompt(input: StyleInput): string {
       ? `内容策略：${JSON.stringify(input.factPass.blueprint?.strategy ?? input.strategy, null, 2)}`
       : '',
     blueprintForPrompt(input.factPass.blueprint),
+    hooks.length
+      ? `钩子候选（只选最贴合正文的一条，不要全部照抄）：${hooks.map(hook => `${hook.text}（${hook.mechanism}）`).join('；')}`
+      : '',
+    titles.length
+      ? `标题候选（正文必须兑现最终标题）：${titles.map(title => `${title.text}（${title.mechanism}）`).join('；')}`
+      : '',
     `事实卡：${JSON.stringify(input.factPass.facts, null, 2)}`,
     `大纲：${input.factPass.outline.join('\n')}`,
     shots.length ? `分镜计划：${JSON.stringify(shots, null, 2)}` : '',
@@ -92,6 +100,7 @@ export function styleUserPrompt(input: StyleInput): string {
             ? `总时长约 ${input.durationSeconds} 秒，中文口播按每秒 7-8 字控制，总字数约 ${Math.round(input.durationSeconds * 7.5)} 字。信息密度要与时长匹配，不能过长或明显不足。`
             : '',
           input.opening ? `第一镜第一句必须原样使用：“${input.opening}”。` : '',
+          hooks.length ? '第一镜口播优先使用最合适的钩子候选，不要逐条罗列。' : '',
           input.factPass.blueprint?.sections.length
             ? `分镜画面可以调整，但每镜口播必须按蓝图 section 顺序推进：${input.factPass.blueprint.sections.map(section => section.heading).join(' → ')}。`
             : '',

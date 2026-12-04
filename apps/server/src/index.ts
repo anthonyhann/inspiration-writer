@@ -3,6 +3,7 @@ import { serve } from '@hono/node-server'
 import { createApp } from './app.ts'
 import { ChannelService } from './channels.ts'
 import { EmailService } from './email.ts'
+import { ImageService } from './images.ts'
 import { ProductionManager } from './production.ts'
 import { SecretStore } from './secrets.ts'
 import { Store } from './store.ts'
@@ -26,7 +27,8 @@ export async function startServer({ dataDir, port = 7380, staticDir }: StartOpti
   const production = new ProductionManager(store, secrets)
   const channels = new ChannelService(store, secrets)
   const email = new EmailService(store)
-  const app = createApp({ store, secrets, production, channels, email, staticDir })
+  const images = new ImageService(store, secrets)
+  const app = createApp({ store, secrets, production, channels, images, email, staticDir })
   const server = serve({ fetch: app.fetch, hostname: '127.0.0.1', port })
   await once(server, 'listening')
   const address = server.address()

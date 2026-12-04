@@ -114,6 +114,24 @@ export function sanitizePublishableContent(value: string): string {
     .trim()
 }
 
+export function softenUnsupportedScenes(text: string, quality?: ContentQualityReport): string {
+  const issue = quality?.issues.find(item => item.code === 'unsupported-scene')
+  if (!issue) return text
+  const match = issue.message.match(/：(.+)$/)
+  if (!match) return text
+  const details = match[1]
+    .split('、')
+    .map(detail => detail.trim())
+    .filter(Boolean)
+  let next = text
+  for (const detail of details) {
+    if (!next.includes(detail)) continue
+    const replacement = /^(周[一二三四五六日]|上午|下午|凌晨|昨天晚上)/.test(detail) ? '最近' : '之前'
+    next = next.split(detail).join(replacement)
+  }
+  return next
+}
+
 function paragraphsOf(text: string): string[] {
   return text
     .split(/\n{2,}/)
@@ -123,7 +141,12 @@ function paragraphsOf(text: string): string[] {
 
 function contentParagraphs(text: string): string[] {
   return paragraphsOf(text)
-    .filter(paragraph => !/^#{1,6}\s/.test(paragraph))
+    .flatMap(paragraph => {
+      if (!/^#{2,4}\s/.test(paragraph)) return [paragraph]
+      const body = paragraph.split('\n').slice(1).join('\n').trim()
+      return body ? [body] : []
+    })
+    .filter(paragraph => !/^#\s/.test(paragraph))
     .filter(paragraph => !/^---+$/.test(paragraph))
 }
 
@@ -250,12 +273,14 @@ function hasStrategyText(strategy: ContentStrategy | undefined): boolean {
 }
 
 function hookScore(clean: string, context: ContentQualityContext): number {
-  const lead = contentParagraphs(clean)[0] ?? ''
+  const lead = contentParagraphs(clean)
+    .filter(paragraph => !/^>\s*(口播脚本|脚本|视频|文章)/.test(paragraph))[0] ?? ''
   let score = 5
   if (lead.length >= 18 && lead.length <= 110) score += 1
   if (lead.length > 150) score -= 1
-  if (/^(大家好|今天聊聊|随着|在当今|最近|很多人)/.test(lead)) score -= 1.5
-  if (/为什么|却|反而|越.+越|没变|卡住|代价|问题|以为|不再/.test(lead)) score += 2
+  if (/^(大家好|今天聊聊|随着|在当今|很多人)/.test(lead)) score -= 1.5
+  if (/^最近(?:很多|总是|经常|大家|身边|网上)/.test(lead)) score -= 1.5
+  if (/为什么|却|反而|还是|越.+越|没变|卡住|代价|问题|以为|不再/.test(lead)) score += 2
   if (/\d|周[一二三四五六日]|凌晨|上午|下午|“|「|具体|明明/.test(lead)) score += 1
   if (context.opening && lead.includes(context.opening.slice(0, 8))) score += 1
   if (hasStrategyText(context.strategy)) score += 0.5
@@ -264,7 +289,7 @@ function hookScore(clean: string, context: ContentQualityContext): number {
 
 function insightScore(clean: string, context: ContentQualityContext): number {
   let score = 5
-  if (/问题不|关键|本质|真正|判断|原因|代价|取舍|边界|换个角度|核心/.test(clean)) score += 2
+  if (/问题不|关键|本质|真正|判断|原因|代价|取舍|边界|换个角度|核心|卡点|验收线|流水线|之所以/.test(clean)) score += 2
   if (/因为|所以|意味着|结果|不是工具|不是数量/.test(clean)) score += 1
   if (hasStrategyText(context.strategy)) score += 1.5
   if (context.strategy?.counterpoint && /边界|反例|不适用|例外|反对/.test(clean)) score += 0.5
@@ -276,7 +301,7 @@ function specificityScore(clean: string, context: ContentQualityContext): number
   let score = 3
   const numbers = clean.match(/\d+(?:\.\d+)?%?/g)?.length ?? 0
   score += Math.min(2.5, numbers * 0.5)
-  const concrete = clean.match(/文档|表格|聊天框|流程卡|截图|收藏夹|办公|手机|电脑|邮件|会议|周[一二三四五六日]|小时|分钟/g)?.length ?? 0
+  const concrete = clean.match(/文档|表格|聊天框|流程卡|截图|收藏夹|办公|手机|电脑|邮件|会议|流程|验收|交付|复盘|输入|回退|固定|标准|周[一二三四五六日]|小时|分钟/g)?.length ?? 0
   score += Math.min(2, concrete * 0.35)
   score += Math.min(2, Math.floor((context.facts?.length ?? 0) / 2))
   if (/[“「][^”」]{2,}[”」]|说[：:]/.test(clean)) score += 1
@@ -315,10 +340,11 @@ function structureScore(clean: string, context: ContentQualityContext): number {
 }
 
 function credibilityScore(clean: string, context: ContentQualityContext, issues: ContentQualityIssue[]): number {
-  let score = 4
-  score += Math.min(2.5, Math.floor((context.facts?.length ?? 0) / 2))
+  let score = 5.5
+  score += Math.min(2.5, (context.facts?.length ?? 0) * 0.3)
   if (HEDGE_WORDS.test(clean)) score += 1
   if (!ABSOLUTE_WORDS.test(clean)) score += 1
+  if (/边界|反例|不适用|例外|不普遍|只适合|取决于/.test(clean)) score += 1
   if (/朋友告诉我|我认识一个|有个朋友|我有个同事/.test(clean)) {
     score -= 1
     issues.push({ level: 'warn', code: 'unverified-case', message: '出现没有材料来源的他人案例' })
@@ -347,7 +373,7 @@ function credibilityScore(clean: string, context: ContentQualityContext, issues:
 function emotionScore(clean: string): number {
   let score = 4.5
   if ((clean.match(/你/g)?.length ?? 0) >= 3) score += 1
-  if (/但|却|反而|代价|害怕|焦虑|不甘|尴尬|放心|后悔|卡住/.test(clean)) score += 1.5
+  if (/但|却|反而|代价|害怕|焦虑|不甘|尴尬|放心|后悔|卡住|还是|返工|重做|说不清/.test(clean)) score += 1.5
   if (/！|？|!|\?/.test(clean)) score += 0.5
   if (/之前|后来|以前|现在|从.+到/.test(clean)) score += 1
   if (/如果你|当你在|想象一下/.test(clean)) score += 0.5
@@ -398,6 +424,7 @@ function ctaScore(clean: string, issues: ContentQualityIssue[]): number {
   if (ACTION_WORDS.test(tail)) score += 2
   if (/今天|下一次|现在|先拿|只拿|第一步/.test(tail)) score += 1
   if (/标准|判断|合格|不合格|如果.+就/.test(tail)) score += 1
+  if (/挑|四行|清单/.test(tail)) score += 1
   if (/让我们一起|未来可期|希望对你有帮助|点赞关注/.test(tail)) {
     score -= 1.5
     issues.push({ level: 'warn', code: 'generic-cta', message: '结尾是泛化口号，缺少具体下一步' })

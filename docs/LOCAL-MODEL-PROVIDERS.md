@@ -18,6 +18,10 @@
 Multica：检测到，但它是 agent 调度器，不是模型 completion API。
 ```
 
+图片模型是独立配置：设置 › 模型连接 › 图片模型（BYOK）。它调用 OpenAI 兼容
+`/images/generations`，不占用文字模型配档；生成文件写本机
+`data/files/generated/`。详见 [图片模型接入](./IMAGE-GENERATION.md)。
+
 ### API 直连
 
 - 设置页只保留一套「自定义 OpenAI 兼容」配置，不再为 DeepSeek / 豆包各建一条通道。
