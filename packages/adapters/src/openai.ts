@@ -14,7 +14,20 @@ import {
   styleUserPrompt,
 } from './prompts.ts'
 import { ModelError, type ApiLlmConfig, type ChannelDraft, type ChannelInput, type Fact, type FactInput, type FactPass, type HealthResult, type LlmAdapter, type PanelReviewInput, type PlannedImage, type PlannedShot, type RepairInput, type ReviewInput, type StyleInput } from './types.ts'
-import type { ContentPatch, ReviewJudgeResult, ReviewPanelReport } from '@iw/shared'
+import { buildFallbackBlueprint } from '@iw/shared'
+import type {
+  BlueprintSection,
+  BlueprintSectionRole,
+  ContentBlueprint,
+  ContentCandidate,
+  ContentClaim,
+  ContentClaimConfidence,
+  ContentClaimType,
+  ContentPatch,
+  ContentStrategy,
+  ReviewJudgeResult,
+  ReviewPanelReport,
+} from '@iw/shared'
 
 type FetchLike = typeof fetch
 
@@ -172,6 +185,164 @@ function cleanStrategy(value: unknown): FactPass['strategy'] {
   }
 }
 
+const CLAIM_TYPES: ContentClaimType[] = ['given', 'inferred', 'hypothesis', 'external']
+const CLAIM_CONFIDENCE: ContentClaimConfidence[] = ['high', 'medium', 'low']
+const SECTION_ROLES: BlueprintSectionRole[] = ['hook', 'tension', 'turn', 'proof', 'payoff', 'action']
+
+function cleanCandidates(value: unknown, max: number): ContentCandidate[] {
+  if (!Array.isArray(value)) return []
+  const seen = new Set<string>()
+  return value
+    .map((item): ContentCandidate | null => {
+      if (typeof item === 'string') {
+        const text = item.trim()
+        return text ? { text: text.slice(0, 120), mechanism: '候选' } : null
+      }
+      if (!item || typeof item !== 'object') return null
+      const row = item as Record<string, unknown>
+      const text = typeof row.text === 'string' ? row.text.trim() : ''
+      if (!text) return null
+      const mechanism = typeof row.mechanism === 'string' ? row.mechanism.trim().slice(0, 40) : ''
+      return { text: text.slice(0, 120), mechanism: mechanism || '候选' }
+    })
+    .filter((item): item is ContentCandidate => Boolean(item))
+    .filter(item => {
+      if (seen.has(item.text)) return false
+      seen.add(item.text)
+      return true
+    })
+    .slice(0, max)
+}
+
+function cleanClaims(value: unknown): ContentClaim[] {
+  if (!Array.isArray(value)) return []
+  return value
+    .map((item, index): ContentClaim | null => {
+      if (!item || typeof item !== 'object') return null
+      const row = item as Record<string, unknown>
+      const text = typeof row.text === 'string' ? row.text.trim() : ''
+      if (!text) return null
+      const type = typeof row.type === 'string' && CLAIM_TYPES.includes(row.type as ContentClaimType)
+        ? row.type as ContentClaimType
+        : 'inferred'
+      const confidence = typeof row.confidence === 'string' && CLAIM_CONFIDENCE.includes(row.confidence as ContentClaimConfidence)
+        ? row.confidence as ContentClaimConfidence
+        : 'medium'
+      const id = typeof row.id === 'string' && row.id.trim() ? row.id.trim().slice(0, 24) : `c${index + 1}`
+      const sourceId = typeof row.sourceId === 'string' ? row.sourceId.trim().slice(0, 60) : undefined
+      const sourceLabel = typeof row.sourceLabel === 'string' ? row.sourceLabel.trim().slice(0, 80) : undefined
+      return {
+        id,
+        text: text.slice(0, 240),
+        type,
+        verified: row.verified === true,
+        confidence,
+        ...(sourceId ? { sourceId } : {}),
+        ...(sourceLabel ? { sourceLabel } : {}),
+      }
+    })
+    .filter((item): item is ContentClaim => Boolean(item))
+    .filter((item, index, rows) => rows.findIndex(row => row.id === item.id) === index)
+    .slice(0, 12)
+}
+
+function cleanBlueprintSections(value: unknown, claims: ContentClaim[], outline: string[]): BlueprintSection[] {
+  if (!Array.isArray(value) || !claims.length) return []
+  const claimIds = new Set(claims.map(claim => claim.id))
+  return value
+    .map((item, index): BlueprintSection | null => {
+      if (!item || typeof item !== 'object') return null
+      const row = item as Record<string, unknown>
+      const heading = typeof row.heading === 'string' ? row.heading.trim() : ''
+      const role = typeof row.role === 'string' && SECTION_ROLES.includes(row.role as BlueprintSectionRole)
+        ? row.role as BlueprintSectionRole
+        : 'proof'
+      const linked = Array.isArray(row.claimIds)
+        ? row.claimIds
+            .filter((id): id is string => typeof id === 'string' && claimIds.has(id.trim()))
+            .map(id => id.trim())
+            .slice(0, 4)
+        : []
+      const fallbackClaim = claims[index % claims.length].id
+      const newInformation = typeof row.newInformation === 'string' ? row.newInformation.trim() : ''
+      const targetChars = typeof row.targetChars === 'number' && Number.isFinite(row.targetChars)
+        ? Math.max(80, Math.min(1200, Math.round(row.targetChars)))
+        : undefined
+      const targetSeconds = typeof row.targetSeconds === 'number' && Number.isFinite(row.targetSeconds)
+        ? Math.max(1, Math.min(600, Math.round(row.targetSeconds)))
+        : undefined
+      const visualAnchor = typeof row.visualAnchor === 'string' ? row.visualAnchor.trim().slice(0, 120) : undefined
+      const id = typeof row.id === 'string' && row.id.trim() ? row.id.trim().slice(0, 24) : `s${index + 1}`
+      return {
+        id,
+        role,
+        heading: (heading || outline[index] || `第 ${index + 1} 段`).slice(0, 80),
+        claimIds: linked.length ? linked : [fallbackClaim],
+        newInformation: (newInformation || claims.find(claim => claim.id === (linked[0] || fallbackClaim))?.text || '本段需要增加新信息').slice(0, 240),
+        ...(targetChars ? { targetChars } : {}),
+        ...(targetSeconds ? { targetSeconds } : {}),
+        ...(visualAnchor ? { visualAnchor } : {}),
+      }
+    })
+    .filter((item): item is BlueprintSection => Boolean(item))
+    .slice(0, 8)
+}
+
+function cleanBlueprint(
+  value: unknown,
+  fallback: {
+    title: string
+    facts: Fact[]
+    outline: string[]
+    titleOptions: string[]
+    strategy?: ContentStrategy
+    durationSeconds?: number
+  },
+): ContentBlueprint | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined
+  const row = value as Record<string, unknown>
+  const claims = cleanClaims(row.claims)
+  const sections = cleanBlueprintSections(row.sections, claims, fallback.outline)
+  if (!claims.length || !sections.length) return undefined
+  const strategy = cleanStrategy(row.strategy) ?? fallback.strategy ?? {
+    audience: '这篇内容真正要帮助的具体读者',
+    readerState: '正在寻找一个能验证、能执行的判断',
+    corePromise: sections[0].newInformation || fallback.title,
+    coreInsight: claims[0].text,
+    tension: sections[0].heading,
+    evidencePlan: claims.slice(0, 3).map(claim => claim.text),
+    counterpoint: '如果证据不足，先缩小承诺，不把推断写成事实。',
+    emotionalArc: sections.map(section => section.heading).slice(0, 6),
+  }
+  const titles = cleanCandidates(row.titles, 5)
+  const hooks = cleanCandidates(row.hooks, 3)
+  const ctas = cleanCandidates(row.ctas, 2)
+  const evidenceGaps = Array.isArray(row.evidenceGaps)
+    ? row.evidenceGaps
+        .filter((item): item is string => typeof item === 'string' && Boolean(item.trim()))
+        .map(item => item.trim().slice(0, 260))
+        .slice(0, 8)
+    : []
+  const fallbackBlueprint = buildFallbackBlueprint({
+    title: fallback.title,
+    facts: fallback.facts,
+    outline: fallback.outline,
+    titleOptions: fallback.titleOptions,
+    strategy,
+    ...(fallback.durationSeconds ? { durationSeconds: fallback.durationSeconds } : {}),
+  })
+  return {
+    version: 1,
+    strategy,
+    claims,
+    sections,
+    titles: titles.length ? titles : fallbackBlueprint.titles,
+    hooks: hooks.length ? hooks : fallbackBlueprint.hooks,
+    ctas: ctas.length ? ctas : fallbackBlueprint.ctas,
+    evidenceGaps: evidenceGaps.length ? evidenceGaps : fallbackBlueprint.evidenceGaps,
+  }
+}
+
 const PANEL_IDS: ReviewJudgeResult['id'][] = ['retention', 'spoken', 'freshness', 'structure', 'evidence']
 const PANEL_LABELS: Record<ReviewJudgeResult['id'], string> = {
   retention: '钩子与留存',
@@ -246,13 +417,34 @@ export function normalizeContentPatches(content: string): ContentPatch[] {
 export function normalizeFactPass(content: string, input: FactInput): FactPass {
   const parsed = parseJsonObject(content)
   const title = typeof parsed.title === 'string' && parsed.title.trim() ? parsed.title.trim().slice(0, 120) : input.title
+  const facts = cleanFacts(parsed.facts)
+  const outline = cleanOutline(parsed.outline)
+  const strategy = cleanStrategy(parsed.strategy)
+  const titleOptions = cleanTitles(parsed.titleOptions, title)
+  const blueprint = cleanBlueprint(parsed.blueprint, {
+    title,
+    facts,
+    outline,
+    titleOptions,
+    strategy,
+    ...(input.durationSeconds ? { durationSeconds: input.durationSeconds } : {}),
+  }) ?? buildFallbackBlueprint({
+    title,
+    facts,
+    outline,
+    titleOptions,
+    strategy,
+    reason: '模型未返回有效内容蓝图，已按事实卡与大纲本地补全。',
+    ...(input.durationSeconds ? { durationSeconds: input.durationSeconds } : {}),
+  })
   return {
     title,
-    titleOptions: cleanTitles(parsed.titleOptions, title),
-    facts: cleanFacts(parsed.facts),
-    outline: cleanOutline(parsed.outline),
+    titleOptions: cleanTitles([...blueprint.titles.map(candidate => candidate.text), ...titleOptions], title),
+    facts,
+    outline: blueprint.sections.map(section => section.heading),
     coverText: typeof parsed.coverText === 'string' ? parsed.coverText.trim().slice(0, 20) : input.title.slice(0, 8),
-    strategy: cleanStrategy(parsed.strategy),
+    strategy: blueprint.strategy,
+    blueprint,
     characters: typeof parsed.characters === 'string' ? parsed.characters.trim().slice(0, 400) : undefined,
     images: cleanImages(parsed.images, input.imageCount ?? 3),
     shots: cleanShots(parsed.shots, input.shotCount ?? 6),

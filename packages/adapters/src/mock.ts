@@ -167,17 +167,23 @@ export class MockAdapter implements LlmAdapter {
   }
 
   async channelDraft(input: ChannelInput): Promise<ChannelDraft> {
-    const short = input.masterTitle.slice(0, input.rules.titleMax)
+    const blueprint = input.blueprint
+    const blueprintTitle = blueprint?.titles.find(candidate => candidate.text.length <= input.rules.titleMax)?.text
+    const short = (blueprintTitle || input.masterTitle).slice(0, input.rules.titleMax)
     const lines = input.masterBody.split('\n').filter(Boolean)
-    const cta = input.rules.ctaRules.find(rule => !rule.includes('禁外链') && !rule.includes('不放') && !rule.includes('外链不可')) ?? '评论区扣 1'
+    const sectionLines = blueprint?.sections.map(section => `${section.heading}\n${section.newInformation}`) ?? []
+    const sourceLines = sectionLines.length ? sectionLines : lines
+    const cta = blueprint?.ctas[0]?.text
+      || input.rules.ctaRules.find(rule => !rule.includes('禁外链') && !rule.includes('不放') && !rule.includes('外链不可'))
+      || '评论区扣 1'
     const body = input.channel === '抖音' || input.channel === '视频号'
-      ? `${input.masterTitle}\n\n${lines.slice(0, 4).join('\n')}\n\n${input.rules.hooks[0] ?? '前 3 秒给结论'}`
-      : `${lines.slice(0, 8).join('\n') || input.masterTitle}\n\n${cta}`
+      ? `${input.masterTitle}\n\n${sourceLines.slice(0, 4).join('\n\n')}\n\n${input.rules.hooks[0] ?? '前 3 秒给结论'}`
+      : `${sourceLines.slice(0, 6).join('\n\n') || input.masterTitle}\n\n${cta}`
     return {
       title: short,
       body: body.slice(0, 4000),
       cta,
-      tags: ['内容工程', 'AI'].slice(0, input.rules.tagsMax),
+      tags: (blueprint?.sections.slice(0, 2).map(section => section.role) ?? ['内容工程', 'AI']).slice(0, input.rules.tagsMax),
     }
   }
 

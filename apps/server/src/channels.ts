@@ -74,6 +74,7 @@ export class ChannelService {
             masterTitle,
             masterBody,
             channel: profile.label,
+            ...(production?.plan?.blueprint ? { blueprint: production.plan.blueprint } : {}),
             rules: {
               titleMax: profile.titleMax,
               allowLinks: profile.allowLinks,
@@ -101,6 +102,7 @@ export class ChannelService {
           masterTitle,
           masterBody,
           channel: profile.label,
+          ...(production?.plan?.blueprint ? { blueprint: production.plan.blueprint } : {}),
           rules: {
             titleMax: profile.titleMax,
             allowLinks: profile.allowLinks,

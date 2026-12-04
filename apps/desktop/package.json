@@ -1,6 +1,6 @@
 {
   "name": "@iw/desktop",
-  "version": "0.1.3",
+  "version": "0.3.0",
   "description": "灵感写手桌面版：本地优先的 AI 自媒体创作工作台",
   "author": "Inspiration Writer authors",
   "private": true,

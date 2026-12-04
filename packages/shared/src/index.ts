@@ -188,6 +188,52 @@ export interface ContentStrategy {
   interactionHook?: string
 }
 
+export type ContentClaimType = 'given' | 'inferred' | 'hypothesis' | 'external'
+export type ContentClaimConfidence = 'high' | 'medium' | 'low'
+
+export interface ContentClaim {
+  id: string
+  text: string
+  type: ContentClaimType
+  sourceId?: string
+  sourceLabel?: string
+  verified: boolean
+  confidence: ContentClaimConfidence
+}
+
+export type BlueprintSectionRole = 'hook' | 'tension' | 'turn' | 'proof' | 'payoff' | 'action'
+
+export interface BlueprintSection {
+  id: string
+  role: BlueprintSectionRole
+  heading: string
+  claimIds: string[]
+  newInformation: string
+  targetChars?: number
+  targetSeconds?: number
+  visualAnchor?: string
+}
+
+export interface ContentCandidate {
+  text: string
+  mechanism: string
+}
+
+export type TitleCandidate = ContentCandidate
+export type HookCandidate = ContentCandidate
+export type CtaCandidate = ContentCandidate
+
+export interface ContentBlueprint {
+  version: 1
+  strategy: ContentStrategy
+  claims: ContentClaim[]
+  sections: BlueprintSection[]
+  titles: TitleCandidate[]
+  hooks: HookCandidate[]
+  ctas: CtaCandidate[]
+  evidenceGaps: string[]
+}
+
 export type ContentQualityDimension =
   | 'hook'
   | 'insight'
@@ -224,6 +270,24 @@ export interface ContentQualityReport {
   issues: ContentQualityIssue[]
   charCount: number
   density?: ContentDensityReport
+}
+
+export interface ProductionMetrics {
+  startedAt: string
+  finishedAt?: string
+  totalMs?: number
+  stages: {
+    factMs?: number
+    styleMs?: number
+    panelMs?: number
+    repairMs?: number
+    recheckMs?: number
+  }
+  panelAttempts: number
+  panelFailed: boolean
+  panelError?: string
+  repairApplied: number
+  repairRejected: number
 }
 
 export interface ReviewJudgeResult {
@@ -301,7 +365,11 @@ export interface ProductionPlan {
   facts: { claim: string; detail?: string }[]
   outline: string[]
   strategy?: ContentStrategy
+  blueprint?: ContentBlueprint
   quality?: ContentQualityReport
+  originalArticle?: string
+  originalQuality?: ContentQualityReport
+  metrics?: ProductionMetrics
   reviewPanel?: ReviewPanelReport
   repair?: {
     applied: number
@@ -441,6 +509,7 @@ export interface Settings {
 export * from './skills.ts'
 export * from './content-quality.ts'
 export * from './content-patches.ts'
+export * from './content-blueprint.ts'
 
 export const TOPIC_TRACKS = [
   'AI 编程',

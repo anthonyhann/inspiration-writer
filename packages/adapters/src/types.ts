@@ -1,4 +1,4 @@
-import type { ContentPatch, ContentStrategy, ReviewPanelReport } from '@iw/shared'
+import type { ContentBlueprint, ContentPatch, ContentStrategy, ReviewPanelReport } from '@iw/shared'
 
 export interface ApiLlmConfig {
   transport?: 'api'
@@ -32,6 +32,7 @@ export interface FactPass {
   outline: string[]
   coverText: string
   strategy?: ContentStrategy
+  blueprint?: ContentBlueprint
   characters?: string
   images?: PlannedImage[]
   shots?: PlannedShot[]
@@ -93,6 +94,7 @@ export interface ReviewInput {
   opening?: string
   durationSeconds?: number
   strategy?: ContentStrategy
+  blueprint?: ContentBlueprint
   issues?: string[]
 }
 
@@ -104,6 +106,7 @@ export interface PanelReviewInput {
   opening?: string
   durationSeconds?: number
   strategy?: ContentStrategy
+  blueprint?: ContentBlueprint
   facts?: Fact[]
   outline?: string[]
 }
@@ -115,6 +118,7 @@ export interface RepairInput {
   platform?: string
   durationSeconds?: number
   strategy?: ContentStrategy
+  blueprint?: ContentBlueprint
   issues: string[]
   quotes?: string[]
 }
@@ -135,6 +139,7 @@ export interface ChannelInput {
   masterBody: string
   channel: string
   rules: ChannelRules
+  blueprint?: ContentBlueprint
 }
 
 export interface ChannelDraft {
