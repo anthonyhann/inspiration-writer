@@ -167,7 +167,7 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
         <header className="lg-top">
           <div className="lg-brand">
             <span className="lg-word">灵感写手</span>
-            <span className="lg-ver mono">桌面版 · v0.1.3</span>
+            <span className="lg-ver mono">桌面版 · v0.3.0</span>
           </div>
           <div className="lg-local">
             <Icon name="lock" size={12} />

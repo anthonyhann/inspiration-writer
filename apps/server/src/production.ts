@@ -3,10 +3,13 @@ import { createAdapter, MockAdapter } from '@iw/adapters'
 import {
   assessContentQuality,
   applyContentPatches,
+  buildFallbackBlueprint,
   composeSkillInstructions,
   sanitizePublishableContent,
   skillsForFormat,
+  type ContentQualityReport,
   type ContentPatch,
+  type ProductionMetrics,
   type RejectedContentPatch,
   type ReviewPanelReport,
 } from '@iw/shared'
@@ -41,6 +44,43 @@ export interface ProductionOptions {
 
 function newJobId(): string {
   return `prd_${Date.now().toString(36)}${randomBytes(4).toString('hex')}`
+}
+
+function expectedPanelIds(format: DraftFormat): string[] {
+  return format === 'script'
+    ? ['retention', 'spoken', 'freshness', 'structure']
+    : ['retention', 'evidence', 'freshness', 'structure']
+}
+
+function panelReportComplete(report: ReviewPanelReport, format: DraftFormat): boolean {
+  const expected = expectedPanelIds(format)
+  return expected.every(id => report.judges.some(judge => judge.id === id))
+}
+
+function cloneQuality(report: ContentQualityReport): ContentQualityReport {
+  return JSON.parse(JSON.stringify(report)) as ContentQualityReport
+}
+
+export async function panelReviewWithRetry(
+  format: DraftFormat,
+  run: () => Promise<ReviewPanelReport>,
+  isAborted: () => boolean,
+  maxAttempts = 2,
+): Promise<{ report?: ReviewPanelReport; attempts: number; error?: string }> {
+  let lastError: string | undefined
+  for (let attempt = 1; attempt <= Math.max(1, maxAttempts); attempt += 1) {
+    try {
+      const report = await run()
+      if (!panelReportComplete(report, format)) {
+        throw new Error(`审稿面板缺少审稿官：${expectedPanelIds(format).join(', ')}`)
+      }
+      return { report, attempts: attempt }
+    } catch (error) {
+      if (isAborted()) throw error
+      lastError = error instanceof Error ? error.message : '审稿面板返回无效结果'
+    }
+  }
+  return { attempts: Math.max(1, maxAttempts), ...(lastError ? { error: lastError } : {}) }
 }
 
 export class ProductionManager {
@@ -193,6 +233,15 @@ export class ProductionManager {
   ): Promise<void> {
     const controller = new AbortController()
     this.controllers.set(job.id, controller)
+    const runStartedAt = Date.now()
+    const metrics: ProductionMetrics = {
+      startedAt: new Date(runStartedAt).toISOString(),
+      stages: {},
+      panelAttempts: 0,
+      panelFailed: false,
+      repairApplied: 0,
+      repairRejected: 0,
+    }
     let ticker: ReturnType<typeof setInterval> | undefined
     const startPulse = (max: number) => {
       if (ticker) clearInterval(ticker)
@@ -215,6 +264,7 @@ export class ProductionManager {
         : new MockAdapter()
       this.update(job, { stage: 'fact', progress: 8 })
       startPulse(30)
+      const factStarted = Date.now()
       const factPass = await factAdapter.factPass(
         {
           title: item.title,
@@ -231,6 +281,7 @@ export class ProductionManager {
         },
         controller.signal,
       )
+      metrics.stages.factMs = Date.now() - factStarted
       const backup = await new MockAdapter().factPass({
         title: item.title,
         body: item.body,
@@ -243,12 +294,28 @@ export class ProductionManager {
       const shots = [...(factPass.shots ?? [])].slice(0, options.shotCount)
       if (shots.length < options.shotCount) shots.push(...(backup.shots ?? []).slice(shots.length, options.shotCount))
       const facts = factPass.facts.length ? factPass.facts : backup.facts
-      const outline = factPass.outline.length ? factPass.outline : backup.outline
-      const strategy = factPass.strategy ?? backup.strategy
-      const normalizedFactPass = { ...factPass, facts, outline, strategy, images, shots }
+      const blueprint = factPass.blueprint ?? backup.blueprint ?? buildFallbackBlueprint({
+        title: factPass.title || item.title,
+        facts,
+        outline: factPass.outline.length ? factPass.outline : backup.outline,
+        titleOptions: factPass.titleOptions?.length ? factPass.titleOptions : backup.titleOptions,
+        strategy: factPass.strategy ?? backup.strategy,
+        ...(options.durationSeconds ? { durationSeconds: options.durationSeconds } : {}),
+        reason: '模型未返回内容蓝图，已按事实卡与大纲本地补全。',
+      })
+      const outline = blueprint.sections.map(section => section.heading)
+      const strategy = blueprint.strategy
+      const titleOptions = options.withTitle
+        ? [...new Set([
+            ...blueprint.titles.map(candidate => candidate.text),
+            ...(factPass.titleOptions ?? []),
+            factPass.title || item.title,
+          ].filter(Boolean))].slice(0, 5)
+        : [item.title]
+      const normalizedFactPass = { ...factPass, facts, outline, strategy, blueprint, images, shots }
       const plan = {
-        title: options.withTitle ? (factPass.title || item.title) : item.title,
-        titleOptions: options.withTitle ? (factPass.titleOptions?.length ? factPass.titleOptions : [factPass.title || item.title]) : [item.title],
+        title: options.withTitle ? (factPass.title || blueprint.titles[0]?.text || item.title) : item.title,
+        titleOptions,
         coverText: options.withTitle ? (factPass.coverText || item.title.slice(0, 12)) : item.title.slice(0, 12),
         angle: options.angle || undefined,
         opening: options.opening || undefined,
@@ -260,6 +327,7 @@ export class ProductionManager {
         facts,
         outline,
         strategy,
+        blueprint,
         ...(factPass.characters ? { characters: factPass.characters } : {}),
         images,
         shots: shots.map((shot, index) => ({ ...shot, no: index + 1 })),
@@ -289,6 +357,7 @@ export class ProductionManager {
       let streamed = ''
       const plannedFactPass = { ...normalizedFactPass, title: plan.title, coverText: plan.coverText }
       startPulse(65)
+      const styleStarted = Date.now()
       const article = await styleAdapter.stylePass(
         {
           title: plan.title,
@@ -315,6 +384,7 @@ export class ProductionManager {
         },
         controller.signal,
       )
+      metrics.stages.styleMs = Date.now() - styleStarted
 
       const qualityContext = {
         format,
@@ -330,6 +400,8 @@ export class ProductionManager {
       const evaluateQuality = (draft: string) => assessContentQuality(draft, qualityContext)
       let finalArticle = sanitizePublishableContent(article || streamed)
       let quality = evaluateQuality(finalArticle)
+      const originalArticle = finalArticle
+      const originalQuality = cloneQuality(quality)
       let panel: ReviewPanelReport | undefined
 
       const canReview = Boolean(writeRoute.config && !isMockConfig(writeRoute.config))
@@ -343,8 +415,10 @@ export class ProductionManager {
         stopPulse()
         this.update(job, { stage: 'review', progress: 78, article: finalArticle })
         startPulse(96)
-        try {
-          panel = await styleAdapter.panelReviewPass({
+        const panelStarted = Date.now()
+        const panelResult = await panelReviewWithRetry(
+          format,
+          () => styleAdapter.panelReviewPass({
             title: plan.title,
             draft: finalArticle,
             format,
@@ -352,15 +426,29 @@ export class ProductionManager {
             opening: options.opening,
             durationSeconds: options.durationSeconds,
             strategy,
+            blueprint,
             facts,
             outline,
-          }, controller.signal)
-        } catch (panelError) {
-          if (controller.signal.aborted) throw panelError
+          }, controller.signal),
+          () => controller.signal.aborted,
+        )
+        panel = panelResult.report
+        metrics.stages.panelMs = Date.now() - panelStarted
+        metrics.panelAttempts = panelResult.attempts
+        metrics.panelFailed = !panel
+        if (panelResult.error) metrics.panelError = panelResult.error
+        if (panel && metrics.panelAttempts > 1) {
+          quality.issues.push({
+            level: 'note',
+            code: 'panel-retried',
+            message: `审稿面板首次失败，重试 ${metrics.panelAttempts - 1} 次后成功`,
+          })
+        }
+        if (!panel) {
           quality.issues.push({
             level: 'note',
             code: 'panel-review-failed',
-            message: panelError instanceof Error ? `多维审稿未完成：${panelError.message.slice(0, 160)}` : '多维审稿未完成',
+            message: `多维审稿未完成：${(panelResult.error ?? '未知错误').slice(0, 160)}`,
           })
         }
       }
@@ -384,6 +472,7 @@ export class ProductionManager {
           ...(best.panel?.blocking ?? []),
         ]
         const quotes = best.panel?.judges.flatMap(judge => judge.quotes ?? []) ?? []
+        const repairStarted = Date.now()
         try {
           const patches = await styleAdapter.repairPass({
             title: plan.title,
@@ -392,10 +481,14 @@ export class ProductionManager {
             platform: item.platform,
             durationSeconds: options.durationSeconds,
             strategy,
+            blueprint,
             issues,
             quotes,
           }, controller.signal)
-          const patched = applyContentPatches(best.article, patches)
+          metrics.stages.repairMs = Date.now() - repairStarted
+          const patched = applyContentPatches(best.article, patches, { shotAware: format === 'script' })
+          metrics.repairApplied = patched.applied.length
+          metrics.repairRejected = patched.rejected.length
           repair = {
             applied: patched.applied.length,
             patches: patched.applied,
@@ -405,6 +498,7 @@ export class ProductionManager {
           if (patched.applied.length && repaired !== best.article) {
             const repairedQuality = evaluateQuality(repaired)
             let repairedPanel: ReviewPanelReport | undefined
+            const recheckStarted = Date.now()
             if (panel) {
               try {
                 repairedPanel = await styleAdapter.panelReviewPass({
@@ -415,6 +509,7 @@ export class ProductionManager {
                   opening: options.opening,
                   durationSeconds: options.durationSeconds,
                   strategy,
+                  blueprint,
                   facts,
                   outline,
                 }, controller.signal)
@@ -427,6 +522,7 @@ export class ProductionManager {
                 })
               }
             }
+            metrics.stages.recheckMs = Date.now() - recheckStarted
             const repairedRank = rank(repairedQuality, repairedPanel)
             if (repairedRank > bestRank) {
               best = { article: repaired, quality: repairedQuality, panel: repairedPanel ?? panel }
@@ -434,6 +530,7 @@ export class ProductionManager {
             }
           }
         } catch (repairError) {
+          metrics.stages.repairMs = Date.now() - repairStarted
           if (controller.signal.aborted) throw repairError
           best.quality.issues.push({
             level: 'note',
@@ -455,6 +552,14 @@ export class ProductionManager {
           plan: {
             ...job.plan,
             quality,
+            originalArticle,
+            originalQuality,
+            metrics: {
+              ...metrics,
+              stages: { ...metrics.stages },
+              finishedAt: new Date().toISOString(),
+              totalMs: Date.now() - runStartedAt,
+            },
             ...(panel ? { reviewPanel: panel } : {}),
             ...(repair ? { repair } : {}),
           },
@@ -485,9 +590,25 @@ export class ProductionManager {
           imageCount: options.imageCount,
           shotCount: options.shotCount,
         })
+        const blueprint = factPass.blueprint ?? buildFallbackBlueprint({
+          title: factPass.title || item.title,
+          facts: factPass.facts,
+          outline: factPass.outline,
+          titleOptions: factPass.titleOptions,
+          strategy: factPass.strategy,
+          ...(options.durationSeconds ? { durationSeconds: options.durationSeconds } : {}),
+          reason: '模型不可用，已降级为本地结构草稿并补全内容蓝图。',
+        })
+        const titleOptions = options.withTitle
+          ? [...new Set([
+              ...blueprint.titles.map(candidate => candidate.text),
+              ...(factPass.titleOptions ?? []),
+              factPass.title || item.title,
+            ].filter(Boolean))].slice(0, 5)
+          : [item.title]
         const plan = {
-          title: options.withTitle ? (factPass.title || item.title) : item.title,
-          titleOptions: options.withTitle ? (factPass.titleOptions?.length ? factPass.titleOptions : [factPass.title || item.title]) : [item.title],
+          title: options.withTitle ? (factPass.title || blueprint.titles[0]?.text || item.title) : item.title,
+          titleOptions,
           coverText: options.withTitle ? (factPass.coverText || item.title.slice(0, 12)) : item.title.slice(0, 12),
           angle: options.angle || undefined,
           opening: options.opening || undefined,
@@ -497,13 +618,21 @@ export class ProductionManager {
           imageCount: options.imageCount,
           shotCount: options.shotCount,
           facts: factPass.facts,
-          outline: factPass.outline,
-          strategy: factPass.strategy,
+          outline: blueprint.sections.map(section => section.heading),
+          strategy: blueprint.strategy,
+          blueprint,
           ...(factPass.characters ? { characters: factPass.characters } : {}),
           images: (factPass.images ?? []).slice(0, options.imageCount),
           shots: (factPass.shots ?? []).slice(0, options.shotCount).map((shot, index) => ({ ...shot, no: index + 1 })),
         }
-        const plannedFactPass = { ...factPass, title: plan.title, coverText: plan.coverText }
+        const plannedFactPass = {
+          ...factPass,
+          title: plan.title,
+          coverText: plan.coverText,
+          outline: blueprint.sections.map(section => section.heading),
+          strategy: blueprint.strategy,
+          blueprint,
+        }
         const article = await fallback.stylePass(
           {
             title: plan.title,
@@ -518,7 +647,7 @@ export class ProductionManager {
             durationSeconds: options.durationSeconds,
             visualStyle: options.visualStyle,
             aspectRatio: options.aspectRatio,
-            strategy: factPass.strategy,
+            strategy: blueprint.strategy,
           },
           () => undefined,
         )
@@ -532,7 +661,7 @@ export class ProductionManager {
           source: item.body,
           facts: factPass.facts,
           outline: factPass.outline,
-          strategy: factPass.strategy,
+          strategy: blueprint.strategy,
         })
         this.update(job, {
           status: 'done',

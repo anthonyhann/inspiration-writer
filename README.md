@@ -12,7 +12,7 @@
 <p>本地优先的 AI 自媒体工作台 · 灵感 → 成稿 → 审稿 → 排期</p>
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.1.3-111?style=flat-square" />
+  <img alt="version" src="https://img.shields.io/badge/version-0.3.0-111?style=flat-square" />
   <a href="https://github.com/anthonyhann/inspiration-writer/releases/latest"><img alt="download macOS" src="https://img.shields.io/badge/download-macOS-111?style=flat-square" /></a>
   <a href="https://github.com/anthonyhann/inspiration-writer/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/anthonyhann/inspiration-writer/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
   <a href="https://github.com/anthonyhann/inspiration-writer/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/anthonyhann/inspiration-writer?style=flat-square&color=111&label=release" /></a>
@@ -31,7 +31,7 @@
 
 </div>
 
-> **v0.1.3**：只做三件事——**灵感 → 内容生产 → 排期**。目标不是让 AI 多写一点，而是让模型产出**能直接使用的高质量文稿**（图文文章 / 视频口播脚本）。
+> **v0.3.0**：只做三件事——**灵感 → 内容生产 → 排期**。目标不是让 AI 多写一点，而是让模型产出**能直接使用的高质量文稿**（图文文章 / 视频口播脚本）。本版加入**一稿多发**：同一份 Content IR 派生 6 个渠道版，逐平台校验并导出发布包。
 
 ## 🎬 动效预览
 
@@ -79,9 +79,9 @@
 
 | 文件 | 适合 |
 |---|---|
-| `InspirationWriter-0.1.3-arm64.dmg` | Apple Silicon（M1/M2/M3/M4） |
-| `InspirationWriter-0.1.3-x64.dmg` | Intel Mac |
-| `InspirationWriter-0.1.3-*.zip` | 自动更新包；普通安装优先用 DMG |
+| `InspirationWriter-0.3.0-arm64.dmg` | Apple Silicon（M1/M2/M3/M4） |
+| `InspirationWriter-0.3.0-x64.dmg` | Intel Mac |
+| `InspirationWriter-0.3.0-*.zip` | 自动更新包；普通安装优先用 DMG |
 | `SHA256SUMS.txt` | 下载后校验 |
 
 > 当前安装包默认**未签名**。首次打开如果被 Gatekeeper 拦住，请右键 App →「打开」。Apple Developer 签名/公证接入后会自动切换为正常双击安装。
@@ -168,9 +168,11 @@ UI 第一真源是 [`docs/自媒体工作台-UI-原型/v2/`](./docs/自媒体工
 flowchart LR
   A[灵感卡] --> B[策略策划]
   B --> C[事实遍]
-  C --> D[文风遍]
+  C --> K[Content IR 内容蓝图]
+  K --> D[文风遍]
   D --> E{质量闸门 85 分}
   E -->|通过| F[可发布稿]
+  F --> L[一稿多发 · 6 个渠道版]
   E -->|未通过| G[四维审稿面板]
   G --> H[信息密度检查]
   H --> I[段落级定向修复]
@@ -205,8 +207,8 @@ flowchart LR
 
 - 工作台在两个体裁上都领先，但公平质量分还没有达到 85 分目标，不能宣称“稳定高质量”。
 - 优势主要在具体性、信息密度、结构和审稿发现能力。
-- 短板是速度、审稿面板 JSON 稳定性，以及脚本仍按段落而不是按镜头修复。
-- 下一阶段优先做：面板失败重试、脚本按镜修复、可信度/钩子优先修复，而不是继续堆审稿轮次。
+- 短板是速度。v0.3.0 打通一稿多发，但渠道质量与公平质量分仍需要下一轮同题 A/B 验证。
+- 下一阶段优先做：配图与封面生成、表现回流、可信度/钩子优先修复，而不是继续堆审稿轮次。
 
 复现：`pnpm benchmark:content` · 原始记录：[A/B 实测结果](./docs/CONTENT-AB-RESULTS-2026-12-03.md) · 方法：[内容质量标准](./docs/CONTENT-QUALITY-SYSTEM.md)
 
@@ -282,7 +284,7 @@ scripts/
 - 下载页：[GitHub Releases](https://github.com/anthonyhann/inspiration-writer/releases/latest)
 - 发布流程：推送 `v*` tag → GitHub Actions 在 macOS runner 构建 DMG + ZIP → 上传 `latest-mac.yml`、`SHA256SUMS.txt` → 自动创建/更新 Release。
 - 手动打包：`pnpm release:mac`（未签名）或 `pnpm release:mac:signed`（需要 Apple Developer 证书）。
-- 版本校验：`pnpm release:check v0.1.3`。
+- 版本校验：`pnpm release:check v0.3.0`。
 
 更新包需要 `zip` + `latest-mac.yml`；未签名包不建议直接开启自动更新，等签名/公证接入后再放量。
 
@@ -297,9 +299,10 @@ scripts/
 
 | 阶段 | 重点 |
 |---|---|
-| **v0.1.x** | 稳定当前链路；面板 JSON 失败重试；脚本按镜修复；质量分与可信度守门 |
-| **v0.2** | 配图/封面生成与图片设置；更细的模型路由；内容版本对比；质量分进入 85+ |
-| **v0.3** | 渠道定稿、校验闸、排期与手动发布闭环；导出包 |
+| **v0.1.x** | 稳定当前链路；面板 JSON 失败重试；脚本按镜修复；初稿/终稿对比与生成 manifest |
+| **v0.2** | Content IR 内容蓝图；标题/钩子/CTA 矩阵；写稿台内容骨架；生成可靠性 |
+| **v0.3** | 一稿多发与渠道定稿；6 平台校验；发布包导出 |
+| **v0.4** | 配图/封面生成；表现回流；质量分进入 85+ |
 | **后续** | 剪辑/分镜、复盘、账号台账、模板库、MCP / 多 harness、Windows、可选云同步 |
 
 ## 📚 文档

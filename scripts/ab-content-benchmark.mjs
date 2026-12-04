@@ -184,6 +184,7 @@ async function runWorkbench(test, root, runtimes) {
       panel: job.plan?.reviewPanel,
       panelQuality: job.plan?.quality,
       repair: job.plan?.repair,
+      metrics: job.plan?.metrics,
     }
   } finally {
     store.close()

@@ -8,6 +8,7 @@ import {
   WRITING_SKILL_CATEGORY_LABEL,
   type AppSnapshot,
   type ByokProfile,
+  type ChannelDraftRecord,
   type LocalRuntimeInfo,
   type ModelPurpose,
   type ModelRouteId,
@@ -15,6 +16,7 @@ import {
   type ProviderConfig,
   type Settings,
 } from '@iw/shared'
+import { CHANNEL_PROFILES } from '@iw/channels'
 import type { DraftFormat, Item } from '@iw/core'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api.ts'
@@ -29,11 +31,49 @@ const STATUS_LABEL: Record<string, string> = {
   published: '已发',
 }
 
+const BLUEPRINT_ROLE_LABEL: Record<string, string> = {
+  hook: '钩子',
+  tension: '张力',
+  turn: '转折',
+  proof: '证据',
+  payoff: '兑现',
+  action: '行动',
+}
+
+const CLAIM_TYPE_LABEL: Record<string, string> = {
+  given: '素材',
+  inferred: '推断',
+  hypothesis: '假设',
+  external: '外部',
+}
+
+const CLAIM_CONFIDENCE_LABEL: Record<string, string> = {
+  high: '高置信',
+  medium: '中置信',
+  low: '低置信',
+}
+
 type StoryboardRow = {
   no: string
   visual: string
   subtitle: string
   duration: string
+}
+
+type ChannelForm = {
+  title: string
+  body: string
+  cta: string
+  tags: string
+}
+
+function channelDraftForm(draft: ChannelDraftRecord): ChannelForm {
+  return {
+    title: draft.title,
+    body: draft.body,
+    cta: draft.cta,
+    tags: draft.tags.join('，'),
+  }
 }
 
 function renderProse(article: string) {
@@ -202,6 +242,13 @@ export function Studio() {
   const [routeSaving, setRouteSaving] = useState<ModelPurpose | null>(null)
   const [busy, setBusy] = useState(false)
   const [toast, setToast] = useState('')
+  const [channelDrafts, setChannelDrafts] = useState<ChannelDraftRecord[]>([])
+  const [channelLoading, setChannelLoading] = useState(false)
+  const [channelSaving, setChannelSaving] = useState(false)
+  const [channelError, setChannelError] = useState('')
+  const [activeChannel, setActiveChannel] = useState('')
+  const [channelForm, setChannelForm] = useState<ChannelForm | null>(null)
+  const [channelExportPath, setChannelExportPath] = useState('')
   const stopStream = useRef<(() => void) | null>(null)
 
   async function load() {
@@ -265,6 +312,29 @@ export function Studio() {
   }, [itemId])
 
   useEffect(() => {
+    if (!itemId) return
+    let cancelled = false
+    setChannelDrafts([])
+    setActiveChannel('')
+    setChannelForm(null)
+    setChannelError('')
+    setChannelExportPath('')
+    api.channelDrafts(itemId)
+      .then(({ drafts }) => {
+        if (cancelled) return
+        setChannelDrafts(drafts)
+        if (drafts[0]) {
+          setActiveChannel(drafts[0].channel)
+          setChannelForm(channelDraftForm(drafts[0]))
+        }
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [itemId])
+
+  useEffect(() => {
     if (!startedJobId) return
     setBusy(true)
     setArticle('')
@@ -306,6 +376,7 @@ export function Studio() {
   const activeStyle = useMemo(() => findStylePreset(styleId), [styleId])
   const coverText = job?.plan?.coverText || concise(item?.title ?? '', 12)
   const titleOptions = job?.plan?.titleOptions ?? []
+  const blueprint = job?.plan?.blueprint
   const displayTitle = selectedTitle || job?.plan?.title || item?.title || ''
   const storyboardSeconds = useMemo(
     () => storyboard.reduce((total, row) => total + (Number.parseInt(row.duration, 10) || 0), 0),
@@ -315,6 +386,19 @@ export function Studio() {
   const reviewPanel = job?.plan?.reviewPanel
   const repair = job?.plan?.repair
   const density = job?.plan?.quality?.density
+  const originalArticle = job?.plan?.originalArticle
+  const originalQuality = job?.plan?.originalQuality
+  const metrics = job?.plan?.metrics
+  const activeChannelDraft = channelDrafts.find(draft => draft.channel === activeChannel) ?? channelDrafts[0]
+  const activeChannelProfile = activeChannelDraft
+    ? CHANNEL_PROFILES[activeChannelDraft.channel as keyof typeof CHANNEL_PROFILES]
+    : undefined
+  const channelStale = Boolean(
+    channelDrafts.length
+    && job?.finishedAt
+    && channelDrafts.every(draft => Date.parse(draft.updatedAt) < Date.parse(job.finishedAt!)),
+  )
+  const channelBlocked = channelDrafts.some(draft => draft.status === 'blocked')
   const outputVisualStyle = job?.plan?.visualStyle ?? visualStyle
   const outputAspectRatio = job?.plan?.aspectRatio ?? aspectRatio
   const outputDuration = job?.plan?.durationSeconds ?? durationSeconds
@@ -472,6 +556,79 @@ export function Studio() {
     }
   }
 
+  function selectChannelDraft(draft: ChannelDraftRecord) {
+    setActiveChannel(draft.channel)
+    setChannelForm(channelDraftForm(draft))
+  }
+
+  async function generateChannels() {
+    if (!itemId) return
+    setChannelLoading(true)
+    setChannelError('')
+    setChannelExportPath('')
+    try {
+      const { drafts } = await api.generateChannels(itemId)
+      setChannelDrafts(drafts)
+      if (drafts[0]) selectChannelDraft(drafts[0])
+      flash(`已生成 ${drafts.length} 个渠道版`)
+    } catch (cause) {
+      const message = cause instanceof ApiError ? cause.message : '渠道版生成失败'
+      setChannelError(message)
+      flash(message)
+    } finally {
+      setChannelLoading(false)
+    }
+  }
+
+  async function saveChannelDraft() {
+    if (!activeChannelDraft || !channelForm) return
+    setChannelSaving(true)
+    try {
+      const { draft } = await api.updateChannelDraft(activeChannelDraft.id, {
+        title: channelForm.title,
+        body: channelForm.body,
+        cta: channelForm.cta,
+        tags: channelForm.tags.split(/[,，\s]+/).map(tag => tag.trim()).filter(Boolean),
+      })
+      setChannelDrafts(current => current.map(row => row.id === draft.id ? draft : row))
+      setChannelForm(channelDraftForm(draft))
+      flash(draft.status === 'blocked' ? '已保存，仍有阻塞项需要处理' : '渠道版已保存并通过校验')
+    } catch (cause) {
+      flash(cause instanceof ApiError ? cause.message : '渠道版保存失败')
+    } finally {
+      setChannelSaving(false)
+    }
+  }
+
+  async function copyChannelDraft() {
+    if (!activeChannelDraft || !channelForm) return
+    const text = [
+      channelForm.title,
+      '',
+      channelForm.body,
+      '',
+      channelForm.cta,
+      channelForm.tags.trim() ? `\n#${channelForm.tags.split(/[,，\s]+/).filter(Boolean).join(' #')}` : '',
+    ].join('\n').trim()
+    try {
+      await navigator.clipboard.writeText(text)
+      flash(`${activeChannelDraft.label}渠道版已复制`)
+    } catch {
+      flash('复制失败，请手动选中文本')
+    }
+  }
+
+  async function exportChannelPackage() {
+    if (!itemId) return
+    try {
+      const result = await api.exportPackage(itemId)
+      setChannelExportPath(result.path)
+      flash(`发布包已导出，共 ${result.files.length} 个文件`)
+    } catch (cause) {
+      flash(cause instanceof ApiError ? cause.message : '发布包导出失败')
+    }
+  }
+
   async function chooseFormat(next: DraftFormat) {
     if (next === format) return
     const previous = format
@@ -594,7 +751,11 @@ export function Studio() {
   const draft = article || job?.article || ''
   const hasDraft = Boolean(draft.trim())
   const wordCount = draft.replace(/\s+/g, '').length
-  const titleCandidates = [...new Set(titleOptions.filter(Boolean))].slice(0, 5)
+  const titleCandidates = [...new Set([
+    ...(blueprint?.titles.map(candidate => candidate.text) ?? []),
+    ...titleOptions,
+  ].filter(Boolean))].slice(0, 5)
+  const titleMechanisms = new Map(blueprint?.titles.map(candidate => [candidate.text, candidate.mechanism]) ?? [])
   const progressLabel = !job
     ? ''
     : job.stage === 'queued'
@@ -939,6 +1100,9 @@ export function Studio() {
                         ) : null}
                         {density ? <span>密度 {density.score}/10</span> : null}
                         {repair ? <span>定向修复 {repair.applied} 处</span> : null}
+                        {metrics?.panelAttempts ? <span>审稿 {metrics.panelAttempts} 次</span> : null}
+                        {metrics?.totalMs ? <span>{Math.max(1, Math.round(metrics.totalMs / 1000))}s</span> : null}
+                        {metrics?.panelFailed ? <span className="is-warn">审稿降级</span> : null}
                       </div>
                       {reviewPanel ? (
                         <div className="studio-review-judges">
@@ -976,7 +1140,9 @@ export function Studio() {
                             key={`${title}-${index}`}
                             onClick={() => setSelectedTitle(title)}
                           >
-                            <span className="mono">{String(index + 1).padStart(2, '0')}</span>{title}
+                            <span className="mono">{String(index + 1).padStart(2, '0')}</span>
+                            <span className="studio-title-text">{title}</span>
+                            {titleMechanisms.get(title) ? <em className="studio-title-mechanism">{titleMechanisms.get(title)}</em> : null}
                           </button>
                         ))}
                       </div>
@@ -1000,6 +1166,102 @@ export function Studio() {
                   ))}
                 </div>
               </section>
+
+              {blueprint ? (
+                <details className="studio-blueprint">
+                  <summary>
+                    <b>内容骨架</b>
+                    <span>{blueprint.sections.length} 段 · {blueprint.claims.length} 条依据 · {blueprint.titles.length} 个标题</span>
+                    <span className={blueprint.evidenceGaps.length ? 'is-warn' : ''}>
+                      {blueprint.evidenceGaps.length ? `${blueprint.evidenceGaps.length} 个待补证据` : '证据已标注'}
+                    </span>
+                  </summary>
+                  <div className="studio-blueprint-body">
+                    <div className="studio-blueprint-strategy">
+                      <span className="mono">核心判断</span>
+                      <p>{blueprint.strategy.coreInsight}</p>
+                      <div>
+                        <span>承诺 · {blueprint.strategy.corePromise}</span>
+                        {blueprint.strategy.counterpoint ? <span>边界 · {blueprint.strategy.counterpoint}</span> : null}
+                      </div>
+                    </div>
+                    <div className="studio-blueprint-sections">
+                      {blueprint.sections.map(section => (
+                        <article key={section.id} className={`is-${section.role}`}>
+                          <header>
+                            <b>{BLUEPRINT_ROLE_LABEL[section.role] ?? section.role}</b>
+                            <span className="mono">{section.id}</span>
+                          </header>
+                          <h3>{section.heading}</h3>
+                          <p>{section.newInformation}</p>
+                          <footer>
+                            {section.claimIds.map(id => <span className="mono" key={id}>{id}</span>)}
+                            {section.targetChars ? <span className="mono">{section.targetChars} 字</span> : null}
+                            {section.targetSeconds ? <span className="mono">{section.targetSeconds} 秒</span> : null}
+                          </footer>
+                        </article>
+                      ))}
+                    </div>
+                    <div className="studio-blueprint-grid">
+                      <section>
+                        <header>证据卡<span className="mono">{blueprint.claims.length}</span></header>
+                        <div className="studio-blueprint-claims">
+                          {blueprint.claims.map(claim => (
+                            <article key={claim.id}>
+                              <span className={`studio-claim-type is-${claim.type}`}>{CLAIM_TYPE_LABEL[claim.type] ?? claim.type}</span>
+                              <b className="mono">{claim.id}</b>
+                              <p>{claim.text}</p>
+                              <em>{claim.verified ? '来源已标注' : '待核对来源'} · {CLAIM_CONFIDENCE_LABEL[claim.confidence] ?? claim.confidence}</em>
+                            </article>
+                          ))}
+                        </div>
+                      </section>
+                      <section>
+                        <header>标题 / 钩子 / CTA<span className="mono">{blueprint.titles.length + blueprint.hooks.length + blueprint.ctas.length}</span></header>
+                        <div className="studio-blueprint-lines">
+                          {blueprint.titles.map((candidate, index) => (
+                            <p key={`title-${candidate.text}-${index}`}><span className="mono">标题</span>{candidate.text}<em>{candidate.mechanism}</em></p>
+                          ))}
+                          {blueprint.hooks.map((candidate, index) => (
+                            <p key={`hook-${candidate.text}-${index}`}><span className="mono">钩子</span>{candidate.text}<em>{candidate.mechanism}</em></p>
+                          ))}
+                          {blueprint.ctas.map((candidate, index) => (
+                            <p key={`cta-${candidate.text}-${index}`}><span className="mono">行动</span>{candidate.text}<em>{candidate.mechanism}</em></p>
+                          ))}
+                        </div>
+                      </section>
+                    </div>
+                    {blueprint.evidenceGaps.length ? (
+                      <div className="studio-blueprint-gaps">
+                        <b>待补证据</b>
+                        {blueprint.evidenceGaps.map((gap, index) => <span key={`${gap}-${index}`}>{gap}</span>)}
+                      </div>
+                    ) : null}
+                  </div>
+                </details>
+              ) : null}
+
+              {originalArticle && originalArticle !== draft ? (
+                <details className="studio-version-compare">
+                  <summary>
+                    版本对比
+                    <span>
+                      初稿 {originalQuality?.score ?? '—'} → 终稿 {job?.plan?.quality?.score ?? '—'}
+                      {metrics?.repairApplied ? ` · 修复 ${metrics.repairApplied} 处` : ''}
+                    </span>
+                  </summary>
+                  <div className="studio-compare-grid">
+                    <article>
+                      <header>初稿</header>
+                      <div className="studio-prose studio-prose--clean">{renderProse(originalArticle)}</div>
+                    </article>
+                    <article>
+                      <header>终稿</header>
+                      <div className="studio-prose studio-prose--clean">{renderProse(draft)}</div>
+                    </article>
+                  </div>
+                </details>
+              ) : null}
 
               <div className={`studio-result-grid ${format === 'script' ? 'has-storyboard' : 'has-images'}`}>
                 <article className="studio-doc-card">
@@ -1042,6 +1304,132 @@ export function Studio() {
                   </aside>
                 )}
               </div>
+
+              <section className="studio-channels">
+                <header className="studio-channels-hd">
+                  <div>
+                    <b>一稿多发</b>
+                    <span>母稿只写一次，按平台规则派生 6 个渠道版。</span>
+                  </div>
+                  <div className="studio-channels-actions">
+                    {channelDrafts.length ? (
+                      <>
+                        <button className="btn btn-sm" type="button" onClick={() => void generateChannels()} disabled={channelLoading}>
+                          <Icon name="refresh" size={12} />{channelLoading ? '派生中…' : '重新派生'}
+                        </button>
+                        <button
+                          className="btn btn-primary btn-sm"
+                          type="button"
+                          onClick={() => void exportChannelPackage()}
+                          disabled={channelBlocked || channelLoading}
+                          title={channelBlocked ? '先处理阻塞项再导出' : '导出母稿、渠道版、清单与校验文件'}
+                        >
+                          <Icon name="download" size={12} />导出发布包
+                        </button>
+                      </>
+                    ) : null}
+                  </div>
+                </header>
+                {channelStale ? (
+                  <div className="studio-channel-stale">
+                    <span>母稿已更新，渠道版可能过期。</span>
+                    <button className="btn-link" type="button" onClick={() => void generateChannels()}>重新派生</button>
+                  </div>
+                ) : null}
+                {channelError ? <p className="studio-channel-error">{channelError}</p> : null}
+                {channelExportPath ? <p className="studio-channel-export"><Icon name="folder" size={12} />{channelExportPath}</p> : null}
+                {channelLoading ? (
+                  <div className="studio-channel-loading">
+                    <span className="studio-loader" />
+                    <div><b>正在派生 6 个渠道版</b><p>每个平台单独改写、校验，不复制同一篇稿。</p></div>
+                  </div>
+                ) : channelDrafts.length ? (
+                  <div className="studio-channel-layout">
+                    <div className="studio-channel-list">
+                      {channelDrafts.map(draft => {
+                        const blocking = draft.checkResult.filter(issue => issue.level === 'block').length
+                        return (
+                          <button
+                            type="button"
+                            className={`studio-channel-tab ${activeChannelDraft?.channel === draft.channel ? 'is-on' : ''} ${draft.status === 'blocked' ? 'is-blocked' : ''}`}
+                            key={draft.id}
+                            onClick={() => selectChannelDraft(draft)}
+                          >
+                            <span className="studio-channel-tab-hd">
+                              <b>{draft.label}</b>
+                              <em>{draft.status === 'blocked' ? `${blocking} 项阻塞` : draft.status === 'checked' ? '通过' : '草稿'}</em>
+                            </span>
+                            <span className="studio-channel-tab-title">{draft.title}</span>
+                            <small>{draft.body.replace(/\s+/g, ' ').slice(0, 54)}</small>
+                          </button>
+                        )
+                      })}
+                    </div>
+                    {activeChannelDraft && channelForm ? (
+                      <div className="studio-channel-editor">
+                        <header>
+                          <div>
+                            <b>{activeChannelDraft.label}</b>
+                            <span>{activeChannelDraft.engine}{activeChannelDraft.degraded ? ' · 结构降级' : ''}</span>
+                          </div>
+                          <div className="studio-channel-editor-actions">
+                            <button className="btn-link" type="button" onClick={() => void copyChannelDraft()}>复制</button>
+                            <button className="btn btn-primary btn-sm" type="button" onClick={() => void saveChannelDraft()} disabled={channelSaving}>
+                              {channelSaving ? '保存中…' : '保存并校验'}
+                            </button>
+                          </div>
+                        </header>
+                        <label className="studio-channel-field">
+                          <span>标题<em>{channelForm.title.length}/{activeChannelProfile?.titleMax ?? '—'}</em></span>
+                          <input value={channelForm.title} onChange={event => setChannelForm({ ...channelForm, title: event.target.value })} />
+                        </label>
+                        <label className="studio-channel-field">
+                          <span>正文<em>{channelForm.body.replace(/\s+/g, '').length} 字</em></span>
+                          <textarea rows={11} value={channelForm.body} onChange={event => setChannelForm({ ...channelForm, body: event.target.value })} />
+                        </label>
+                        <div className="studio-channel-field-row">
+                          <label className="studio-channel-field">
+                            <span>CTA</span>
+                            <input value={channelForm.cta} onChange={event => setChannelForm({ ...channelForm, cta: event.target.value })} />
+                          </label>
+                          <label className="studio-channel-field">
+                            <span>标签<em>逗号分隔</em></span>
+                            <input value={channelForm.tags} onChange={event => setChannelForm({ ...channelForm, tags: event.target.value })} />
+                          </label>
+                        </div>
+                        <div className={`studio-channel-check is-${activeChannelDraft.status}`}>
+                          <header>
+                            平台校验
+                            <span>
+                              {activeChannelDraft.checkResult.filter(issue => issue.level === 'block').length} 阻塞
+                              {' · '}
+                              {activeChannelDraft.checkResult.filter(issue => issue.level === 'warn').length} 提醒
+                            </span>
+                          </header>
+                          {activeChannelDraft.checkResult.length ? activeChannelDraft.checkResult.map((issue, index) => (
+                            <p key={`${issue.code}-${index}`} className={`is-${issue.level}`}>
+                              <b>{issue.level === 'block' ? '阻塞' : issue.level === 'warn' ? '提醒' : '通过'}</b>
+                              {issue.message}
+                            </p>
+                          )) : (
+                            <p className="is-ok"><b>通过</b>标题、正文、外链、标签与 CTA 都符合平台规则。</p>
+                          )}
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : (
+                  <div className="studio-channel-empty">
+                    <div>
+                      <b>母稿已经可用，下一步按平台分发。</b>
+                      <p>小红书、抖音、视频号、公众号、B站、知乎一次生成；每个版本会单独校验标题长度、外链、标签和 CTA。</p>
+                    </div>
+                    <button className="btn btn-primary" type="button" onClick={() => void generateChannels()}>
+                      <Icon name="send" size={13} />生成 6 个渠道版
+                    </button>
+                  </div>
+                )}
+              </section>
 
               <div className="studio-result-foot">
                 {(job?.facts?.length || job?.outline?.length) ? (

@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { applyContentPatches, assessContentQuality, sanitizePublishableContent } from '@iw/shared'
+import { applyContentPatches, assessContentQuality, buildFallbackBlueprint, sanitizePublishableContent } from '@iw/shared'
 import {
+  channelSystemPrompt,
+  channelUserPrompt,
+  factSystemPrompt,
   factUserPrompt,
+  MockAdapter,
   normalizePanelReview,
   normalizeFactPass,
   normalizeContentPatches,
@@ -126,11 +130,21 @@ test('创作提示词：策略字段进入事实与文风两遍，终审带质�
     skillPlanInstructions: '先找单一判断。',
   })
   assert.match(fact, /事实卡|最强反方/)
+  assert.match(factSystemPrompt(), /blueprint/)
+
+  const blueprint = buildFallbackBlueprint({
+    title: '工具越多越慢',
+    facts: [{ claim: '素材写了复制粘贴和返工', detail: '来自本机素材' }],
+    outline: ['01 工具没有定义任务', '02 把流程写成四栏', '03 今天就跑一次'],
+    titleOptions: ['工具越多越慢', '先写流程，再加工具'],
+    strategy,
+    durationSeconds: 60,
+  })
 
   const style = styleUserPrompt({
     title: '工具越多越慢',
     body: '素材',
-    factPass: { title: '工具越多越慢', facts: [], outline: [], coverText: '慢', strategy },
+    factPass: { title: '工具越多越慢', facts: [], outline: [], coverText: '慢', strategy, blueprint },
     format: 'article',
     style: { name: '主编', tone: '直接', instructions: '少空话。' },
     strategy,
@@ -138,8 +152,24 @@ test('创作提示词：策略字段进入事实与文风两遍，终审带质�
   assert.match(style, /内容策略/)
   assert.match(style, /coreInsight/)
   assert.match(style, /alternativeExplanations/)
+  assert.match(style, /内容蓝图/)
+  assert.match(style, /问题不在工具数量/)
+  assert.match(style, /s1/)
   assert.match(style, /不要附加“配图规划”/)
   assert.match(styleSystemPrompt(), /## 镜头 01/)
+
+  const scriptStyle = styleUserPrompt({
+    title: '工具越多越慢',
+    body: '素材',
+    factPass: { title: '工具越多越慢', facts: [], outline: [], coverText: '慢', strategy, blueprint },
+    format: 'script',
+    style: { name: '口播', tone: '直接', instructions: '像跟人说话。' },
+    strategy,
+    durationSeconds: 60,
+  })
+  assert.match(scriptStyle, /内容蓝图/)
+  assert.match(scriptStyle, /问题不在工具数量/)
+  assert.match(scriptStyle, /section 顺序/)
 
   const review = reviewUserPrompt({
     title: '工具越多越慢',
@@ -176,6 +206,128 @@ test('策划解析：读者动机证据、替代解释与验证问题进入策�
   assert.deepEqual(plan.strategy?.audienceEvidence, ['素材写了复制粘贴和改格式'])
   assert.equal(plan.strategy?.alternativeExplanations?.length, 3)
   assert.match(plan.strategy?.validationQuestion ?? '', /返工/)
+})
+
+test('内容蓝图：清洗 claim/section，缺失候选自动补齐', () => {
+  const plan = normalizeFactPass(JSON.stringify({
+    title: '蓝图测试',
+    facts: [{ claim: '素材事实一' }, { claim: '素材事实二' }],
+    outline: ['01 钩子', '02 证据', '03 行动'],
+    coverText: '蓝图',
+    strategy: {
+      audience: '需要稳定产出的创作者',
+      readerState: '每次都要从零整理结构',
+      corePromise: '先定蓝图再写正文',
+      coreInsight: '结构稳定来自统一内容源',
+      tension: '想快，但每次重写',
+      evidencePlan: ['素材事实一'],
+      counterpoint: '探索型内容可以允许结构漂移',
+      emotionalArc: ['钩子', '证据', '行动'],
+    },
+    blueprint: {
+      claims: [
+        { id: 'c1', text: '素材事实一', type: 'given', verified: true, confidence: 'high' },
+        { id: 'c2', text: '推断事实', type: 'unknown', verified: 'yes', confidence: 'certain' },
+        { text: '无 id 的假设', type: 'hypothesis' },
+        { id: 'c1', text: '重复 id', type: 'external' },
+      ],
+      sections: [
+        { id: 's1', role: 'hook', heading: '01 钩子', claimIds: ['c1', 'missing'], newInformation: '先给判断' },
+        { id: 's2', role: 'not-a-role', heading: '', claimIds: [], newInformation: '' },
+        { id: 's3', role: 'action', heading: '03 行动', claimIds: ['c2'], targetChars: 20, targetSeconds: 999 },
+      ],
+      titles: [{ text: '反常识标题', mechanism: '反常识' }],
+      hooks: ['直接可用的钩子'],
+      ctas: [{ text: '今天写一条', mechanism: '行动' }],
+      evidenceGaps: ['缺少真实数据'],
+    },
+  }), { title: '原题', body: '素材', durationSeconds: 60 })
+
+  assert.equal(plan.blueprint?.version, 1)
+  assert.equal(plan.blueprint?.claims.length, 3)
+  assert.equal(plan.blueprint?.claims[1].type, 'inferred')
+  assert.equal(plan.blueprint?.claims[1].verified, false)
+  assert.equal(plan.blueprint?.claims[1].confidence, 'medium')
+  assert.match(plan.blueprint?.claims[2].id ?? '', /^c3$/)
+  assert.deepEqual(plan.blueprint?.sections[0].claimIds, ['c1'])
+  assert.equal(plan.blueprint?.sections[1].role, 'proof')
+  assert.equal(plan.blueprint?.sections[1].claimIds.length, 1)
+  assert.equal(plan.blueprint?.sections[2].targetChars, 80)
+  assert.equal(plan.blueprint?.sections[2].targetSeconds, 600)
+  assert.ok(plan.blueprint?.titles.some(candidate => candidate.text === '反常识标题'))
+  assert.ok(plan.blueprint?.hooks.some(candidate => candidate.text === '直接可用的钩子'))
+  assert.ok(plan.blueprint?.ctas.some(candidate => candidate.text === '今天写一条'))
+  assert.deepEqual(plan.blueprint?.evidenceGaps, ['缺少真实数据'])
+  assert.equal(plan.outline.length, 3)
+  assert.equal(plan.strategy?.coreInsight, '结构稳定来自统一内容源')
+})
+
+test('内容蓝图：模型不返回蓝图时按事实卡与大纲兜底', () => {
+  const plan = normalizeFactPass(JSON.stringify({
+    title: '没有蓝图',
+    facts: [{ claim: '一条事实' }],
+    outline: ['01 开头', '02 结尾'],
+    coverText: '兜底',
+  }), { title: '原题', body: '素材' })
+
+  assert.ok(plan.blueprint)
+  assert.equal(plan.blueprint?.sections.length, 2)
+  assert.equal(plan.blueprint?.claims.length, 1)
+  assert.equal(plan.blueprint?.claims[0].verified, false)
+  assert.ok(plan.blueprint?.evidenceGaps.some(gap => /本地补全/.test(gap)))
+  assert.ok(plan.blueprint?.titles.length > 0)
+})
+
+test('渠道派生：蓝图进入提示词，并约束 Mock 渠道版的标题、正文与 CTA', async () => {
+  const blueprint = buildFallbackBlueprint({
+    title: '长标题母稿',
+    facts: [{ claim: '渠道改写的具体事实', detail: '来自本机素材' }],
+    outline: ['01 先给判断', '02 再给证据'],
+    titleOptions: ['短标题', '一个更长的渠道标题'],
+    strategy: {
+      audience: '需要一稿多发的创作者',
+      readerState: '写完母稿还要逐个平台手改',
+      corePromise: '同一份判断派生多个渠道版本',
+      coreInsight: '渠道改写不是重新创作',
+      tension: '分发成本高但内容不能漂移',
+      evidencePlan: ['渠道规则不同'],
+      counterpoint: '不同平台仍需要原生表达',
+      emotionalArc: ['判断', '证据', '行动'],
+    },
+  })
+  const rules = {
+    titleMax: 6,
+    allowLinks: false,
+    tagsMax: 5,
+    tone: '直接',
+    language: '普通话',
+    hooks: ['先给结果'],
+    ctaRules: ['评论区扣 1'],
+    formatRules: ['短段落'],
+  }
+  const prompt = channelUserPrompt({
+    masterTitle: '长标题母稿',
+    masterBody: '母稿正文',
+    channel: '小红书',
+    rules,
+    blueprint,
+  })
+  assert.match(channelSystemPrompt(), /内容蓝图/)
+  assert.match(prompt, /渠道改写不是重新创作/)
+  assert.match(prompt, /短标题/)
+  assert.match(prompt, /同一份判断派生多个渠道版本/)
+
+  const draft = await new MockAdapter().channelDraft({
+    masterTitle: '长标题母稿',
+    masterBody: '母稿正文',
+    channel: '小红书',
+    rules,
+    blueprint,
+  })
+  assert.equal(draft.title, '短标题')
+  assert.equal(draft.cta, blueprint.ctas[0].text)
+  assert.match(draft.body, /先给判断/)
+  assert.ok(draft.tags.length <= rules.tagsMax)
 })
 
 test('内容质检：识别恐惧施压和虚假稀缺', () => {
@@ -252,6 +404,31 @@ test('定向修复：只接受唯一命中的原文片段并拒绝整篇替换',
   assert.equal(result.rejected.length, 2)
   assert.ok(result.rejected.some(item => item.reason === 'target-not-unique'))
   assert.ok(result.rejected.some(item => item.reason === 'target-too-large'))
+})
+
+test('定向修复：脚本 patch 不允许跨镜替换', () => {
+  const script = [
+    '# 一条脚本',
+    '',
+    '## 镜头 01',
+    '口播：第一个镜头只说一件事。',
+    '',
+    '## 镜头 02',
+    '口播：第二个镜头继续推进。',
+  ].join('\n')
+  const inside = applyContentPatches(script, [
+    { target: '第一个镜头只说一件事。', replacement: '第一个镜头只保留一个判断。' },
+  ], { shotAware: true })
+  assert.equal(inside.applied.length, 1)
+
+  const crossShot = applyContentPatches(script, [
+    {
+      target: '只说一件事。\n\n## 镜头 02\n口播：第二个',
+      replacement: '把两个镜头合成一段。',
+    },
+  ], { shotAware: true })
+  assert.equal(crossShot.applied.length, 0)
+  assert.equal(crossShot.rejected[0]?.reason, 'cross-shot')
 })
 
 test('定向修复：解析 patch JSON，提示词要求原样定位', () => {

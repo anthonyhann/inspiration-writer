@@ -12,7 +12,7 @@
 <p>A local-first AI workspace for creators · inspiration → draft → review → schedule</p>
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.1.3-111?style=flat-square" />
+  <img alt="version" src="https://img.shields.io/badge/version-0.3.0-111?style=flat-square" />
   <a href="https://github.com/anthonyhann/inspiration-writer/releases/latest"><img alt="download macOS" src="https://img.shields.io/badge/download-macOS-111?style=flat-square" /></a>
   <a href="https://github.com/anthonyhann/inspiration-writer/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/anthonyhann/inspiration-writer/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
   <a href="https://github.com/anthonyhann/inspiration-writer/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/anthonyhann/inspiration-writer?style=flat-square&color=111&label=release" /></a>
@@ -31,7 +31,7 @@
 
 </div>
 
-> **v0.1.3** focuses on three things: **inspiration → content production → scheduling**. The goal is not to make AI write more, but to produce **usable, publish-ready drafts** for articles and short spoken scripts.
+> **v0.3.0** focuses on three things: **inspiration → content production → scheduling**. The goal is not to make AI write more, but to produce **usable, publish-ready drafts** for articles and short spoken scripts. This release adds **one draft, many channels**: derive six platform versions from the same Content IR, validate each one, and export a publishing package.
 
 ## 🎬 Motion preview
 
@@ -79,9 +79,9 @@ Open [GitHub Releases](https://github.com/anthonyhann/inspiration-writer/release
 
 | File | For |
 |---|---|
-| `InspirationWriter-0.1.3-arm64.dmg` | Apple Silicon (M1/M2/M3/M4) |
-| `InspirationWriter-0.1.3-x64.dmg` | Intel Mac |
-| `InspirationWriter-0.1.3-*.zip` | Auto-update package; use DMG for normal install |
+| `InspirationWriter-0.3.0-arm64.dmg` | Apple Silicon (M1/M2/M3/M4) |
+| `InspirationWriter-0.3.0-x64.dmg` | Intel Mac |
+| `InspirationWriter-0.3.0-*.zip` | Auto-update package; use DMG for normal install |
 | `SHA256SUMS.txt` | Download verification |
 
 > The current build is **unsigned**. If Gatekeeper blocks the first launch, right-click the app → **Open**. Signed and notarized builds will replace this once the Apple Developer setup is ready.
@@ -168,9 +168,11 @@ Motion is not decoration. It exists to explain what just changed. If an animatio
 flowchart LR
   A[Inspiration] --> B[Strategy]
   B --> C[Fact pass]
-  C --> D[Style pass]
+  C --> K[Content IR blueprint]
+  K --> D[Style pass]
   D --> E{Quality gate 85}
   E -->|pass| F[Publish-ready draft]
+  F --> L[One draft · six channel versions]
   E -->|fail| G[Four-perspective review]
   G --> H[Density check]
   H --> I[Paragraph-level patches]
@@ -205,8 +207,8 @@ The app ships with **14 writing skills** covering structure, hooks, style, visua
 
 - The workbench leads in both formats, but the fair score has not reached 85. We do not claim stable high quality.
 - The main advantages are specificity, information density, structure, and review coverage.
-- The main gaps are latency, review-panel JSON stability, and script repairs still operating on paragraphs instead of shots.
-- Next priorities: retry failed panel calls, repair scripts shot by shot, and prioritize credibility/hook fixes over more review rounds.
+- The main gap is latency. v0.3.0 closes the multi-channel loop, but channel quality and fair quality scores still need the next same-topic A/B benchmark.
+- Next priorities: image/cover generation, performance feedback, and credibility/hook-first repairs rather than more review rounds.
 
 Reproduce: `pnpm benchmark:content` · Data: [A/B results](./docs/CONTENT-AB-RESULTS-2026-12-03.md) · Method: [content quality system](./docs/CONTENT-QUALITY-SYSTEM.md)
 
@@ -266,7 +268,7 @@ Core rules:
 - Download: [GitHub Releases](https://github.com/anthonyhann/inspiration-writer/releases/latest)
 - Release flow: push a `v*` tag → GitHub Actions builds DMG + ZIP on a macOS runner → uploads `latest-mac.yml` and `SHA256SUMS.txt` → creates/updates the Release.
 - Local packaging: `pnpm release:mac` (unsigned) or `pnpm release:mac:signed` (requires an Apple Developer certificate).
-- Version check: `pnpm release:check v0.1.3`.
+- Version check: `pnpm release:check v0.3.0`.
 
 Auto-update needs the ZIP and `latest-mac.yml`. Do not enable auto-update for unsigned builds; wait for signing/notarization.
 
@@ -281,9 +283,10 @@ Auto-update needs the ZIP and `latest-mac.yml`. Do not enable auto-update for un
 
 | Stage | Focus |
 |---|---|
-| **v0.1.x** | Stabilize the current pipeline; retry failed panel JSON; shot-level script repair; stronger credibility and hook gates |
-| **v0.2** | Image/cover generation and image settings; finer model routing; draft comparison; push fair quality above 85 |
-| **v0.3** | Channel finalization, validation gates, scheduling and manual publishing loop; export package |
+| **v0.1.x** | Stabilize the pipeline; retry failed panel JSON; shot-level script repair; draft comparison and generation manifest |
+| **v0.2** | Content IR; title/hook/CTA matrix; content skeleton in the studio; generation reliability |
+| **v0.3** | One draft, six channel versions; per-platform validation; publishing package export |
+| **v0.4** | Image/cover generation; performance feedback; fair quality above 85 |
 | **Later** | Editing/storyboards, analytics, account ledgers, templates, MCP / multiple harnesses, Windows, optional cloud sync |
 
 ## 📚 Docs

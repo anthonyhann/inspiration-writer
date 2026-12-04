@@ -96,7 +96,12 @@ test('本地服务：登录 → 记灵感 → 时间线 → 回退 → 结构草
       status: string
       degraded: boolean
       article: string
-      plan?: { coverText: string; shots: { visual: string; voice: string }[]; facts: { claim: string }[] }
+      plan?: {
+        coverText: string
+        shots: { visual: string; voice: string }[]
+        facts: { claim: string }[]
+        blueprint?: { claims: { text: string }[]; sections: { heading: string; claimIds: string[] }[] }
+      }
     } | null = null
     for (let index = 0; index < 80; index++) {
       const result = await fetch(`${base}/api/produce/${started.jobId}`, { headers: { cookie: cookie! } }).then(response => response.json())
@@ -111,6 +116,9 @@ test('本地服务：登录 → 记灵感 → 时间线 → 回退 → 结构草
     assert.equal(job.plan?.shots.length, 6)
     assert.ok(job.plan?.coverText)
     assert.match(job.plan?.shots[0]?.voice ?? '', /内容工作流参考/)
+    assert.ok(job.plan?.blueprint, '本地 Mock 链路也应生成内容蓝图')
+    assert.ok((job.plan?.blueprint?.sections.length ?? 0) >= 3)
+    assert.ok(job.plan?.blueprint?.sections.every(section => section.claimIds.length > 0))
     const latest = await fetch(`${base}/api/items/${itemId}/production`, { headers: { cookie: cookie! } }).then(response => response.json())
     assert.equal(latest.job.id, started.jobId)
     assert.equal(latest.job.article, job.article)
