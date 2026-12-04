@@ -19,7 +19,7 @@ DMG 用于手动安装；ZIP 与 `latest-mac.yml` 用于自动更新。
 
 ```bash
 # 把 root、apps/desktop 与各 workspace package 的 version 改为同一个版本
-pnpm release:check v0.1.2
+pnpm release:check v0.1.3
 ```
 
 版本必须与 tag 一致，否则 Release workflow 会在打包前失败。
@@ -28,10 +28,10 @@ pnpm release:check v0.1.2
 
 ```bash
 git add -A
-git commit -m "release: v0.1.2"
-git tag -a v0.1.2 -m "v0.1.2"
+git commit -m "release: v0.1.3"
+git tag -a v0.1.3 -m "v0.1.3"
 git push origin main
-git push origin v0.1.2
+git push origin v0.1.3
 ```
 
 `main` 开启保护时，先通过 PR 合并；tag 推送后会自动触发 `.github/workflows/release.yml`。

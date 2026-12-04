@@ -753,7 +753,7 @@ export function SettingsPage() {
                     </span>
                   </div>
                   <div className="rule" style={{ margin: '8px 0' }} />
-                  <p className="hint" style={{ lineHeight: 1.65 }}>注册时会向邮箱发送 6 位验证码；登录不会重复发码。当前还没有邮件找回密码：忘记密码时，请在仍登录的设备修改；所有设备都退出后，需要备份数据并重建本机账号。</p>
+                  <p className="hint" style={{ lineHeight: 1.65 }}>注册时会向邮箱发送 6 位验证码；登录不会重复发码。忘记密码可在登录页用邮箱验证码重置；重置后其他设备上的登录会退出。</p>
                 </div>
               </div>
             </section>
@@ -1007,9 +1007,9 @@ export function SettingsPage() {
                 </div>
               </div>
               <div className="card set-card mt-3">
-                <div className="set-hd"><h2>关于</h2><span className="right mono" style={{ fontSize: 8.5, color: 'var(--ink-4)' }}>v0.1.2 · 桌面版</span></div>
+                <div className="set-hd"><h2>关于</h2><span className="right mono" style={{ fontSize: 8.5, color: 'var(--ink-4)' }}>v0.1.3 · 桌面版</span></div>
                 <div className="set-bd">
-                  <p className="hint" style={{ lineHeight: 1.7 }}>灵感写手 0.1.2 · 桌面工作台，账号与数据都保存在本机。项目许可 FSL-1.1-MIT。竞品只做功能参照，界面与文案均为自研。</p>
+                  <p className="hint" style={{ lineHeight: 1.7 }}>灵感写手 0.1.3 · 桌面工作台，账号与数据都保存在本机。项目许可 FSL-1.1-MIT。竞品只做功能参照，界面与文案均为自研。</p>
                   <div className="row mt-2" style={{ gap: 6, flexWrap: 'wrap' }}><button className="btn btn-secondary btn-sm" type="button" onClick={() => void checkUpdates()} disabled={checkingUpdate}>{checkingUpdate ? '检查中…' : '检查更新'}</button>{updateAvailable ? <button className="btn btn-primary btn-sm" type="button" onClick={() => void installUpdate()}>安装更新</button> : null}{updateStatus ? <span className="hint">{updateStatus}</span> : null}</div>
                 </div>
               </div>

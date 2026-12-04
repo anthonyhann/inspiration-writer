@@ -1,6 +1,6 @@
 {
   "name": "inspiration-writer",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "灵感写手（Inspiration Writer）——本地优先的 AI 自媒体创作工作台：灵感、成稿、审稿、排期。",
   "type": "module",

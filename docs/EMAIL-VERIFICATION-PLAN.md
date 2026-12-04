@@ -10,10 +10,11 @@
 - `POST /api/auth/register`：必须带 `challengeId` + `code`，验证成功后才创建本机账号。
 - 验证码只存 scrypt 哈希 + 随机 salt；成功后立即消费，最多尝试 5 次。
 - 注册页：发送按钮、60 秒倒计时、6 位输入框、开发模式自动填入、错误/过期/限流提示。
+- 找回密码：同一验证码挑战 + 新密码；重置后所有旧会话失效并创建当前设备新会话。
 - Provider：`console`（本地开发）、`smtp`（阿里云 DirectMail SMTP / 企业邮箱 / Resend SMTP）、`resend`（HTTP API）。
 - 环境变量见 `.env.example`；`pnpm dev` 自动读取根目录 `.env`，macOS 打包版读取 `~/Library/Application Support/灵感写手/.env`，也支持 `IW_ENV_FILE`。
 - 打包版默认 `NODE_ENV=production` 并禁用 console；仅本地测试可显式 `IW_ALLOW_CONSOLE_EMAIL=1`，不要公开分发。
-- 尚未实现：云端 auth-edge、Ed25519 短时凭证、找回密码复用验证码、临时邮箱黑名单、IP 维度限流。
+- 尚未实现：云端 auth-edge、Ed25519 短时凭证、临时邮箱黑名单、IP 维度限流。
 
 ## 1. 结论
 
