@@ -3,7 +3,7 @@ import type { User } from '@iw/shared'
 import { api, ApiError } from '../api.ts'
 import { Icon } from '../components/Icon.tsx'
 
-type Mode = 'login' | 'register'
+type Mode = 'login' | 'register' | 'reset'
 
 function deviceId(): string {
   let id = localStorage.getItem('iw.deviceId')
@@ -29,7 +29,6 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
   const [showPassword, setShowPassword] = useState(false)
   const [remember, setRemember] = useState(true)
   const [busy, setBusy] = useState(false)
-  const [helpOpen, setHelpOpen] = useState(false)
   const [message, setMessage] = useState<{ type: 'error' | 'ok'; text: string } | null>(null)
   const [code, setCode] = useState('')
   const [challengeId, setChallengeId] = useState('')
@@ -64,7 +63,11 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
     setCodeNotice(null)
     setMessage(null)
     try {
-      const result = await api.sendEmailCode(normalizedEmail, 'register', deviceId())
+      const result = await api.sendEmailCode(
+        normalizedEmail,
+        mode === 'reset' ? 'reset_password' : 'register',
+        deviceId(),
+      )
       setChallengeId(result.challengeId)
       setCountdown(result.retryAfter)
       if (result.devCode) {
@@ -102,11 +105,11 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
       setMessage({ type: 'error', text: '密码至少 8 位' })
       return
     }
-    if (mode === 'register' && password !== confirmPassword) {
+    if (mode !== 'login' && password !== confirmPassword) {
       setMessage({ type: 'error', text: '两次输入的密码不一致' })
       return
     }
-    if (mode === 'register' && (!challengeId || code.length !== 6)) {
+    if (mode !== 'login' && (!challengeId || code.length !== 6)) {
       setMessage({ type: 'error', text: '请先获取并填写 6 位邮箱验证码' })
       return
     }
@@ -115,8 +118,17 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
     try {
       const result = mode === 'login'
         ? await api.login(normalizedEmail, password, remember, deviceId(), deviceName())
-        : await api.register(normalizedEmail, password, remember, deviceId(), deviceName(), challengeId, code)
-      setMessage({ type: 'ok', text: mode === 'login' ? '正在进入工作台…' : '本机账号已创建，正在进入工作台…' })
+        : mode === 'register'
+          ? await api.register(normalizedEmail, password, remember, deviceId(), deviceName(), challengeId, code)
+          : await api.resetPassword(normalizedEmail, password, challengeId, code, remember, deviceId(), deviceName())
+      setMessage({
+        type: 'ok',
+        text: mode === 'login'
+          ? '正在进入工作台…'
+          : mode === 'register'
+            ? '本机账号已创建，正在进入工作台…'
+            : '密码已重置，其他设备上的登录已退出',
+      })
       onLogin(result.user)
     } catch (cause) {
       if (cause instanceof ApiError && (cause.code === 'EMAIL_CODE_EXPIRED' || cause.code === 'EMAIL_CODE_LOCKED')) {
@@ -125,7 +137,13 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
       }
       setMessage({
         type: 'error',
-        text: cause instanceof ApiError ? cause.message : mode === 'login' ? '登录失败，请稍后重试' : '创建账号失败，请稍后重试',
+        text: cause instanceof ApiError
+          ? cause.message
+          : mode === 'login'
+            ? '登录失败，请稍后重试'
+            : mode === 'register'
+              ? '创建账号失败，请稍后重试'
+              : '重置密码失败，请稍后重试',
       })
     } finally {
       setBusy(false)
@@ -141,7 +159,6 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
     setCodeNotice(null)
     setCountdown(0)
     setMessage(null)
-    setHelpOpen(false)
   }
 
   return (
@@ -150,7 +167,7 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
         <header className="lg-top">
           <div className="lg-brand">
             <span className="lg-word">灵感写手</span>
-            <span className="lg-ver mono">桌面版 · v0.1.2</span>
+            <span className="lg-ver mono">桌面版 · v0.1.3</span>
           </div>
           <div className="lg-local">
             <Icon name="lock" size={12} />
@@ -171,33 +188,43 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
           </section>
 
           <section className="lg-card" aria-label="账号">
-            <div className="lg-tabs" role="tablist" aria-label="登录或注册">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === 'login'}
-                onClick={() => switchMode('login')}
-              >
-                登录
+            {mode === 'reset' ? (
+              <button type="button" className="lg-link lg-back" onClick={() => switchMode('login')}>
+                ← 返回登录
               </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === 'register'}
-                onClick={() => switchMode('register')}
-              >
-                注册
-              </button>
-            </div>
+            ) : (
+              <div className="lg-tabs" role="tablist" aria-label="登录或注册">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === 'login'}
+                  onClick={() => switchMode('login')}
+                >
+                  登录
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === 'register'}
+                  onClick={() => switchMode('register')}
+                >
+                  注册
+                </button>
+              </div>
+            )}
 
             {message ? <div className={`lg-msg${message.type === 'ok' ? ' is-ok' : ''}`}>{message.text}</div> : null}
 
             <form onSubmit={submit}>
-              <h2>{mode === 'login' ? '进入工作台' : '创建本机账号'}</h2>
+              <h2>
+                {mode === 'login' ? '进入工作台' : mode === 'register' ? '创建本机账号' : '重置本机密码'}
+              </h2>
               <p className="lg-sub">
                 {mode === 'login'
                   ? '用这台电脑上创建的邮箱和密码登录。'
-                  : '输入邮箱获取 6 位验证码；账号与密码仍只保存在本机。'}
+                  : mode === 'register'
+                    ? '输入邮箱获取 6 位验证码；账号与密码仍只保存在本机。'
+                    : '向注册邮箱发送验证码；重置后其他设备上的登录会退出。'}
               </p>
 
               <div className="field">
@@ -218,7 +245,7 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
                 </div>
               </div>
 
-              {mode === 'register' ? (
+              {mode !== 'login' ? (
                 <div className="field">
                   <label htmlFor="li-code">邮箱验证码</label>
                   <div className="lg-input-wrap">
@@ -258,7 +285,7 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
               ) : null}
 
               <div className="field">
-                <label htmlFor="li-password">密码</label>
+                <label htmlFor="li-password">{mode === 'reset' ? '新密码' : '密码'}</label>
                 <div className="lg-input-wrap">
                   <Icon name="lock" size={14} />
                   <input
@@ -267,7 +294,7 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
                     autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                     value={password}
                     onChange={event => setPassword(event.target.value)}
-                    placeholder={mode === 'register' ? '至少 8 位' : '输入本机密码'}
+                    placeholder={mode === 'login' ? '输入本机密码' : '至少 8 位'}
                     minLength={8}
                     maxLength={128}
                     required
@@ -282,10 +309,10 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
                     <Icon name={showPassword ? 'eye-off' : 'eye'} size={14} />
                   </button>
                 </div>
-                {mode === 'register' ? <span className="lg-hint">至少 8 位；密码只以哈希形式保存在本机。</span> : null}
+                {mode !== 'login' ? <span className="lg-hint">至少 8 位；密码只以哈希形式保存在本机。</span> : null}
               </div>
 
-              {mode === 'register' ? (
+              {mode !== 'login' ? (
                 <div className="field">
                   <label htmlFor="li-confirm">确认密码</label>
                   <div className="lg-input-wrap">
@@ -309,24 +336,19 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
                 <label className="switch"><input type="checkbox" checked={remember} onChange={event => setRemember(event.target.checked)} /><span /></label>
                 <span>保持登录 30 天</span>
                 {mode === 'login' ? (
-                  <button type="button" className="lg-link right" onClick={() => setHelpOpen(value => !value)}>
+                  <button type="button" className="lg-link right" onClick={() => switchMode('reset')}>
                     忘记密码？
                   </button>
                 ) : null}
               </div>
-              {helpOpen && mode === 'login' ? (
-                <div className="lg-form-note">
-                  本机账号没有邮件找回。请在仍登录的设备中打开「设置 → 账号 → 修改密码」；若所有设备都已退出，请备份数据后重建本机账号。
-                </div>
-              ) : null}
 
               <button className="btn btn-primary lg-submit" type="submit" disabled={busy}>
                 {busy
-                  ? mode === 'login' ? '正在进入…' : '正在创建…'
-                  : mode === 'login' ? '登录工作台' : '创建账号并进入'}
+                  ? mode === 'login' ? '正在进入…' : mode === 'register' ? '正在创建…' : '正在重置…'
+                  : mode === 'login' ? '登录工作台' : mode === 'register' ? '创建账号并进入' : '重置密码并登录'}
               </button>
               <p className="lg-alt">
-                {mode === 'login' ? '第一次使用？' : '已经有账号？'}
+                {mode === 'login' ? '第一次使用？' : mode === 'register' ? '已经有账号？' : '想起密码了？'}
                 <button type="button" className="lg-link" onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}>
                   {mode === 'login' ? '创建本机账号' : '直接登录'}
                 </button>

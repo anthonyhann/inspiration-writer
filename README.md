@@ -12,7 +12,7 @@
 <p>本地优先的 AI 自媒体工作台 · 灵感 → 成稿 → 审稿 → 排期</p>
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.1.2-111?style=flat-square" />
+  <img alt="version" src="https://img.shields.io/badge/version-0.1.3-111?style=flat-square" />
   <a href="https://github.com/anthonyhann/inspiration-writer/releases/latest"><img alt="download macOS" src="https://img.shields.io/badge/download-macOS-111?style=flat-square" /></a>
   <a href="https://github.com/anthonyhann/inspiration-writer/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/anthonyhann/inspiration-writer/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
   <a href="https://github.com/anthonyhann/inspiration-writer/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/anthonyhann/inspiration-writer?style=flat-square&color=111&label=release" /></a>
@@ -31,7 +31,7 @@
 
 </div>
 
-> **v0.1.2**：只做三件事——**灵感 → 内容生产 → 排期**。目标不是让 AI 多写一点，而是让模型产出**能直接使用的高质量文稿**（图文文章 / 视频口播脚本）。
+> **v0.1.3**：只做三件事——**灵感 → 内容生产 → 排期**。目标不是让 AI 多写一点，而是让模型产出**能直接使用的高质量文稿**（图文文章 / 视频口播脚本）。
 
 ## 🎬 动效预览
 
@@ -79,9 +79,9 @@
 
 | 文件 | 适合 |
 |---|---|
-| `InspirationWriter-0.1.2-arm64.dmg` | Apple Silicon（M1/M2/M3/M4） |
-| `InspirationWriter-0.1.2-x64.dmg` | Intel Mac |
-| `InspirationWriter-0.1.2-*.zip` | 自动更新包；普通安装优先用 DMG |
+| `InspirationWriter-0.1.3-arm64.dmg` | Apple Silicon（M1/M2/M3/M4） |
+| `InspirationWriter-0.1.3-x64.dmg` | Intel Mac |
+| `InspirationWriter-0.1.3-*.zip` | 自动更新包；普通安装优先用 DMG |
 | `SHA256SUMS.txt` | 下载后校验 |
 
 > 当前安装包默认**未签名**。首次打开如果被 Gatekeeper 拦住，请右键 App →「打开」。Apple Developer 签名/公证接入后会自动切换为正常双击安装。
@@ -139,6 +139,7 @@ IW_EMAIL_FROM="灵感写手 <no-reply@example.com>"
 | “这段太空了 / 开头不够狠” | 审稿面板 + 密度检查 + 段落级 patch | 只改坏句子的修订稿 |
 | “排到下周四晚上” | 拖拽进月历 | 一条排期 |
 | “用我自己的模型” | 本机 CLI 扫描 + 多套 BYOK | 自己的账号与额度 |
+| “我忘了密码” | 邮箱验证码重置；其他设备强制退出 | 一个可登录的新密码 |
 
 **当前不做**：自动发布、渠道定稿、发布中心、剪辑、复盘、账号台账、模板库、云端同步、MCP server。路线图见下方。
 
@@ -281,7 +282,7 @@ scripts/
 - 下载页：[GitHub Releases](https://github.com/anthonyhann/inspiration-writer/releases/latest)
 - 发布流程：推送 `v*` tag → GitHub Actions 在 macOS runner 构建 DMG + ZIP → 上传 `latest-mac.yml`、`SHA256SUMS.txt` → 自动创建/更新 Release。
 - 手动打包：`pnpm release:mac`（未签名）或 `pnpm release:mac:signed`（需要 Apple Developer 证书）。
-- 版本校验：`pnpm release:check v0.1.2`。
+- 版本校验：`pnpm release:check v0.1.3`。
 
 更新包需要 `zip` + `latest-mac.yml`；未签名包不建议直接开启自动更新，等签名/公证接入后再放量。
 

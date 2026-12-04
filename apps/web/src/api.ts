@@ -55,7 +55,7 @@ export const api = {
     request<{ email: { provider: string; delivery: 'email' | 'console'; configured: boolean; error?: string } }>(
       '/api/auth/email/status',
     ),
-  sendEmailCode: (email: string, purpose: 'register', deviceId?: string) =>
+  sendEmailCode: (email: string, purpose: 'register' | 'reset_password', deviceId?: string) =>
     request<{
       challengeId: string
       expiresIn: number
@@ -66,6 +66,19 @@ export const api = {
     }>('/api/auth/email/send', {
       method: 'POST',
       body: JSON.stringify({ email, purpose, deviceId }),
+    }),
+  resetPassword: (
+    email: string,
+    newPassword: string,
+    challengeId: string,
+    code: string,
+    remember: boolean,
+    deviceId?: string,
+    deviceName?: string,
+  ) =>
+    request<{ user: User; reset: boolean }>('/api/auth/password/reset', {
+      method: 'POST',
+      body: JSON.stringify({ email, newPassword, challengeId, code, remember, deviceId, deviceName }),
     }),
   register: (
     email: string,

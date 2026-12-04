@@ -48,6 +48,7 @@ const PUBLIC_AUTH_PATHS = new Set([
   '/api/auth/register',
   '/api/auth/email/send',
   '/api/auth/email/status',
+  '/api/auth/password/reset',
   '/api/auth/logout',
   '/api/auth/me',
 ])
@@ -126,7 +127,8 @@ export function createApp({ store, secrets, production, channels, email: emailSe
       deviceId?: unknown
     }
     const address = normalizeEmail(body.email)
-    const purpose: EmailPurpose | null = body.purpose === 'register' ? 'register' : null
+    const purpose: EmailPurpose | null =
+      body.purpose === 'register' || body.purpose === 'reset_password' ? body.purpose : null
     if (!validEmail(address)) {
       return c.json({ error: 'INVALID_EMAIL', message: '请输入有效的邮箱地址' }, 400)
     }
@@ -255,6 +257,54 @@ export function createApp({ store, secrets, production, channels, email: emailSe
     const token = getCookie(c, 'iw_session') ?? c.req.header('authorization')?.replace(/^Bearer\s+/i, '')
     store.deleteOtherSessions(user.id, token)
     return c.json({ ok: true })
+  })
+
+  app.post('/api/auth/password/reset', async c => {
+    const body = await c.req.json().catch(() => ({})) as {
+      email?: unknown
+      newPassword?: unknown
+      challengeId?: unknown
+      code?: unknown
+      remember?: unknown
+      deviceId?: string
+      deviceName?: string
+    }
+    const address = normalizeEmail(body.email)
+    const newPassword = typeof body.newPassword === 'string' ? body.newPassword : ''
+    if (!validEmail(address)) {
+      return c.json({ error: 'INVALID_EMAIL', message: '请输入有效的邮箱地址' }, 400)
+    }
+    if (!validPassword(newPassword)) {
+      return c.json({ error: 'INVALID_NEW_PASSWORD', message: `新密码至少 ${MIN_PASSWORD_LENGTH} 位，最多 ${MAX_PASSWORD_LENGTH} 位` }, 400)
+    }
+    const account = store.account(address)
+    if (!account) {
+      return c.json({ error: 'EMAIL_NOT_FOUND', message: '这台电脑上没有这个本机账号' }, 404)
+    }
+    if (verifyPassword(newPassword, account.passwordHash)) {
+      return c.json({ error: 'PASSWORD_UNCHANGED', message: '新密码不能和当前密码相同' }, 400)
+    }
+    const challengeId = typeof body.challengeId === 'string' ? body.challengeId.trim() : ''
+    const code = typeof body.code === 'string' ? body.code.trim() : ''
+    if (!challengeId || !code) {
+      return c.json({ error: 'EMAIL_CODE_REQUIRED', message: '请先获取邮箱验证码' }, 400)
+    }
+    try {
+      emailService.verifyCode({ challengeId, email: address, code, purpose: 'reset_password' })
+    } catch (error) {
+      return emailErrorResponse(c, error)
+    }
+    store.updateAccountPassword(address, hashPassword(newPassword))
+    store.deleteOtherSessions(address)
+    const remember = body.remember !== false
+    const session = store.createSession(address, body.deviceId, body.deviceName, remember)
+    setCookie(c, 'iw_session', session.token, {
+      httpOnly: true,
+      sameSite: 'Lax',
+      path: '/',
+      ...(remember ? { maxAge: 30 * 24 * 60 * 60 } : {}),
+    })
+    return c.json({ user: session.user, reset: true })
   })
 
   app.get('/api/devices', c => c.json({ devices: store.devices(c.get('user').id) }))

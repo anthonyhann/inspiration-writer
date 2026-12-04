@@ -4,7 +4,7 @@ import type { Store } from './store.ts'
 type NodemailerModule = typeof import('nodemailer')
 
 export type EmailDelivery = 'email' | 'console'
-export type EmailPurpose = 'register'
+export type EmailPurpose = 'register' | 'reset_password'
 
 export interface EmailServiceInfo {
   provider: string
@@ -252,9 +252,12 @@ export class EmailService {
   }> {
     const email = normalizeEmail(input.email)
     if (!validEmail(email)) throw new EmailError('INVALID_EMAIL', '请输入有效的邮箱地址', 400)
-    if (input.purpose !== 'register') throw new EmailError('INVALID_PURPOSE', '验证码用途无效', 400)
-    if (this.store.account(email)) {
+    const account = this.store.account(email)
+    if (input.purpose === 'register' && account) {
       throw new EmailError('EMAIL_TAKEN', '这个邮箱已经有本机账号，请直接登录', 409)
+    }
+    if (input.purpose === 'reset_password' && !account) {
+      throw new EmailError('EMAIL_NOT_FOUND', '这台电脑上没有这个本机账号', 404)
     }
 
     const stats = this.store.emailChallengeStats(email, input.purpose)
