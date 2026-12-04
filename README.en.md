@@ -12,7 +12,7 @@
 <p>A local-first AI workspace for creators · inspiration → draft → review → schedule</p>
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.1.2-111?style=flat-square" />
+  <img alt="version" src="https://img.shields.io/badge/version-0.1.3-111?style=flat-square" />
   <a href="https://github.com/anthonyhann/inspiration-writer/releases/latest"><img alt="download macOS" src="https://img.shields.io/badge/download-macOS-111?style=flat-square" /></a>
   <a href="https://github.com/anthonyhann/inspiration-writer/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/anthonyhann/inspiration-writer/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
   <a href="https://github.com/anthonyhann/inspiration-writer/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/anthonyhann/inspiration-writer?style=flat-square&color=111&label=release" /></a>
@@ -31,7 +31,7 @@
 
 </div>
 
-> **v0.1.2** focuses on three things: **inspiration → content production → scheduling**. The goal is not to make AI write more, but to produce **usable, publish-ready drafts** for articles and short spoken scripts.
+> **v0.1.3** focuses on three things: **inspiration → content production → scheduling**. The goal is not to make AI write more, but to produce **usable, publish-ready drafts** for articles and short spoken scripts.
 
 ## 🎬 Motion preview
 
@@ -79,9 +79,9 @@ Open [GitHub Releases](https://github.com/anthonyhann/inspiration-writer/release
 
 | File | For |
 |---|---|
-| `InspirationWriter-0.1.2-arm64.dmg` | Apple Silicon (M1/M2/M3/M4) |
-| `InspirationWriter-0.1.2-x64.dmg` | Intel Mac |
-| `InspirationWriter-0.1.2-*.zip` | Auto-update package; use DMG for normal install |
+| `InspirationWriter-0.1.3-arm64.dmg` | Apple Silicon (M1/M2/M3/M4) |
+| `InspirationWriter-0.1.3-x64.dmg` | Intel Mac |
+| `InspirationWriter-0.1.3-*.zip` | Auto-update package; use DMG for normal install |
 | `SHA256SUMS.txt` | Download verification |
 
 > The current build is **unsigned**. If Gatekeeper blocks the first launch, right-click the app → **Open**. Signed and notarized builds will replace this once the Apple Developer setup is ready.
@@ -139,6 +139,7 @@ Organized by what you say, not by technical modules:
 | "This paragraph is empty / the hook is weak" | Review panel + density check + paragraph patches | A revision that only touches bad sentences |
 | "Schedule it for next Thursday evening" | Drag it into the month calendar | A schedule entry |
 | "Use my own model" | Local CLI discovery + multiple BYOK profiles | Your own account and quota |
+| "I forgot my password" | Reset with an email code; other devices are signed out | A new password you can log in with |
 
 **Not in this version**: automatic publishing, channel finalization, publishing center, video editing, analytics, account ledgers, template library, cloud sync, or an MCP server.
 
@@ -265,7 +266,7 @@ Core rules:
 - Download: [GitHub Releases](https://github.com/anthonyhann/inspiration-writer/releases/latest)
 - Release flow: push a `v*` tag → GitHub Actions builds DMG + ZIP on a macOS runner → uploads `latest-mac.yml` and `SHA256SUMS.txt` → creates/updates the Release.
 - Local packaging: `pnpm release:mac` (unsigned) or `pnpm release:mac:signed` (requires an Apple Developer certificate).
-- Version check: `pnpm release:check v0.1.2`.
+- Version check: `pnpm release:check v0.1.3`.
 
 Auto-update needs the ZIP and `latest-mac.yml`. Do not enable auto-update for unsigned builds; wait for signing/notarization.
 

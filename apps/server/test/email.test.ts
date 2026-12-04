@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import test from 'node:test'
 import { startServer } from '../src/index.ts'
-import { requestRegisterCode } from './auth-helper.ts'
+import { registerAccount, requestRegisterCode, requestResetCode } from './auth-helper.ts'
 import { EmailService } from '../src/email.ts'
 import { Store } from '../src/store.ts'
 
@@ -157,6 +157,98 @@ test('打包版默认禁用 console 邮件 Provider', () => {
     assert.equal(optIn.info.delivery, 'console')
   } finally {
     store.close()
+    rmSync(dataDir, { recursive: true, force: true })
+  }
+})
+
+test('邮箱验证码：找回密码并注销其他会话', async () => {
+  const dataDir = mkdtempSync(join(tmpdir(), 'iw-email-reset-'))
+  const server = await startServer({ dataDir, port: 0 })
+  const base = `http://127.0.0.1:${server.port}`
+  try {
+    const register = await registerAccount(base, {
+      email: 'reset@example.com',
+      password: 'old-password',
+      deviceId: 'old-device',
+      deviceName: 'Old Mac',
+    })
+    assert.equal(register.status, 200)
+    const oldCookie = register.headers.get('set-cookie')?.split(';')[0]
+    assert.ok(oldCookie)
+
+    const missing = await fetch(`${base}/api/auth/email/send`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'missing@example.com', purpose: 'reset_password' }),
+    })
+    assert.equal(missing.status, 404)
+    assert.equal((await missing.json() as { error: string }).error, 'EMAIL_NOT_FOUND')
+
+    const resetCode = await requestResetCode(base, 'reset@example.com', 'new-device')
+    const wrongCode = String((Number(resetCode.devCode) + 1) % 1_000_000).padStart(6, '0')
+    const wrong = await fetch(`${base}/api/auth/password/reset`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        email: 'reset@example.com',
+        newPassword: 'new-password',
+        challengeId: resetCode.challengeId,
+        code: wrongCode,
+      }),
+    })
+    assert.equal(wrong.status, 400)
+
+    const reset = await fetch(`${base}/api/auth/password/reset`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        email: 'reset@example.com',
+        newPassword: 'new-password',
+        challengeId: resetCode.challengeId,
+        code: resetCode.devCode,
+        deviceId: 'new-device',
+        deviceName: 'New Mac',
+      }),
+    })
+    assert.equal(reset.status, 200)
+    const resetBody = await reset.json() as { user: { email: string }; reset: boolean }
+    assert.equal(resetBody.user.email, 'reset@example.com')
+    assert.equal(resetBody.reset, true)
+    const newCookie = reset.headers.get('set-cookie')?.split(';')[0]
+    assert.ok(newCookie)
+
+    const oldSession = await fetch(`${base}/api/auth/me`, { headers: { cookie: oldCookie! } })
+    assert.equal(oldSession.status, 401)
+    const newSession = await fetch(`${base}/api/auth/me`, { headers: { cookie: newCookie! } })
+    assert.equal(newSession.status, 200)
+
+    const oldPassword = await fetch(`${base}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'reset@example.com', password: 'old-password' }),
+    })
+    assert.equal(oldPassword.status, 401)
+    const newPassword = await fetch(`${base}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'reset@example.com', password: 'new-password' }),
+    })
+    assert.equal(newPassword.status, 200)
+
+    const replay = await fetch(`${base}/api/auth/password/reset`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        email: 'reset@example.com',
+        newPassword: 'another-password',
+        challengeId: resetCode.challengeId,
+        code: resetCode.devCode,
+      }),
+    })
+    assert.equal(replay.status, 400)
+    assert.equal((await replay.json() as { error: string }).error, 'EMAIL_CODE_INVALID')
+  } finally {
+    server.close()
     rmSync(dataDir, { recursive: true, force: true })
   }
 })
